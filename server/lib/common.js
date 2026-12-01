@@ -49,7 +49,7 @@ function block(c, opts) {
   const btn = 'font-family:var(--mono);font-size:14px;font-weight:600;padding:8px 14px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none';
   const form = o.cg === 'signed'
     ? `<div class="issue" style="display:block;border-left:3px solid var(--sourced)"><b>✓ Thank you. You signed all four for ${esc(c.name)}.</b> <span class="src">Each is counted here and delivered at its goal. The fastest way to reach it: send this to a few neighbors.</span>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener" style="${btn};background:var(--ink);color:var(--paper)">Share on Facebook</a><a href="sms:?&body=${encodeURIComponent('Four things most of us in ' + c.name + ' can agree on. Takes a minute: ' + link + '?via=text')}" style="${btn}">Text it</a><a href="${abs}${base}/post" style="${btn}">Get the image to post</a><a href="${abs}${base}/paperwork" style="${btn}">Take it further: paperwork to print</a></div></div>`
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener" style="${btn};background:var(--ink);color:var(--paper)">Share on Facebook</a><a href="sms:?&body=${encodeURIComponent('Four things most of us in ' + c.name + ' can agree on. Takes a minute: ' + link + '?via=text')}" style="${btn}">Text it</a><a href="${abs}${base}/post" style="${btn}">Get the image to post</a><a href="${abs}${base}/common-ground/print" style="${btn}">Print the count to hand in</a><a href="${abs}${base}/paperwork" style="${btn}">Take it further: paperwork to print</a></div></div>`
     : `<form method="post" action="${abs}${base}/common-ground/sign" style="display:grid;gap:8px;max-width:520px;border:2px solid var(--ink);background:var(--card);padding:14px 16px">
   <b style="font-size:18px">Sign all four for ${esc(c.name)}</b>
   ${err ? `<p class="src" style="color:var(--dead);margin:0">${esc(err)}</p>` : ''}
@@ -157,7 +157,7 @@ function countyPage(c, nv, opts) {
 <h1>Four things most of us in ${esc(c.name)} can agree on</h1>
 <div class="src" style="font-size:15.5px">Clean water, every dollar in the open, grants shown start to finish, and the facts before any data center vote. One form signs all four. Started by ${esc(require('./asks').campaigns().started_by)}.</div></header>
 <div id="sign"></div>${block(c, opts).replace(/<h2>Common ground[\s\S]*?<\/p>\n/, '')}
-<section><p class="src" style="max-width:none"><a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}">Everything about ${esc(c.name)} →</a></p></section>`;
+<section><p class="src" style="max-width:none"><a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/common-ground/print" style="font-weight:600">Print the current count for all four, any time →</a> · <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}">Everything about ${esc(c.name)} →</a></p></section>`;
   return nv.page({ title: `Sign all four: common ground in ${c.name}, ${nv.stateName(c.st)} · County Commons`, description: `Four petitions to ${c.name}'s officials that people of every party can sign: clean water, every payment online, grants shown start to finish, and the facts before any data center vote. One form signs all four.`, canonical: `https://countycommons.us/us/${c.st.toLowerCase()}/${c.slug}/common-ground`, body });
 }
 

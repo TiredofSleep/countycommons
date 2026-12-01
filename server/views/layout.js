@@ -192,6 +192,7 @@ function layout({ title, current, body, county, description, jsonld, canonical: 
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(desc)}">
 <meta property="og:url" content="${esc(canonical)}">
+<meta property="og:image" content="https://countycommons.us/og/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="County Commons: what we can agree on, county by county"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${esc(canonical)}">
 ${ldTags(ld)}
 <link rel="stylesheet" href="/style.css?v=6">

@@ -84,7 +84,7 @@ app.use((req, res, next) => {
       if (html) return res.send(html);
     }
     // State and national petitions, signable from every national county page.
-    const usPet =p.match(/^\/us\/petitions\/([a-z0-9-]{3,80})(\/sign)?$/);
+    const usPet =p.match(/^\/us\/petitions\/([a-z0-9-]{3,80})(\/sign|\/print)?$/);
     if (usPet) {
       const nv = require('./views/national');
       const pet = priorities.getPublic(usPet[1]);
@@ -92,13 +92,23 @@ app.use((req, res, next) => {
       if (!pet || !(['national', 'state'].includes(pet.level) || usCounty)) return res.status(404).send(gatePage('No petition at that address.', '/us'));
       const countyPath = (s) => { const m = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(String(s || '')); return m && nv.countyName(m[1], m[2]) ? m[0] : ''; };
       const here = '/us/petitions/' + pet.id;
+      if (usPet[2] === '/print' && req.method === 'GET') {
+        traffic.note('__network__', req); traffic.step('print', req);
+        const home = usCounty ? nv.countyByGeoid(String(pet.tenant).slice(3)) : null;
+        const cRec = home ? nv.countyRec(home.path.split('/')[2], home.path.split('/')[3]) : null;
+        if (cRec && pet.campaign && require('./lib/asks').byId(pet.campaign)) return res.redirect(`/us/${cRec.st.toLowerCase()}/${cRec.slug}/ask/${pet.campaign}/print`);
+        const to = usCounty ? (pet.to || 'the county’s governing body') : pet.level === 'national' ? 'Members of Congress' : `${pet.state} state legislators and the governor`;
+        const link = 'https://countycommons.us' + here;
+        return require('./lib/stamp').qr(link + '?via=qr').then(q => res.send(nv.page({ title: `Print the count: ${pet.title} · County Commons`, description: `The current count for this petition, ready to print and hand in.`, canonical: link + '/print',
+          body: require('./views/printcount').single(pet, { to, place: home ? home.name + ', ' + home.state : pet.level === 'national' ? 'Nationwide' : pet.state, ref: 'CC-' + String(pet.id).split('-').pop().toUpperCase(), link, qr: q, back: here }) })), next);
+      }
       if (!usPet[2] && req.method === 'GET') {
         traffic.note('__network__', req); traffic.step('petition', req);
         const participant = participantOf(req);
         const own = participant && (priorities.get(pet.id).supporters || {})[participant];
         return res.send(nv.usPetitionPage(pet, { from: countyPath(req.query.from), mine: !!(own && own.signed), signed: req.query.signed === '1', error: String(req.query.error || '').slice(0, 20) }));
       }
-      if (usPet[2] && req.method === 'POST') return writeLimit(req, res, () => express.urlencoded({ extended: false })(req, res, () => {
+      if (usPet[2] === '/sign' && req.method === 'POST') return writeLimit(req, res, () => express.urlencoded({ extended: false })(req, res, () => {
         const b = req.body || {};
         const home = usCounty ? nv.countyByGeoid(String(pet.tenant).slice(3)) : null;
         const from = home ? home.path : (countyPath(b.from) || nv.matchCounty(b.st, b.county_name) || '');
@@ -165,10 +175,20 @@ app.use((req, res, next) => {
       const c = nv.countyRec(usPW[1], usPW[2]);
       if (!c || !require('./lib/asks').deliverable(c)) return res.status(404).send(gatePage('No county at that address.', '/us'));
       traffic.note('__network__', req); traffic.step('paperwork', req);
-      const html = usPW[3] ? PW.agenda(c, nv) : usPW[4] ? PW.ordinance(c, nv, usPW[4]) : PW.hub(c, nv);
-      return html ? res.send(html) : res.status(404).send(gatePage('No draft at that address.', `/us/${c.st.toLowerCase()}/${c.slug}/paperwork`));
+      const done = (q) => { const html = usPW[3] ? PW.agenda(c, nv) : usPW[4] ? PW.ordinance(c, nv, usPW[4], q) : PW.hub(c, nv); return html ? res.send(html) : res.status(404).send(gatePage('No draft at that address.', `/us/${c.st.toLowerCase()}/${c.slug}/paperwork`)); };
+      if (!usPW[4]) return done(null);
+      const ST = require('./lib/stamp');
+      return ST.qr(ST.url(c, usPW[4]) + '?via=qr').then(done, next);
     }
     // A county's sign-all-four page: where the social posts and flyers point.
+    const usCGprint = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/common-ground\/print\/?$/);
+    if (usCGprint && req.method === 'GET') {
+      const nv = require('./views/national');
+      const c = nv.countyRec(usCGprint[1], usCGprint[2]);
+      if (!c || !require('./lib/asks').deliverable(c)) return res.status(404).send(gatePage('No county at that address.', '/us'));
+      traffic.note('__network__', req); traffic.step('print', req);
+      return require('./lib/stamp').qr(`https://countycommons.us/us/${c.st.toLowerCase()}/${c.slug}/common-ground?via=qr`).then(q => res.send(require('./views/printcount').commonGround(c, nv, q)), next);
+    }
     const usCGp = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/common-ground\/?$/);
     if (usCGp && req.method === 'GET') {
       const nv = require('./views/national');
@@ -210,6 +230,8 @@ app.use((req, res, next) => {
       return require('qrcode').toString(link + '?via=post', { type: 'svg', margin: 1, errorCorrectionLevel: 'M', color: { dark: '#1E2A32', light: '#FAFBF7' } })
         .then(qr => res.send(require('./lib/common').postPage(c, nv.stateName(c.st), qr, link)), next);
     }
+    // How change happens, step by step.
+    if ((p === '/us/how' || p === '/us/how/') && req.method === 'GET') { traffic.note('__network__', req); traffic.step('how', req); return res.send(require('./views/how').page(require('./views/national'))); }
     // The three ways in: research, make a change, help build.
     const usPath = p.match(/^\/us\/(research|act|build)\/?$/);
     if (usPath && req.method === 'GET') { traffic.note('__network__', req); traffic.step(usPath[1], req); return res.send(require('./views/paths')[usPath[1]](require('./views/national'))); }
@@ -250,7 +272,7 @@ app.use((req, res, next) => {
     // "Ask for it": a petition asking this county to publish what its
     // transparency meter found missing. The county's copy is created by the
     // first real signature (POST), never by a page view.
-    const usAsk = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/ask\/([a-z0-9-]{2,60})(\/sign|\/letter|\/request(?:\/filed|\/support)?)?\/?$/);
+    const usAsk = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/ask\/([a-z0-9-]{2,60})(\/sign|\/letter|\/print|\/request(?:\/filed|\/support)?)?\/?$/);
     if (usAsk) {
       const nv = require('./views/national'); const A = require('./lib/asks');
       const c = nv.countyRec(usAsk[1], usAsk[2]); const camp = A.byId(usAsk[3]);
@@ -263,7 +285,16 @@ app.use((req, res, next) => {
       const ctitle = camp.title.replace(/\{county\}/g, c.name);
       if (usAsk[4] === '/letter' && req.method === 'GET') {
         traffic.note('__network__', req);
-        return res.send(nv.page({ title: `Letter to ${c.name} officials: ${ctitle} · County Commons`, description: `A printable letter to ${c.name}'s elected officials asking the county to publish this information.`, canonical: 'https://countycommons.us' + here + '/letter', body: RV.officialsLetter(c, camp, ctx) }));
+        const ST = require('./lib/stamp');
+        return ST.qr(ST.url(c, camp.id) + '?via=qr').then(q => { ctx.stamp = ST.block(c, camp.id, q); return res.send(nv.page({ title: `Letter to ${c.name} officials: ${ctitle} · County Commons`, description: `A printable letter to ${c.name}'s elected officials asking the county to publish this information.`, canonical: 'https://countycommons.us' + here + '/letter', body: RV.officialsLetter(c, camp, ctx) })); }, next);
+      }
+      if (usAsk[4] === '/print' && req.method === 'GET') {
+        traffic.note('__network__', req); traffic.step('print', req);
+        const ST = require('./lib/stamp');
+        const have = A.existing(c, camp.id);
+        const pet = (have && priorities.getPublic(have.id)) || Object.assign({ support: 0, towns: [] }, A.draft(c, camp, S));
+        return ST.qr(ST.url(c, camp.id) + '?via=qr').then(q => res.send(nv.page({ title: `Print the count: ${ctitle} · County Commons`, description: `The current count for this ${c.name} petition, ready to print and hand in.`, canonical: 'https://countycommons.us' + here + '/print',
+          body: require('./views/printcount').single(pet, { to: (pet.to || A.addressee(c)).replace(/^the /, 'The '), place: `${c.name}, ${S}`, ref: ST.ref(c, camp.id), link: ST.url(c, camp.id), qr: q, back: here }) })), next);
       }
       if (usAsk[4] && usAsk[4].startsWith('/request')) {
         if (!RQ.recordFor(camp.id, c.st)) return res.status(404).send(gatePage('No records request for this petition in this state yet.', here));
@@ -330,6 +361,7 @@ app.use((req, res, next) => {
     }
     // The national base template: every U.S. county at /us/<st>/<county>.
     const us = p.match(/^\/us(?:\/([a-z]{2}))?(?:\/([a-z0-9-]+))?\/?$/);
+    if (us && us[1] && us[2] && /^(fb|facebook|post|text|sms|email)$/.test(String(req.query.via || '')) && req.method === 'GET') return res.redirect(302, `/us/${us[1]}/${us[2]}/common-ground?via=${encodeURIComponent(req.query.via)}`);
     if (us) {
       const nv = require('./views/national');
       traffic.note('__network__', req);
@@ -347,7 +379,7 @@ app.use((req, res, next) => {
     // one, the founding documents where they live, else the front door itself.
     // (This used to send everything to the first county's site, which made the
     // whole network look like one county.)
-    const NAT = { '/petitions': '/us/petitions', '/tour': '/us/tour', '/guide': '/us/tour', '/transparency': '/us/transparency', '/common-ground': '/us/common-ground', '/feedback': '/us/feedback', '/building': '/us/building', '/ask': '/us/ask', '/what-works': '/us/what-works', '/counties': '/us', '/compare': '/us/research', '/coverage': '/us/research', '/participate': '/us/build', '/research': '/us/research', '/act': '/us/act', '/build': '/us/build', '/help-build': '/us/build', '/copy': '/us/copy', '/license': '/us/license' };
+    const NAT = { '/petitions': '/us/petitions', '/tour': '/us/tour', '/guide': '/us/tour', '/transparency': '/us/transparency', '/common-ground': '/us/common-ground', '/feedback': '/us/feedback', '/building': '/us/building', '/ask': '/us/ask', '/what-works': '/us/what-works', '/counties': '/us', '/compare': '/us/research', '/coverage': '/us/research', '/participate': '/us/build', '/research': '/us/research', '/act': '/us/act', '/how': '/us/how', '/build': '/us/build', '/help-build': '/us/build', '/copy': '/us/copy', '/license': '/us/license' };
     const bare = p.replace(/\/+$/, '') || '/';
     if (NAT[bare]) return res.redirect(301, NAT[bare]);
     if (/^\/(never|security|methodology|stance|story|field|receipts|food|sovereignty|growops|engine|almanac|feed|frontier|kindred|justice|surveillance)\/?$/.test(p)) return res.redirect(301, `https://${r.to}${req.originalUrl}`);
@@ -508,7 +540,7 @@ function gatePage(msg, next, q) {
 <meta name="description" content="Free, nonpartisan civic research hub: county and city budgets line by line, property tax bills explained, elections and open records for ${directory.featured().length} places — every number cited to its source document, with CSV downloads.">
 <link rel="canonical" href="https://countycommons.us/">${q ? '<meta name="robots" content="noindex">' : ''}
 <meta name="msvalidate.01" content="FFA249793035B911D0EEDEC5B9CD8803">
-<meta property="og:title" content="County Commons — public budgets, every number cited"><meta property="og:url" content="https://countycommons.us/"><meta property="og:type" content="website">
+<meta property="og:title" content="County Commons — public budgets, every number cited"><meta property="og:url" content="https://countycommons.us/"><meta property="og:image" content="https://countycommons.us/og/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="County Commons: what we can agree on, county by county"><meta name="twitter:card" content="summary_large_image"><meta property="og:type" content="website">
 <script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
   { '@type': 'Organization', '@id': 'https://countycommons.us/#org', name: 'County Commons', url: 'https://countycommons.us/', description: 'An independent, nonpartisan civic-transparency project. Not a government website.' },
   { '@type': 'WebSite', name: 'County Commons', url: 'https://countycommons.us/', publisher: { '@id': 'https://countycommons.us/#org' } },
@@ -1290,6 +1322,21 @@ app.get('/petitions/:id', (req, res, next) => {
   const mine = !!(own && own.signed);
   traffic.step('petition', req);
   res.send(PT.petitionPage(load(req.tenantKey), p, { places: places.placesFor(req.tenantKey), mine, signed: req.query.signed === '1', error: (req.query.error || '').slice(0, 20) || null }));
+});
+// Print the current count, any time (no names). A common ground or information
+// petition goes to its network print page, so every copy carries one reference.
+app.get('/petitions/:id/print', (req, res, next) => {
+  const p = priorities.getPublic(req.params.id);
+  if (!p || p.tenant !== req.tenantKey && !['national', 'state'].includes(p.level)) return next();
+  const nv = require('./views/national');
+  const c = nv.countyBySite(hostFor(req.tenantKey));
+  if (c && p.campaign && require('./lib/asks').byId(p.campaign)) return res.redirect(`https://countycommons.us/us/${c.st.toLowerCase()}/${c.slug}/ask/${p.campaign}/print`);
+  traffic.step('print', req);
+  const data = load(req.tenantKey);
+  const lvl = PT.levelOf(data, places.placesFor(req.tenantKey), p.level);
+  const link = require('./lib/reqctx').url(`/petitions/${p.id}`);
+  require('./lib/stamp').qr(link + '?via=qr').then(q => res.send(require('./views/layout').layout({ title: `Print the count: ${p.title}`, current: '/petitions', county: data.county,
+    body: require('./views/printcount').single(p, { to: PT.addressee(data, lvl), place: `${data.county.name}, ${data.county.state}`, ref: 'CC-' + String(req.tenantKey).toUpperCase() + '-' + String(p.id).split('-').pop().toUpperCase(), link, qr: q, back: `/petitions/${p.id}` }) })), next);
 });
 
 app.post('/petitions/:id/sign', writeLimit, express.urlencoded({ extended: false }), (req, res) => {

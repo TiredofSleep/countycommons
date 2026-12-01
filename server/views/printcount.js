@@ -1,0 +1,83 @@
+// "Print the current count": anyone can print a petition's results at any time
+// and hand them in — the petition, who it's to, how many have signed as of
+// today, from which towns, a reference number and a QR code to the live page.
+// No names: signers' names appear only on the organizer's delivery copy, and
+// only for those who asked. Also the trail every petition page shows: sign,
+// share, print the count, deliver, tell us.
+const { esc } = require('../lib/corpus');
+
+const CSS = `<style>.sheet{border:1px solid var(--rule);background:var(--card);padding:22px 26px;max-width:720px;font-size:15px;line-height:1.5}.sheet h2{font-size:22px;margin:4px 0 8px;text-transform:none;letter-spacing:0;font-family:var(--sans)}.sheet table{border-collapse:collapse;width:100%}.sheet td{border-bottom:1px solid #ccc;padding:3px 6px}
+@media print{body *{visibility:hidden}.sheet,.sheet *{visibility:visible}.sheet{position:absolute;left:0;top:0;border:0;padding:0;max-width:none;background:#fff;color:#000}}</style>`;
+const today = () => new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+const btn = 'display:inline-block;font-family:var(--mono);font-size:14px;font-weight:600;padding:8px 14px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;background:var(--card)';
+const qrBox = (svg) => svg ? `<div style="width:1.1in;height:1.1in;flex:none">${svg.replace('<svg ', '<svg width="100%" height="100%" ')}</div>` : '';
+
+const DELIVER = (to) => `<ol style="line-height:1.6;margin:6px 0 0">
+<li>Print this page (it prints on one or two sheets).</li>
+<li>Hand it to ${esc(to)}, or to the clerk for them: at a public meeting during public comment, or at the clerk’s office. Ask for it to be date-stamped, and keep a copy.</li>
+<li>Print it again any time; the count updates. Every copy carries the same reference number, so officials can file them together.</li>
+<li><a href="/us/feedback?kind=add">Tell us you delivered it</a>, and we’ll note it on the petition for everyone to see.</li></ol>`;
+
+// One petition's count sheet. meta: { to, place, ref, link, qr, back }
+function single(p, meta) {
+  const towns = (p.towns || []).filter(([, n]) => n >= 3);
+  const body = `${CSS}
+<header class="page"><div class="eyebrow">${esc(meta.place)} · print the current count</div>
+<h1>${esc(p.title)}</h1>
+<div class="src" style="font-size:15px">Print this any time and hand it in. Use your browser’s Print command; only the sheet prints. Names are never printed here. <a href="${esc(meta.back)}">← Back to the petition</a></div></header>
+<section>
+<div class="sheet">
+<p style="margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase">Petition · ${esc(meta.place)} · as of ${today()}</p>
+<h2>${esc(p.title)}</h2>
+<p><b>To:</b> ${esc(meta.to)}</p>
+<p style="white-space:pre-line">${esc(p.why)}</p>
+<p style="font-size:18px"><b>${p.support.toLocaleString('en-US')}</b> resident${p.support === 1 ? ' has' : 's have'} signed as of ${today()}${p.goal ? ` (goal: ${p.goal.toLocaleString('en-US')})` : ''}.</p>
+${towns.length ? `<table><tbody>${towns.map(([t, n]) => `<tr><td>${esc(t)}</td><td style="text-align:right">${n}</td></tr>`).join('')}</tbody></table><p style="font-size:12.5px;margin-top:4px">Towns with fewer than 3 signers are counted in the total but not listed, so no one stands out.</p>` : ''}
+<div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.4">${qrBox(meta.qr)}
+<div><b>Reference: ${esc(meta.ref)}</b><br>Scan or visit to see the live count and every document about this petition: ${esc(meta.link.replace(/^https:\/\//, ''))}<br>Signatures are counted, not verified: one per browser. Started by ${esc(p.by || 'a resident')}. County Commons is independent and not a government website.</div></div>
+</div>
+<h2 style="margin-top:18px">How to deliver it</h2>${DELIVER(meta.to)}
+</section>`;
+  return body;
+}
+
+// The four common ground petitions for one county, on one sheet.
+function commonGround(c, nv, qrSvg) {
+  const A = require('../lib/asks'), ST = require('../lib/stamp'), CG = require('../lib/common');
+  const base = `/us/${c.st.toLowerCase()}/${c.slug}`;
+  const to = A.addressee(c).replace(/^the /, 'The ');
+  const rows = CG.THEMES.map(t => { const camp = A.byId(t.camp); if (!camp) return ''; const k = ST.tally(c, t.camp);
+    return `<tr><td style="vertical-align:top"><b>${esc(camp.title.replace(/\{county\}/g, c.name))}</b><br><span style="font-size:12.5px">Reference ${esc(ST.ref(c, t.camp))}${k.towns.length ? ' · ' + k.towns.map(([w, n]) => `${esc(w)} ${n}`).join(', ') : ''}</span></td><td style="text-align:right;vertical-align:top;font-size:18px"><b>${k.n.toLocaleString('en-US')}</b></td></tr>`; }).join('');
+  const body = `${CSS}
+<header class="page"><div class="eyebrow">${esc(c.name)} · print the current count</div>
+<h1>Common ground in ${esc(c.name)}: the count so far</h1>
+<div class="src" style="font-size:15px">All four petitions on one sheet. Print it any time and hand it in. Names are never printed here. <a href="${base}/common-ground">← Back to sign all four</a></div></header>
+<section>
+<div class="sheet">
+<p style="margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase">Petitions · ${esc(c.name)}, ${esc(nv.stateName(c.st))} · as of ${today()}</p>
+<h2>Four things residents of ${esc(c.name)} are asking for</h2>
+<p><b>To:</b> ${esc(to)}</p>
+<table><tbody><tr><td><b>Petition</b></td><td style="text-align:right"><b>Signed</b></td></tr>${rows}</tbody></table>
+<p style="font-size:12.5px;margin-top:4px">Signatures are counted, not verified: one per browser. Towns with fewer than 3 signers are counted but not listed.</p>
+<div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.4">${qrBox(qrSvg)}
+<div><b>See the live count, the full text of each petition, and the sources:</b><br>countycommons.us${esc(base)}/common-ground<br>Started by Brayden Sanders, founder of County Commons, an independent public-records project. Not a government website.</div></div>
+</div>
+<h2 style="margin-top:18px">How to deliver it</h2>${DELIVER(to)}
+</section>`;
+  return nv.page({ title: `Common ground in ${c.name}: print the current count · County Commons`, description: `The four common ground petitions to ${c.name}'s officials, with the count so far, on one printable sheet.`, canonical: `https://countycommons.us${base}/common-ground/print`, body });
+}
+
+// The trail every petition page shows: what to do next, in order.
+function trail({ mine, share, print, to }) {
+  const step = (n, done, h, inner) => `<li style="margin:0 0 10px"><b>${done ? '✓ ' : ''}${n}. ${h}</b>${inner ? `<br>${inner}` : ''}</li>`;
+  return `<section id="next"><h2 style="text-transform:none;letter-spacing:0;font-family:var(--sans)">Where this goes next</h2>
+<ol style="list-style:none;padding:0;margin:6px 0 0">
+${step(1, mine, mine ? 'You signed' : 'Sign it', mine ? '' : '<a href="#sign">Sign above</a> — it takes a minute.')}
+${step(2, false, 'Share it', share)}
+${step(3, false, 'Print the current count, any time', `<a href="${esc(print)}" style="${btn}">Print the count to hand in →</a> <span class="src">It updates as people sign. No names are printed.</span>`)}
+${step(4, false, 'Deliver it', `Hand it to ${esc(to)} at a public meeting or the clerk’s office, and ask for a date stamp.`)}
+${step(5, false, 'Tell us', '<a href="/us/feedback?kind=add">Tell us you delivered it</a>, and it’s noted on the petition for everyone.')}
+</ol></section>`;
+}
+
+module.exports = { single, commonGround, trail };

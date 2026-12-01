@@ -48,6 +48,7 @@ function act(nv) {
 <h1>Make a change in your county</h1>
 <div class="src" style="font-size:15.5px">Petitions go to your own county’s officials, are counted in your county, and are delivered at their goal, with the answer posted. Names are never shown. County Commons doesn’t take sides on candidates or ballot measures.</div></header>
 <section><h2>Start here</h2>
+<p><a href="/us/how" style="font-weight:600;font-size:17px">New to this? How to change something, step by step →</a></p>
 <p><a href="/us/common-ground" style="${btn}">Common ground: four asks people of every party can sign →</a></p>
 <p class="src" style="max-width:none">Clean water, every dollar in the open, grants shown start to finish, and the facts before any data center vote.</p></section>
 <section><h2>More ways to act</h2>${list([

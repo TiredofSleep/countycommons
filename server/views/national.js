@@ -51,13 +51,13 @@ function page({ title, description, canonical, body, jsonld }) {
 <meta name="description" content="${esc(description)}">
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="website"><meta property="og:site_name" content="County Commons">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(canonical)}"><meta property="og:image" content="https://countycommons.us/og/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="County Commons: what we can agree on, county by county"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="${esc(canonical)}">
 ${jsonld ? ld(jsonld) : ''}
 <link rel="stylesheet" href="/style.css?v=6"><link rel="icon" href="/favicon.svg">
 </head>
 <body><div class="wrap">
-<nav class="site" aria-label="Site"><a href="/">County Commons</a><a href="/us">Every county</a><a href="/us/research">Research</a><a href="/us/act">Make a change</a><a href="/us/build">Help build</a></nav>
+<nav class="site" aria-label="Site"><a href="/">County Commons</a><a href="/us">Every county</a><a href="/us/research">Research</a><a href="/us/act">Make a change</a><a href="/us/how">How change happens</a><a href="/us/build">Help build</a></nav>
 ${body}
 ${honestBand(canonical)}
 <footer><b>County Commons is an independent, citizen-built civic project. It is not a government website</b> and has no affiliation with any government body. It computes and cites public records and never takes sides. A gap means "not gathered yet," never "hidden." ${NET.net().contact ? `Spot an error? ${esc(NET.net().contact)}.` : ''} Free to copy: <a href="/us/license">data under CC BY 4.0, code under MIT</a> · <a href="/us/copy">copy this for your county</a>.</footer>
@@ -121,7 +121,7 @@ ${require('../lib/national-local').labor(c)}
 
 <section>
 <h2>Drinking water <span class="sub">— public water systems serving ${esc(c.name)}</span></h2>
-${w && w.systems ? `<p><b>${num(w.systems)}</b> active community water system${w.systems === 1 ? '' : 's'} list ${esc(c.name)} in the area they serve, reporting ${num(w.pop_served)} people served in all (a system that crosses county lines counts its whole population).</p>
+${w && w.systems ? `<p><b>${num(w.systems)}</b> active community water system${w.systems === 1 ? '' : 's'} list ${esc(c.name)} in the area they serve, reporting ${num(w.pop_served)} people served in all (a system that crosses county lines counts its whole population).${w.top && w.top.length < w.systems ? ` The ${num(w.top.length)} largest are listed below; all ${num(w.systems)} are in <a href="https://www.epa.gov/enviro/sdwis-search" rel="noopener">EPA’s public records</a>.` : ''}</p>
 <table class="plain"><tbody>${w.top.map(s => `<tr><td>${esc(s.name)}<br><span class="soft" style="font-size:12px">${esc(s.source || '')}${s.pwsid ? ' · ' + esc(s.pwsid) : ''}</span></td><td class="num">${num(s.pop)} served</td></tr>`).join('')}</tbody></table>
 <p class="src">Source: <a href="https://www.epa.gov/enviro/sdwis-search" rel="noopener">U.S. EPA Safe Drinking Water Information System (SDWIS)</a>, active community systems, ${esc(N.sources.sdwis_date || '')}. Look up any system's violations and test results with EPA's search using its ID.</p>`
     : `<p>No active community water system lists ${esc(c.name)} in EPA's records — not gathered, never hidden.</p>`}
@@ -330,7 +330,7 @@ function usPage() {
 
 function sitemapUrls() {
   const N = nat();
-  const out = ['https://countycommons.us/us', 'https://countycommons.us/us/what-works', 'https://countycommons.us/us/transparency', 'https://countycommons.us/us/tour', 'https://countycommons.us/us/common-ground', 'https://countycommons.us/us/research', 'https://countycommons.us/us/act', 'https://countycommons.us/us/build', 'https://countycommons.us/us/copy', 'https://countycommons.us/us/license'];
+  const out = ['https://countycommons.us/us', 'https://countycommons.us/us/what-works', 'https://countycommons.us/us/transparency', 'https://countycommons.us/us/tour', 'https://countycommons.us/us/common-ground', 'https://countycommons.us/us/research', 'https://countycommons.us/us/act', 'https://countycommons.us/us/how', 'https://countycommons.us/us/build', 'https://countycommons.us/us/copy', 'https://countycommons.us/us/license'];
   for (const st of Object.keys(N.byState)) {
     out.push(`https://countycommons.us/us/${st.toLowerCase()}`);
     for (const c of N.byState[st]) out.push(`https://countycommons.us/us/${st.toLowerCase()}/${c.slug}`, `https://countycommons.us/us/${st.toLowerCase()}/${c.slug}/compare`);
@@ -522,6 +522,7 @@ ${fromName ? `<form method="post" action="${esc(action || '/us/petitions/' + p.i
   <p class="src" style="margin:0">Your name, town and email are never shown on this site, sold or shared. The public sees only how many signed and from which counties.</p>
 </form>` : countyChooser(p, f)}`}
 </section>
+${require('./printcount').trail({ mine, to, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + link + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(link + '?via=email')}">Email</a>`, print: p.campaign && home && require('../lib/asks').byId(p.campaign) ? `${home.path}/ask/${p.campaign}/print` : `/us/petitions/${p.id}/print` })}
 <section>
 <h2>Why it matters</h2><p style="white-space:pre-line">${esc(p.why)}</p>
 ${meterFound(p)}

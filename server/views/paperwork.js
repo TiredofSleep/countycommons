@@ -55,7 +55,7 @@ ${law ? step(5, 'Ask for the records', `One precise public records request under
 }
 
 // A draft ordinance with its cover letter to a sponsor. Prints as one packet.
-function ordinance(c, nv, campId) {
+function ordinance(c, nv, campId, qrSvg) {
   const x = withOrdinance().find(y => y.id === campId); if (!x) return null;
   const base = `/us/${c.st.toLowerCase()}/${c.slug}`;
   const o = x.ordinance;
@@ -79,6 +79,7 @@ ${n ? `<p>${n.toLocaleString('en-US')} residents have signed the petition asking
 <p>The draft is a starting point. Please ask the county attorney to review it, and change whatever is needed to fit state law. If you can’t sponsor it, would you tell me what would need to change?</p>
 <p>Thank you,</p>
 <p>Signature: ${blank}<br>Printed name: ${blank}<br>Address: ${blank}<br>Phone or email: ${blank}</p>
+${require('../lib/stamp').block(c, x.id, qrSvg, 'ORD')}
 </div>
 <div class="letter pb" style="margin-top:18px">
 <p style="text-align:center"><b>${esc(c.name.toUpperCase())}, ${esc(nv.stateName(c.st).toUpperCase())}</b><br>ORDINANCE NO. ${blank}</p>
