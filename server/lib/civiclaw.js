@@ -34,7 +34,7 @@ ${L.comment ? li('Speaking at meetings', `${esc(L.comment.text)}${cite(L.comment
 ${L.notice ? li('Meeting notice', `${esc(L.notice.text)}${cite(L.notice.cite)}`) : ''}
 ${L.petition_answer ? li('Answers to petitions', `${esc(L.petition_answer.text)}${cite(L.petition_answer.cite)}`) : ''}
 ${L.initiative ? li('Ballot initiatives (facts only)', `${esc([L.initiative.county, L.initiative.city].filter(Boolean).join(' '))}${cite(L.initiative.cite)} County Commons doesn’t run or take sides on ballot measures.`) : ''}
-${L.legislators ? li('Your state legislators', `<a href="${esc(L.legislators.url)}" rel="noopener">${esc(L.legislators.label || 'Find yours')}</a>`) : ''}
+${L.legislators ? li('Your state legislators', [L.legislators, ...(L.legislators.also || [])].map(x => `<a href="${esc(x.url)}" rel="noopener">${esc(x.label || 'Find yours')}</a>`).join(' · ')) : ''}
 </ul>
 <p class="src" style="margin:6px 0 0;max-width:none">Checked against ${(L.sources || []).map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ') || 'state law'}. General information, not legal advice.</p></div>`;
 }
