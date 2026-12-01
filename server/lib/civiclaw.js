@@ -15,9 +15,9 @@ function law(st) {
 }
 
 // Does the county act by ordinance or by order here? (Texas counties act by order.)
-const acts = (st) => { const L = law(st); return L && L.county && L.county.acts === 'order' ? 'order' : 'ordinance'; };
+const acts = (st) => { const L = law(st); const a = L && L.county && L.county.acts; return a === 'order' || a === 'resolution' ? a : 'ordinance'; };
 
-const cite = (x) => x ? ` <span class="soft">(${esc(x)})</span>` : '';
+const cite = (x, text) => x && !/\([^)]*(§|Code|O\.S\.|RSMo|R\.S\.|T\.C\.A|Stat\.)/.test(String(text || '')) ? ` <span class="soft">(${esc(x)})</span>` : '';
 
 // The box: "The rules in <State>", every fact with its source.
 function box(st, stateName, opts) {
@@ -28,12 +28,12 @@ function box(st, stateName, opts) {
   const k = L.county || {}, ci = L.city || {};
   return `<div class="issue" style="display:block;border-left:3px solid var(--sourced)"><b>The rules in ${esc(stateName)}</b>
 <ul style="margin:6px 0 0;padding-left:18px">
-${li('Counties', `${esc(k.lawmaking || '')}${k.introduce ? ' ' + esc(k.introduce) : ''}${cite((k.cites || []).join('; '))}`)}
-${o.city === false ? '' : li('Cities', `${esc(ci.lawmaking || '')}${ci.introduce ? ' ' + esc(ci.introduce) : ''}${cite((ci.cites || []).join('; '))}`)}
-${L.comment ? li('Speaking at meetings', `${esc(L.comment.text)}${cite(L.comment.cite)}`) : ''}
-${L.notice ? li('Meeting notice', `${esc(L.notice.text)}${cite(L.notice.cite)}`) : ''}
-${L.petition_answer ? li('Answers to petitions', `${esc(L.petition_answer.text)}${cite(L.petition_answer.cite)}`) : ''}
-${L.initiative ? li('Ballot initiatives (facts only)', `${esc([L.initiative.county, L.initiative.city].filter(Boolean).join(' '))}${cite(L.initiative.cite)} County Commons doesn’t run or take sides on ballot measures.`) : ''}
+${li('Counties', `${esc(k.lawmaking || '')}${k.introduce ? ' ' + esc(k.introduce) : ''}${cite((k.cites || []).join('; '), (k.lawmaking || '') + (k.introduce || ''))}`)}
+${o.city === false ? '' : li('Cities', `${esc(ci.lawmaking || '')}${ci.introduce ? ' ' + esc(ci.introduce) : ''}${cite((ci.cites || []).join('; '), (ci.lawmaking || '') + (ci.introduce || ''))}`)}
+${L.comment ? li('Speaking at meetings', `${esc(L.comment.text)}${cite(L.comment.cite, L.comment.text)}`) : ''}
+${L.notice ? li('Meeting notice', `${esc(L.notice.text)}${cite(L.notice.cite, L.notice.text)}`) : ''}
+${L.petition_answer ? li('Answers to petitions', `${esc(L.petition_answer.text)}${cite(L.petition_answer.cite, L.petition_answer.text)}`) : ''}
+${L.initiative ? li('Ballot initiatives (facts only)', `${esc([L.initiative.county, L.initiative.city].filter(Boolean).join(' '))}${cite(L.initiative.cite, [L.initiative.county, L.initiative.city].join(' '))} County Commons doesn’t run or take sides on ballot measures.`) : ''}
 ${L.legislators ? li('Your state legislators', [L.legislators, ...(L.legislators.also || [])].map(x => `<a href="${esc(x.url)}" rel="noopener">${esc(x.label || 'Find yours')}</a>`).join(' · ')) : ''}
 </ul>
 <p class="src" style="margin:6px 0 0;max-width:none">Checked against ${(L.sources || []).map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ') || 'state law'}. General information, not legal advice.</p></div>`;

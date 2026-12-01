@@ -60,8 +60,8 @@ ${law ? step(5, 'Ask for the records', `One precise public records request under
 function ordinance(c, nv, campId, qrSvg) {
   const x = withOrdinance().find(y => y.id === campId); if (!x) return null;
   const base = `/us/${c.st.toLowerCase()}/${c.slug}`;
-  const isOrder = require('../lib/civiclaw').acts(c.st) === 'order';
-  const o = isOrder ? Object.assign({}, x.ordinance, { title: x.ordinance.title.replace(/^An ordinance/, 'An order') }) : x.ordinance;
+  const kind = require('../lib/civiclaw').acts(c.st), isOrder = kind !== 'ordinance';
+  const o = isOrder ? Object.assign({}, x.ordinance, { title: x.ordinance.title.replace(/^An ordinance/, kind === 'order' ? 'An order' : 'A resolution') }) : x.ordinance;
   const p = A.byId(x.id) ? A.existing(c, x.id) : null;
   const n = p ? require('../priorities').getPublic(p.id).support : 0;
   const best = (x.best || []).slice(0, 2);
@@ -85,9 +85,9 @@ ${n ? `<p>${n.toLocaleString('en-US')} residents have signed the petition asking
 ${require('../lib/stamp').block(c, x.id, qrSvg, 'ORD')}
 </div>
 <div class="letter pb" style="margin-top:18px">
-<p style="text-align:center"><b>${esc(c.name.toUpperCase())}, ${esc(nv.stateName(c.st).toUpperCase())}</b><br>${isOrder ? 'ORDER' : 'ORDINANCE'} NO. ${blank}</p>
+<p style="text-align:center"><b>${esc(c.name.toUpperCase())}, ${esc(nv.stateName(c.st).toUpperCase())}</b><br>${kind.toUpperCase()} NO. ${blank}</p>
 <p style="text-align:center"><b>${esc(o.title.toUpperCase())}</b></p>
-<p>${isOrder ? 'Be it ordered by the' : 'Be it ordained by the'} ${esc(body(c))} of ${esc(c.name)}, ${esc(nv.stateName(c.st))}:</p>${isOrder ? `<p style="font-size:13px">${esc(require('../lib/civiclaw').law(c.st).county.lawmaking || '')}</p>` : ''}
+<p>${{ ordinance: 'Be it ordained by the', order: 'Be it ordered by the', resolution: 'Be it resolved by the' }[kind]} ${esc(body(c))} of ${esc(c.name)}, ${esc(nv.stateName(c.st))}:</p>${isOrder ? `<p style="font-size:13px">${esc(require('../lib/civiclaw').law(c.st).county.lawmaking || '')}</p>` : ''}
 ${o.sections.map(([h, t], i) => `<p><b>Section ${i + 1}. ${esc(h)}.</b> ${esc(fill(t, c)).replace(/_{6,}/g, blank)}</p>`).join('')}
 <p>Sponsored by: ${blank}</p>
 <p>Adopted: ${blank} &nbsp; Attest: ${blank}</p>
