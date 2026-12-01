@@ -36,6 +36,7 @@ ${towns.length ? `<table><tbody>${towns.map(([t, n]) => `<tr><td>${esc(t)}</td><
 <div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.4">${qrBox(meta.qr)}
 <div><b>Reference: ${esc(meta.ref)}</b><br>Scan or visit to see the live count and every document about this petition: ${esc(meta.link.replace(/^https:\/\//, ''))}<br>Signatures are counted, not verified: one per browser. Started by ${esc(p.by || 'a resident')}. County Commons is independent and not a government website.</div></div>
 </div>
+<p><button type="button" data-print hidden style="font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 18px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Print this sheet</button></p>
 <h2 style="margin-top:18px">How to deliver it</h2>${DELIVER(meta.to)}
 </section>`;
   return body;
@@ -62,20 +63,21 @@ function commonGround(c, nv, qrSvg) {
 <div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.4">${qrBox(qrSvg)}
 <div><b>See the live count, the full text of each petition, and the sources:</b><br>countycommons.us${esc(base)}/common-ground<br>Started by Brayden Sanders, founder of County Commons, an independent public-records project. Not a government website.</div></div>
 </div>
+<p><button type="button" data-print hidden style="font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 18px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Print this sheet</button></p>
 <h2 style="margin-top:18px">How to deliver it</h2>${DELIVER(to)}
 </section>`;
   return nv.page({ title: `Common ground in ${c.name}: print the current count · County Commons`, description: `The four common ground petitions to ${c.name}'s officials, with the count so far, on one printable sheet.`, canonical: `https://countycommons.us${base}/common-ground/print`, body });
 }
 
 // The trail every petition page shows: what to do next, in order.
-function trail({ mine, share, print, to }) {
+function trail({ mine, share, print, to, write }) {
   const step = (n, done, h, inner) => `<li style="margin:0 0 10px"><b>${done ? '✓ ' : ''}${n}. ${h}</b>${inner ? `<br>${inner}` : ''}</li>`;
   return `<section id="next"><h2 style="text-transform:none;letter-spacing:0;font-family:var(--sans)">Where this goes next</h2>
 <ol style="list-style:none;padding:0;margin:6px 0 0">
 ${step(1, mine, mine ? 'You signed' : 'Sign it', mine ? '' : '<a href="#sign">Sign above</a> — it takes a minute.')}
 ${step(2, false, 'Share it', share)}
 ${step(3, false, 'Print the current count, any time', `<a href="${esc(print)}" style="${btn}">Print the count to hand in →</a> <span class="src">It updates as people sign. No names are printed.</span>`)}
-${step(4, false, 'Deliver it', `Hand it to ${esc(to)} at a public meeting or the clerk’s office, and ask for a date stamp.`)}
+${step(4, false, 'Deliver it', `Hand it to ${esc(to)} at a public meeting or the clerk’s office, and ask for a date stamp.${write ? ` Or <a href="${esc(write)}">write your own letter with the count printed in</a>.` : ''}`)}
 ${step(5, false, 'Tell us', '<a href="/us/feedback?kind=add">Tell us you delivered it</a>, and it’s noted on the petition for everyone.')}
 </ol></section>`;
 }

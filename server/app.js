@@ -180,6 +180,54 @@ app.use((req, res, next) => {
       const ST = require('./lib/stamp');
       return ST.qr(ST.url(c, usPW[4]) + '?via=qr').then(done, next);
     }
+    // Write your own: any request for change, as a formal document (and optionally a petition).
+    const usW = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/write\/?$/);
+    if (usW) {
+      const nv = require('./views/national'), W = require('./views/write'), A = require('./lib/asks'), ST = require('./lib/stamp');
+      const c = nv.countyRec(usW[1], usW[2]);
+      if (!c || !A.deliverable(c)) return res.status(404).send(gatePage('No county at that address.', '/us'));
+      const base = `/us/${c.st.toLowerCase()}/${c.slug}`;
+      const page = (body) => res.send(nv.page({ title: `Write your own request for change in ${c.name} · County Commons`, description: `Describe any change you want in ${c.name} and get a formal letter, public comment, draft resolution, records request or petition to print, save or email.`, canonical: `https://countycommons.us${base}/write`, body }));
+      const fromPet = (id) => { const pet = id && priorities.getPublic(id); return pet && (pet.tenant === A.tenantOf(c) || pet.tenant === 'us:' + c.geoid) ? pet : null; };
+      if (req.method === 'GET') {
+        traffic.note('__network__', req); traffic.step('write', req);
+        const pet = fromPet(String(req.query.p || ''));
+        return page(W.form(c, nv, pet ? { title: pet.title, why: pet.why, p: pet.id } : null));
+      }
+      if (req.method === 'POST') return writeLimit(req, res, () => express.urlencoded({ extended: false, limit: '20kb' })(req, res, () => {
+        const b = req.body || {};
+        if (b.website) return res.redirect(base + '/write');
+        const d = W.read(b);
+        if (b.go === 'edit') return page(W.form(c, nv, d));
+        if (!d.title || !d.why) return page(W.form(c, nv, d, 'Please say what you want and why.'));
+        if (require('./lib/spam').petitionProblem(d.title, d.why)) return page(W.form(c, nv, d, 'That didn’t look like a real request. Please write it in your own words.'));
+        if (b.go === 'post') {
+          const name = d.name && spam.plainName(d.name) ? d.name : '';
+          const level = d.to === 'congress' ? 'national' : d.to === 'state' ? 'state' : 'county';
+          const participant = ensureParticipant(req, res);
+          const r = priorities.propose({ tenant: level === 'county' ? A.tenantOf(c) : 'us:' + c.geoid, kind: 'prioritize', title: d.title, why: d.why, level, state: nv.stateName(c.st), participant, by: b.showname === '1' && name ? name : `a resident of ${d.town || c.name}` });
+          if (r.error === 'bright-line') return page(W.form(c, nv, d, `This can’t be posted as a petition under the site’s rules (${(r.flags || []).join(', ').replace(/-/g, ' ')}). You can still print or send it yourself.`));
+          if (r.error) return page(W.form(c, nv, d, 'That couldn’t be posted. Please check the wording and try again.'));
+          if (d.town) priorities.support(participant, r.id, '', { town: d.town, deliver: false, site: base });
+          traffic.step('posted', req);
+          const pet = priorities.getPublic(r.id);
+          return res.redirect(nv.petitionUrl(pet) + (/^\/us\//.test(nv.petitionUrl(pet)) ? '?from=' + encodeURIComponent(base) + '&' : '?') + 'signed=1#next');
+        }
+        const pet = fromPet(d.p);
+        const make = (q) => {
+          const k = pet ? ST.render(c, ST.forPetition(c, pet), q) : null;
+          if (b.go === 'save') {
+            res.set('Content-Disposition', `attachment; filename="${d.kind}-${c.slug}-${new Date().toISOString().slice(0, 10)}.txt"`);
+            return res.type('text/plain; charset=utf-8').send(W.text(c, nv, d, k && k.text));
+          }
+          traffic.step('document', req);
+          return page(W.doc(c, nv, d, k ? { stampText: k.text, stampHtml: k.html } : null));
+        };
+        if (!pet) return make(null);
+        return ST.qr(ST.forPetition(c, pet).link + '?via=qr').then(make, next);
+      }));
+      return res.status(405).send('Method not allowed');
+    }
     // A county's sign-all-four page: where the social posts and flyers point.
     const usCGprint = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/common-ground\/print\/?$/);
     if (usCGprint && req.method === 'GET') {
@@ -239,7 +287,7 @@ app.use((req, res, next) => {
     if (/^\/us\/go\/?$/.test(p) && req.method === 'GET') {
       const nv = require('./views/national');
       const to = nv.matchCounty(String(req.query.st || '').slice(0, 2), String(req.query.county || '').slice(0, 60));
-      const tail = { compare: '/compare', flyer: '/flyer', post: '/post', officials: '/officials', cg: '/common-ground', paperwork: '/paperwork' }[String(req.query.to || '')] || '';
+      const tail = { compare: '/compare', flyer: '/flyer', post: '/post', officials: '/officials', cg: '/common-ground', paperwork: '/paperwork', write: '/write' }[String(req.query.to || '')] || '';
       if (to) return res.redirect(to + tail);
       return res.status(404).send(gatePage('We couldn’t find that county. Check the spelling, like “Pulaski”.', '/us'));
     }

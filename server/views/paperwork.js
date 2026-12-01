@@ -35,6 +35,7 @@ function hub(c, nv) {
 <div class="src" style="font-size:15.5px">Everything here prints on plain paper. Sign it, keep a copy, and deliver it to the people named. Most change in a county starts with one of these. County Commons doesn’t file anything for you, and never takes sides on candidates or ballot measures.</div></header>
 ${step(1, 'Show how many agree', 'A petition shows officials how many residents want something. One form signs all four common ground petitions.',
   `<p><a href="${base}/common-ground" style="${btn};background:var(--ink);color:var(--paper)">Sign all four for ${esc(c.name)} →</a></p>`)}
+${step('1b', 'Or write your own', 'Anything you want changed: describe it, and get a formal letter, public comment, draft resolution, records request or petition to print, save or email.', `<p><a href="${base}/write" style="${btn}">Write your own →</a></p>`)}
 ${step(2, 'Write your officials', `A short signed letter to ${esc(RV.officialsTo(c))}, with the facts County Commons found.`,
   `<ul style="list-style:none;padding:0">${common.map(x => li(`${base}/ask/${esc(x.id)}/letter`, esc(fill(x.title, c)), '')).join('')}</ul>`)}
 ${step(3, 'Propose a law', `A draft ordinance and a cover letter asking your ${esc(member(c.st))} to sponsor it. Members of the ${esc(body(c))} are the ones who introduce ordinances.`,

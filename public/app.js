@@ -107,3 +107,9 @@ document.querySelectorAll('[data-dialog]').forEach(function (b) {
   inputs.forEach(function (i) { i.addEventListener('input', sync); });
   sync();
 })();
+
+// Print buttons: hidden until this script runs (the page says how to print without it).
+document.querySelectorAll('[data-print]').forEach(function (b) {
+  b.hidden = false;
+  b.addEventListener('click', function () { window.print(); });
+});

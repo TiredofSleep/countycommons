@@ -33,4 +33,23 @@ ${qrSvg ? `<div style="width:1.05in;height:1.05in;flex:none">${qrSvg.replace('<s
 <div><b>Reference: ${esc(ref(c, campId, kind))}</b><br>${count}<br>Scan to see the live count, the towns, and every document about this ask: ${esc(url(c, campId).replace(/^https:\/\//, ''))}</div></div>`;
 }
 
-module.exports = { ref, url, tally, qr, block, SHORT };
+// Any petition (a shared ask or one a resident started): its reference, count,
+// towns and live address, as html and as plain text for email or a saved file.
+function forPetition(c, pet) {
+  const A = require('./asks');
+  if (pet.campaign && A.byId(pet.campaign)) { const t = tally(c, pet.campaign); return { ref: ref(c, pet.campaign), n: t.n, towns: t.towns, link: url(c, pet.campaign) }; }
+  const link = /^us:/.test(String(pet.tenant)) || pet.level !== 'county' ? 'https://countycommons.us/us/petitions/' + pet.id : 'https://' + pet.tenant + '.countycommons.us/petitions/' + pet.id;
+  return { ref: 'CC-' + String(pet.id).split('-').pop().toUpperCase(), n: pet.support, towns: (pet.towns || []).filter(([, n]) => n >= 3), link };
+}
+function render(c, k, qrSvg) {
+  const line = k.n
+    ? `As of ${today()}, ${k.n.toLocaleString('en-US')} resident${k.n === 1 ? '' : 's'} of ${c.name} ${k.n === 1 ? 'has' : 'have'} signed the petition for this${k.towns.length ? ', from ' + k.towns.map(([w, n]) => w + ' (' + n + ')').join(', ') : ''}. Signatures are counted, not verified.`
+    : `As of ${today()}, the petition for this is open for ${c.name} residents to sign.`;
+  const where = 'See the live count and every document about this: ' + k.link.replace(/^https:\/\//, '');
+  return {
+    text: `Reference: ${k.ref}\n${line}\n${where}`,
+    html: `<div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:14px;padding-top:10px;font-size:13px;line-height:1.4">${qrSvg ? `<div style="width:1.05in;height:1.05in;flex:none">${qrSvg.replace('<svg ', '<svg width="100%" height="100%" ')}</div>` : ''}<div><b>Reference: ${esc(k.ref)}</b><br>${esc(line)}<br>${esc(where)}</div></div>`
+  };
+}
+
+module.exports = { ref, url, tally, qr, block, forPetition, render, SHORT };

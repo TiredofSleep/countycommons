@@ -61,7 +61,7 @@ ${jsonld ? ld(jsonld) : ''}
 ${body}
 ${honestBand(canonical)}
 <footer><b>County Commons is an independent, citizen-built civic project. It is not a government website</b> and has no affiliation with any government body. It computes and cites public records and never takes sides. A gap means "not gathered yet," never "hidden." ${NET.net().contact ? `Spot an error? ${esc(NET.net().contact)}.` : ''} Free to copy: <a href="/us/license">data under CC BY 4.0, code under MIT</a> · <a href="/us/copy">copy this for your county</a>.</footer>
-</div></body></html>`;
+</div><script src="/app.js" defer></script></body></html>`;
 }
 
 // "On this page": a jump list built from the page's own sections, so it never
@@ -522,7 +522,7 @@ ${fromName ? `<form method="post" action="${esc(action || '/us/petitions/' + p.i
   <p class="src" style="margin:0">Your name, town and email are never shown on this site, sold or shared. The public sees only how many signed and from which counties.</p>
 </form>` : countyChooser(p, f)}`}
 </section>
-${require('./printcount').trail({ mine, to, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + link + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(link + '?via=email')}">Email</a>`, print: p.campaign && home && require('../lib/asks').byId(p.campaign) ? `${home.path}/ask/${p.campaign}/print` : `/us/petitions/${p.id}/print` })}
+${require('./printcount').trail({ mine, to, write: home && isCounty ? `${home.path}/write?p=${encodeURIComponent(p.id)}` : null, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + link + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(link + '?via=email')}">Email</a>`, print: p.campaign && home && require('../lib/asks').byId(p.campaign) ? `${home.path}/ask/${p.campaign}/print` : `/us/petitions/${p.id}/print` })}
 <section>
 <h2>Why it matters</h2><p style="white-space:pre-line">${esc(p.why)}</p>
 ${meterFound(p)}
