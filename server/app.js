@@ -106,7 +106,8 @@ app.use((req, res, next) => {
         traffic.note('__network__', req); traffic.step('petition', req);
         const participant = participantOf(req);
         const own = participant && (priorities.get(pet.id).supporters || {})[participant];
-        return res.send(nv.usPetitionPage(pet, { from: countyPath(req.query.from), mine: !!(own && own.signed), signed: req.query.signed === '1', error: String(req.query.error || '').slice(0, 20) }));
+        const rank = own ? Object.values(priorities.get(pet.id).supporters || {}).filter(x => String(x.at) <= String(own.at)).length : null;
+        return res.send(nv.usPetitionPage(pet, { rank, from: countyPath(req.query.from), mine: !!(own && own.signed), signed: req.query.signed === '1', error: String(req.query.error || '').slice(0, 20) }));
       }
       if (usPet[2] === '/sign' && req.method === 'POST') return writeLimit(req, res, () => express.urlencoded({ extended: false })(req, res, () => {
         const b = req.body || {};
@@ -121,7 +122,7 @@ app.use((req, res, next) => {
         const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? String(b.email).trim() : '';
         const participant = ensureParticipant(req, res);
         require('./identity').register(participant, { name, city: town, email });
-        priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', site: from });
+        priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: from });
         traffic.step('signed', req);
         res.redirect(here + '?from=' + encodeURIComponent(from) + '&signed=1#share');
       }));
@@ -263,7 +264,7 @@ app.use((req, res, next) => {
       for (const t of CG.THEMES) {
         const camp = A.byId(t.camp); if (!camp) continue;
         const pet = A.ensure(c, camp, nv.stateName(c.st));
-        if (pet) priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', site: countyPath });
+        if (pet) priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: countyPath });
       }
       traffic.step('signed_all', req);
       back('signed');
@@ -389,7 +390,7 @@ app.use((req, res, next) => {
         const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? String(b.email).trim() : '';
         const participant = ensureParticipant(req, res);
         require('./identity').register(participant, { name, city: town, email });
-        priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', site: countyPath });
+        priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: countyPath });
         traffic.step('signed', req);
         res.redirect(here + '?signed=1#share');
       }));
@@ -1368,8 +1369,9 @@ app.get('/petitions/:id', (req, res, next) => {
   const participant = participantOf(req);
   const own = participant && (priorities.get(p.id).supporters || {})[participant];
   const mine = !!(own && own.signed);
+  const rank = own ? Object.values(priorities.get(p.id).supporters || {}).filter(x => String(x.at) <= String(own.at)).length : null;
   traffic.step('petition', req);
-  res.send(PT.petitionPage(load(req.tenantKey), p, { places: places.placesFor(req.tenantKey), mine, signed: req.query.signed === '1', error: (req.query.error || '').slice(0, 20) || null }));
+  res.send(PT.petitionPage(load(req.tenantKey), p, { places: places.placesFor(req.tenantKey), mine, rank, signed: req.query.signed === '1', error: (req.query.error || '').slice(0, 20) || null }));
 });
 // Print the current count, any time (no names). A common ground or information
 // petition goes to its network print page, so every copy carries one reference.
@@ -1400,7 +1402,7 @@ app.post('/petitions/:id/sign', writeLimit, express.urlencoded({ extended: false
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? String(b.email).trim() : '';
   const participant = ensureParticipant(req, res);
   require('./identity').register(participant, { name, city: town, email });
-  priorities.support(participant, id, why, { town, deliver: b.deliver === '1', site: req.tenantKey });
+  priorities.support(participant, id, why, { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: req.tenantKey });
   traffic.step('signed', req);
   res.redirect(here + '?signed=1#share');
 });

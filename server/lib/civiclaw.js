@@ -1,0 +1,42 @@
+// How residents can formally ask for change, by state: the county and city
+// governing bodies, how local laws are made, the right (or not) to speak at
+// meetings, notice rules, and local initiative law. Every fact is checked
+// against the statute or an official source before a state is turned on
+// (config/civic-law.json); states not listed get general guidance only.
+const fs = require('fs');
+const path = require('path');
+const { esc } = require('./corpus');
+const F = path.join(__dirname, '..', '..', 'config', 'civic-law.json');
+
+let C = { m: 0, d: null };
+function law(st) {
+  try { const m = fs.statSync(F).mtimeMs; if (m !== C.m) C = { m, d: JSON.parse(fs.readFileSync(F, 'utf8')) }; } catch (e) { return null; }
+  return (C.d.states || {})[st] || null;
+}
+
+// Does the county act by ordinance or by order here? (Texas counties act by order.)
+const acts = (st) => { const L = law(st); return L && L.county && L.county.acts === 'order' ? 'order' : 'ordinance'; };
+
+const cite = (x) => x ? ` <span class="soft">(${esc(x)})</span>` : '';
+
+// The box: "The rules in <State>", every fact with its source.
+function box(st, stateName, opts) {
+  const L = law(st);
+  const o = opts || {};
+  if (!L) return `<div class="issue" style="display:block;border-left:3px solid var(--partial)"><b>The rules in ${esc(stateName)}</b><p class="src" style="margin:4px 0 0;max-width:none">We haven’t finished checking ${esc(stateName)}’s laws on local government yet, so these documents use general wording. Your county or city clerk can tell you the local procedure. <a href="/us/build">Help us check it →</a></p></div>`;
+  const li = (h, t) => t ? `<li style="margin:0 0 6px"><b>${h}:</b> ${t}</li>` : '';
+  const k = L.county || {}, ci = L.city || {};
+  return `<div class="issue" style="display:block;border-left:3px solid var(--sourced)"><b>The rules in ${esc(stateName)}</b>
+<ul style="margin:6px 0 0;padding-left:18px">
+${li('Counties', `${esc(k.lawmaking || '')}${k.introduce ? ' ' + esc(k.introduce) : ''}${cite((k.cites || []).join('; '))}`)}
+${o.city === false ? '' : li('Cities', `${esc(ci.lawmaking || '')}${ci.introduce ? ' ' + esc(ci.introduce) : ''}${cite((ci.cites || []).join('; '))}`)}
+${L.comment ? li('Speaking at meetings', `${esc(L.comment.text)}${cite(L.comment.cite)}`) : ''}
+${L.notice ? li('Meeting notice', `${esc(L.notice.text)}${cite(L.notice.cite)}`) : ''}
+${L.petition_answer ? li('Answers to petitions', `${esc(L.petition_answer.text)}${cite(L.petition_answer.cite)}`) : ''}
+${L.initiative ? li('Ballot initiatives (facts only)', `${esc([L.initiative.county, L.initiative.city].filter(Boolean).join(' '))}${cite(L.initiative.cite)} County Commons doesn’t run or take sides on ballot measures.`) : ''}
+${L.legislators ? li('Your state legislators', `<a href="${esc(L.legislators.url)}" rel="noopener">${esc(L.legislators.label || 'Find yours')}</a>`) : ''}
+</ul>
+<p class="src" style="margin:6px 0 0;max-width:none">Checked against ${(L.sources || []).map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ') || 'state law'}. General information, not legal advice.</p></div>`;
+}
+
+module.exports = { law, acts, box };

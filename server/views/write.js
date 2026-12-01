@@ -53,6 +53,7 @@ function form(c, nv, pre, msg) {
 <h1>Write your own request for change</h1>
 <div class="src" style="font-size:15.5px">Say what you want and why. You’ll get a formal document to print, save or email, with plain instructions for where it goes. Nothing is saved unless you post it as a petition. County Commons doesn’t take sides on candidates or ballot measures, and petitions can’t name county staff. <a href="/us/how">How change happens, step by step →</a></div></header>
 <section>
+${require('../lib/civiclaw').box(c.st, nv.stateName(c.st))}
 ${msg ? `<p class="src" style="color:var(--dead)">${esc(msg)}</p>` : ''}
 <form method="post" action="${base}/write" style="display:grid;gap:12px;max-width:620px">
 <input type="hidden" name="p" value="${esc(v.p)}">

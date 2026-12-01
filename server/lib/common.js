@@ -57,9 +57,10 @@ function block(c, opts) {
   <label><b>Your town</b> <span class="soft">(in ${esc(c.name)})</span><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
   <label>Email <span class="soft">(optional — to hear when they’re delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copies delivered to officials. <span class="soft">(Unchecked: counted by town only.)</span></span></label>
+  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0">Sign all four</button>
-  <p class="src" style="margin:0">Your name, town and email are never shown, sold or shared. Or sign just the ones you want, below.</p>
+  <p class="src" style="margin:0">Your email is never shown; your name only if you check the box. Or sign just the ones you want, below.</p>
 </form>`;
   return `
 <section id="common-ground">
@@ -97,7 +98,7 @@ function page(nv) {
 <button type="submit" style="font-family:var(--mono);font-size:15px;font-weight:600;padding:9px 16px;background:var(--ink);color:var(--paper);border:0">Go</button></form>
 <p class="src" style="max-width:none">It opens your county’s page, where one short form signs all four.</p></section>
 ${sections}
-<section class="cg"><p class="src" style="max-width:none">Signatures are counted, not verified: one per browser, names never shown. County Commons doesn’t take sides on candidates or ballot measures. <a href="/us/ask">More asks for your county →</a> · <a href="/us/petitions">Every petition →</a></p></section>`;
+<section class="cg"><p class="src" style="max-width:none">Signatures are counted, not verified: one per browser. A name is shown only if the signer chooses. County Commons doesn’t take sides on candidates or ballot measures. <a href="/us/ask">More asks for your county →</a> · <a href="/us/petitions">Every petition →</a></p></section>`;
   return nv.page({ title: 'Common ground: clean water, open budgets, grants and data centers — petitions for every county · County Commons', description: 'Four county petitions people of every party can sign: clean water, every payment online, every grant shown, and the facts before any data center vote. Counted county by county.', canonical: 'https://countycommons.us/us/common-ground', body });
 }
 
@@ -147,7 +148,7 @@ h1{font-size:76px;line-height:1.02;margin:14px 0 12px;font-weight:700;letter-spa
 <h1>What we can agree on</h1>
 <p class="sub">Four petitions to ${esc(A.addressee(c).replace(/^the /, 'the '))}. Counted here, delivered at the goal, the answer posted.</p></div>
 <div class="rows">${rows}</div>
-<div class="foot"><div class="qr">${qrSvg}</div><div><div class="cta">Sign all four. It takes a minute.</div><div class="url">${esc(link.replace(/^https:\/\//, ''))}</div><div class="fine">Petitions started by Brayden Sanders, founder of County Commons, an independent, nonpartisan public-records project. Not a government website. Names are never shown.</div></div></div>
+<div class="foot"><div class="qr">${qrSvg}</div><div><div class="cta">Sign all four. It takes a minute.</div><div class="url">${esc(link.replace(/^https:\/\//, ''))}</div><div class="fine">Petitions started by Brayden Sanders, founder of County Commons, an independent, nonpartisan public-records project. Not a government website. Your name is shown only if you choose.</div></div></div>
 </div></body></html>`;
 }
 

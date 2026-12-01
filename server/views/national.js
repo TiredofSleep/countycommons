@@ -422,9 +422,10 @@ function countyChooser(p, f) {
   <label><b>Your town</b><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
   <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy delivered to officials. <span class="soft">(Unchecked: counted by county only.)</span></span></label>
+  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0">Sign the petition</button>
-  <p class="src" style="margin:0">Your name, town and email are never shown on this site, sold or shared. The public sees only how many signed and from which counties.</p>
+  <p class="src" style="margin:0">Your email is never shown. Your name and town are shown only if you check the box above, and only as first name, last initial and town. Nothing is sold or shared.</p>
 </form>`;
 }
 // "/us/ar/pulaski" from a state code and a typed county name ("Pulaski", "Pulaski County").
@@ -485,7 +486,7 @@ function meterFound(p) {
     return `<li><b>${esc(def[1])}:</b> ${m ? `<span style="color:${m[2]}">${m[0]} ${m[1]}.</span> ${esc(o.note || '')}${o.url ? ` <a href="${esc(o.url)}" rel="noopener" class="soft" style="font-size:12px">source</a>` : ''}` : '<span class="soft">Not checked yet.</span>'} <span class="soft" style="font-size:12.5px">The bar: ${esc(def[2])}</span></li>`; }).join('');
   return `<h3>What County Commons found in ${esc(c.name)}</h3><ul>${rows}</ul><p class="src" style="max-width:none">From the <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}#transparency">transparency meter</a>. When ${esc(c.name)} posts it, the box turns green and this petition is marked answered. <a href="/us/transparency">What earns each box →</a></p>`;
 }
-function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver }) {
+function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver, rank }) {
   const P = require('../priorities');
   const r = p.campaign ? P.campaignRollup(p.campaign) : null;
   const isCounty = p.level === 'county';
@@ -508,7 +509,8 @@ function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver }
 <section id="sign">
 ${require('../lib/milestone').block(p.support, goal, `At the goal it’s printed, with the count by ${isCounty ? 'town' : 'county'}, and ${isCounty ? `sent by mail and email to ${esc(to)}` : `delivered to the offices of ${esc(to)}`}, and their answer is posted here.`)}
 ${places.length ? `<p class="src" style="max-width:none">Signed from: ${places.map(([k, n]) => `${esc(k)} <b>${n}</b>`).join(' · ')}</p>` : ''}
-${mine ? `<p><b>✓ You’ve signed this petition.</b> ${signed ? 'Thank you — now pass it on.' : ''}</p>` : `
+${require('./printcount').signers(p)}
+${mine ? `<p style="font-size:17px"><b>✓ You’ve signed this petition.</b> ${signed ? `You’re signer #${(rank || p.support).toLocaleString('en-US')}. Thank you — now pass it on.` : ''}</p>` : `
 <h2 style="text-transform:none;letter-spacing:0">Sign${fromName ? ` from ${esc(fromName)}` : ''}</h2>
 ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
 ${fromName ? `<form method="post" action="${esc(action || '/us/petitions/' + p.id + '/sign')}" style="display:grid;gap:8px;max-width:520px">
@@ -517,9 +519,10 @@ ${fromName ? `<form method="post" action="${esc(action || '/us/petitions/' + p.i
   <label><b>Your town</b> <span class="soft">(in ${esc(fromName)})</span><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
   <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy delivered to officials. <span class="soft">(Unchecked: counted by county only.)</span></span></label>
+  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0">Sign the petition</button>
-  <p class="src" style="margin:0">Your name, town and email are never shown on this site, sold or shared. The public sees only how many signed and from which counties.</p>
+  <p class="src" style="margin:0">Your email is never shown. Your name and town are shown only if you check the box above, and only as first name, last initial and town. Nothing is sold or shared.</p>
 </form>` : countyChooser(p, f)}`}
 </section>
 ${require('./printcount').trail({ mine, to, write: home && isCounty ? `${home.path}/write?p=${encodeURIComponent(p.id)}` : null, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + link + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(link + '?via=email')}">Email</a>`, print: p.campaign && home && require('../lib/asks').byId(p.campaign) ? `${home.path}/ask/${p.campaign}/print` : `/us/petitions/${p.id}/print` })}

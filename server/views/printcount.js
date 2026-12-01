@@ -24,7 +24,7 @@ function single(p, meta) {
   const body = `${CSS}
 <header class="page"><div class="eyebrow">${esc(meta.place)} · print the current count</div>
 <h1>${esc(p.title)}</h1>
-<div class="src" style="font-size:15px">Print this any time and hand it in. Use your browser’s Print command; only the sheet prints. Names are never printed here. <a href="${esc(meta.back)}">← Back to the petition</a></div></header>
+<div class="src" style="font-size:15px">Print this any time and hand it in. Use your browser’s Print command; only the sheet prints. Only names signers chose to show are printed. <a href="${esc(meta.back)}">← Back to the petition</a></div></header>
 <section>
 <div class="sheet">
 <p style="margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase">Petition · ${esc(meta.place)} · as of ${today()}</p>
@@ -33,6 +33,7 @@ function single(p, meta) {
 <p style="white-space:pre-line">${esc(p.why)}</p>
 <p style="font-size:18px"><b>${p.support.toLocaleString('en-US')}</b> resident${p.support === 1 ? ' has' : 's have'} signed as of ${today()}${p.goal ? ` (goal: ${p.goal.toLocaleString('en-US')})` : ''}.</p>
 ${towns.length ? `<table><tbody>${towns.map(([t, n]) => `<tr><td>${esc(t)}</td><td style="text-align:right">${n}</td></tr>`).join('')}</tbody></table><p style="font-size:12.5px;margin-top:4px">Towns with fewer than 3 signers are counted in the total but not listed, so no one stands out.</p>` : ''}
+${signers(p, { print: true, limit: 400 })}
 <div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.4">${qrBox(meta.qr)}
 <div><b>Reference: ${esc(meta.ref)}</b><br>Scan or visit to see the live count and every document about this petition: ${esc(meta.link.replace(/^https:\/\//, ''))}<br>Signatures are counted, not verified: one per browser. Started by ${esc(p.by || 'a resident')}. County Commons is independent and not a government website.</div></div>
 </div>
@@ -52,7 +53,7 @@ function commonGround(c, nv, qrSvg) {
   const body = `${CSS}
 <header class="page"><div class="eyebrow">${esc(c.name)} · print the current count</div>
 <h1>Common ground in ${esc(c.name)}: the count so far</h1>
-<div class="src" style="font-size:15px">All four petitions on one sheet. Print it any time and hand it in. Names are never printed here. <a href="${base}/common-ground">← Back to sign all four</a></div></header>
+<div class="src" style="font-size:15px">All four petitions on one sheet. Print it any time and hand it in. Only counts are printed on this sheet. <a href="${base}/common-ground">← Back to sign all four</a></div></header>
 <section>
 <div class="sheet">
 <p style="margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase">Petitions · ${esc(c.name)}, ${esc(nv.stateName(c.st))} · as of ${today()}</p>
@@ -82,4 +83,18 @@ ${step(5, false, 'Tell us', '<a href="/us/feedback?kind=add">Tell us you deliver
 </ol></section>`;
 }
 
-module.exports = { single, commonGround, trail };
+// Signers who chose to show their name, newest first, then everyone else as a count.
+function signers(p, opts) {
+  const o = opts || {};
+  const names = p.names || [];
+  if (!names.length) return '';
+  const lim = o.limit || 12;
+  const when = (at) => { const d = new Date(at); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
+  const shown = names.slice(0, lim);
+  const rest = Math.max(0, (p.support || 0) - shown.length);
+  return `<div style="margin:10px 0 0"><b>${o.print ? 'Signers who chose to show their name' : 'Signed by'}</b>
+<ul style="list-style:none;padding:0;margin:4px 0 0;${o.print ? 'columns:2 220px;font-size:13px' : 'font-size:15px'}">${shown.map(x => `<li style="margin:0 0 3px">${esc(x.name)}${x.town ? ', ' + esc(x.town) : ''}${o.print ? '' : ` <span class="soft" style="font-size:12.5px">· ${esc(when(x.at))}</span>`}</li>`).join('')}</ul>
+${rest ? `<p class="src" style="margin:2px 0 0">${names.length > lim ? `and ${(names.length - lim).toLocaleString('en-US')} more who showed their names, plus ` : 'and '}${(p.support - names.length).toLocaleString('en-US')} who signed without showing their name.</p>` : ''}</div>`;
+}
+
+module.exports = { single, commonGround, trail, signers };

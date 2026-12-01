@@ -109,6 +109,8 @@ function support(participant, id, why, sig) {
     const town = String(sig.town || '').trim().replace(/\s+/g, ' ').slice(0, 60);
     if (town) entry.town = town;
     if (sig.deliver) entry.deliver = true;
+    if (sig.show) entry.show = String(sig.show).slice(0, 40); // "Maria G." — only when the signer chose to show it
+    else delete entry.show;
     if (sig.site) entry.site = String(sig.site).slice(0, 40); // which county site it was signed on
     entry.signed = true;
   }
@@ -185,6 +187,18 @@ function levelOf(p) { return p.level || p.target || 'county'; }
 
 // Signatures by town — the public face of who signed, never names. Towns with
 // fewer than 3 signers fold into "other towns" so no one stands out.
+// "Maria Gonzalez" -> "Maria G." (what a signer may choose to show).
+function shownName(full) {
+  const w = String(full || '').trim().replace(/\s+/g, ' ').split(' ').filter(Boolean);
+  if (!w.length) return '';
+  const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+  return w.length === 1 ? cap(w[0]).slice(0, 30) : cap(w[0]).slice(0, 30) + ' ' + w[w.length - 1].charAt(0).toUpperCase() + '.';
+}
+// Signers who chose to show their name, newest first.
+function shownSigners(p) {
+  return Object.values(p.supporters || {}).filter(x => x.show).sort((a, b) => String(b.at).localeCompare(String(a.at)))
+    .map(x => ({ name: x.show, town: x.town ? x.town.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : '', at: x.at }));
+}
 function townCounts(p) {
   const raw = {};
   for (const x of Object.values(p.supporters || {})) {
@@ -206,6 +220,7 @@ function enrich(p) {
     support: Object.keys(p.supporters || {}).length,
     reasons: Object.values(p.supporters || {}).filter(x => x.why).map(x => x.why),
     towns: townCounts(p),
+    names: shownSigners(p),
     timeline: p.timeline || [], phase: phaseOf(p)
   };
 }
@@ -326,4 +341,4 @@ function searchPublic(q, opts = {}) {
 
 function getPublic(id) { const p = get(id); return p && p.status === 'open' && real(p) ? enrich(p) : null; }
 
-module.exports = { allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };
+module.exports = { shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };

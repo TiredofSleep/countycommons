@@ -196,7 +196,8 @@ function petitionPage(data, p, opts) {
 </header>
 <section id="sign">
 ${require('../lib/milestone').block(p.support, goal, p.support >= goal ? '' : `At the goal it’s printed, with the count by ${lvl.kind === 'national' || lvl.kind === 'state' ? 'county' : 'town'}, and ${lvl.kind === 'national' || lvl.kind === 'state' ? `delivered to the offices of ${esc(to)}` : `handed to ${esc(to)} at a public meeting`}.`)}
-${o.mine ? `<p><b>✓ You’ve signed this petition.</b> ${o.signed ? 'Thank you — now pass it on.' : ''}</p>` : `
+${require('./printcount').signers(p)}
+${o.mine ? `<p style="font-size:17px"><b>✓ You’ve signed this petition.</b> ${o.signed ? `You’re signer #${(o.rank || p.support).toLocaleString('en-US')}. Thank you — now pass it on.` : ''}</p>` : `
 <h2 style="text-transform:none;letter-spacing:0">Sign</h2>
 ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
 <form method="post" action="/petitions/${esc(p.id)}/sign" style="display:grid;gap:8px;max-width:520px">
@@ -206,9 +207,10 @@ ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
   <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><br><input name="email" type="email" maxlength="120" autocomplete="email" style="width:100%;font-size:16px;padding:8px"></label>
   <label>A sentence of your own <span class="soft">(optional)</span><br><input name="why" maxlength="300" style="width:100%;font-size:15px;padding:8px"></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy handed to the officials. <span class="soft">(Leave it unchecked and you’re counted by town only.)</span></span></label>
+  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Sign the petition</button>
-  <p class="src" style="margin:0">Your name, town and email are never shown on this site, sold or shared. The public sees only how many signed and from which towns. One signature per person.</p>
+  <p class="src" style="margin:0">Your email is never shown. Your name and town are shown only if you check the box above, and only as first name, last initial and town. Nothing is sold or shared. One signature per person.</p>
 </form>`}
 </section>
 ${require('./printcount').trail({ mine: !!o.mine, to, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + reqctx.url(`/petitions/${p.id}`) + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=email')}">Email</a>`, print: `/petitions/${p.id}/print` })}
@@ -257,7 +259,7 @@ function flyerPage(data, p, qrSvg, opts) {
 <p><b>To:</b> ${esc(to)}</p>
 <p>${esc(p.why.length > 420 ? p.why.slice(0, 417).replace(/\s+\S*$/, '') + '…' : p.why)}</p>
 <div class="row"><div class="qr">${qrSvg}</div><div><p style="font-size:24px;margin:0"><b>Scan to sign</b></p><p class="small" style="word-break:break-all">${esc(link)}</p><p>${p.support.toLocaleString('en-US')} signed so far · goal ${goal.toLocaleString('en-US')}</p></div></div>
-<p class="small" style="margin-top:.3in">When it reaches the goal it’s handed to the officials named above at a public meeting, and their answer is posted online. ${esc(honest(county))} Names are never shown publicly. County Commons — an independent, nonpartisan public-records project.</p>
+<p class="small" style="margin-top:.3in">When it reaches the goal it’s handed to the officials named above at a public meeting, and their answer is posted online. ${esc(honest(county))} Names are shown only for signers who choose it. County Commons — an independent, nonpartisan public-records project.</p>
 </body></html>`;
 }
 
