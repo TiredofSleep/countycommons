@@ -598,14 +598,14 @@ function gatePage(msg, next, q) {
 <link rel="stylesheet" href="/style.css?v=5"><link rel="icon" href="/favicon.svg"></head><body><div class="wrap">
 <header class="page" style="max-width:760px;margin:4vh auto 0">
   <div class="eyebrow">County Commons · free, independent, every number cited</div>
-  <h1>Follow your county’s money, and ask for what’s missing</h1>
-  <p class="src" style="max-width:62ch">Budgets traced line by line to the page they came from, a 30-point check of what each county puts online, and petitions and records requests to get the rest. <b>County Commons is an independent community project — not a government website.</b></p>
+  <h1>Change something in your county. Start with what we agree on.</h1>
+  <p class="src" style="max-width:62ch">Sign petitions to your own county’s officials, see your name added, print the count to hand in, and write your own request for anything else. Every number is cited to the public record. <b>County Commons is an independent community project — not a government website.</b></p>
   ${msg ? `<p class="src" style="color:var(--dead)">${esc(msg)}</p>` : ''}
-  ${finder}
-  ${msg ? '' : require('./views/hero').doCards()}
+  ${msg || q ? '' : require('./views/hero').signBox()}
   ${msg || q ? '' : require('./views/hero').heroFilm()}
+  ${msg ? '' : require('./views/hero').doCards()}
+  ${finder}
   <p style="margin:18px 0 4px"><a href="/us/tour" style="display:inline-block;font-family:var(--mono);font-size:14px;font-weight:600;padding:9px 16px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none">▶ Take the tour — see how it works</a></p>
-  ${require('./views/hero').commonStrip()}
   <details style="margin:24px 0 0"><summary style="cursor:pointer;font-weight:600;font-size:16px">Full County Commons sites <span class="sub">— ${directory.featured().length} places with their budget traced line by line</span></summary>
   ${list || '<p class="src">No sites are published yet.</p>'}
   </details>

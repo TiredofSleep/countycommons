@@ -46,7 +46,7 @@ ${stop(2, 'Follow the money', `What the county government takes in and spends, f
   screen('county-money', base + '#county-money', 'The county government’s money'))}
 ${stop(3, 'Check what the county puts online', 'The transparency meter is 30 facts, from “is the budget online?” to “can you see the receipt behind each payment?” Each one links to where we looked. “Not checked yet” never counts against a county.',
   screen('transparency', base + '#transparency', 'The full transparency meter'))}
-${stop(4, 'Ask for what’s missing', `Each box that isn’t met yet is a petition asking ${esc(c.name)} to post it. Sign it, share it, and at the goal it’s delivered to the county’s officials, with the answer posted. In ${require('../lib/requests').law(c.st) ? esc(stateName) : 'some states'}, you can also print one precise public records request, filed once for everyone.`,
+${stop(4, 'Sign, see your name, print the count', `Start with the four common ground petitions: one form signs all four for ${esc(c.name)}. You can choose to show your name (“Maria G., Arkadelphia”) and watch more names add up. Print the current count any time and hand it in; every copy carries a reference number so officials can file them together. For anything else, <a href="${base}/write">write your own</a> letter, public comment, draft resolution or petition, and see <a href="${base}/paperwork">the paperwork for ${esc(c.name)}</a>.`,
   screen('petitions', base + '#petitions', 'Petitions you can sign'))}
 ${stop(5, 'See how it compares', 'Each budget line beside counties of the same size, the rest of the state, the nation and the neighbors, so a number has something to be measured against.',
   screen('ranks', base + '/compare', 'Every line, compared'))}

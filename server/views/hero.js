@@ -38,34 +38,34 @@ function heroFilm() {
   const COL = { yes: 'var(--sourced)', partly: 'var(--partial)', no: 'var(--dead)' };
   const cell = (c, j) => `<i class="cc-cell" style="${c.v ? `background:${COL[c.v]};${c.v === 'no' ? 'opacity:.35' : c.v === 'partly' ? 'opacity:.65' : ''}` : 'border:1px dashed var(--rule)'};${D(2, 0.4 + j * 0.07)}" title="${esc(c.label)}"></i>`;
   const scenes = [
-    // 1. The total, and where it goes.
-    [`${esc('Clark County, Arkansas')} will spend <b>${$(x.total)}</b> in 2026. Here’s where it goes.`,
-      `<div class="cc-win">${x.funds.map((f, j) => `<div class="cc-bar"><span>${esc(f.name.replace(/\s*\(.*\)$/, ''))}</span><b style="width:${Math.max(6, Math.round(f.amount / max * 100))}%;${D(0, 0.3 + j * 0.25)}"></b><em>${$(f.amount)}</em></div>`).join('')}</div>`],
-    // 2. Every number is cited.
-    ['Tap any line to see the page it came from. The math is re-added in the open.',
-      `<div class="cc-win"><div class="cc-row cc-hl" style="${D(1, 0.6)}"><span>Sheriff</span><b>${x.sheriff ? $(x.sheriff.amount) : ''}</b></div>
-       <div class="cc-arrow" style="${D(1, 1.6)}">↓ source</div>
-       <div class="cc-doc" style="${D(1, 2.2)}"><b>${esc(x.doc)}</b><br><span>Adopted by the Quorum Court · the page is linked</span></div>
-       <div class="cc-ok" style="${D(1, 3.4)}">✓ Every line adds up to ${$(x.total)}</div></div>`],
-    // 3. The transparency meter.
-    ['30 checks: what does the county put online?',
-      `<div class="cc-win"><div class="cc-meter">${x.cells.map(cell).join('')}</div>
-       <p class="cc-key" style="${D(2, 3)}"><span style="color:var(--sourced)">■</span> ${x.n.yes} met · <span style="color:var(--partial)">■</span> ${x.n.partly} partly · <span style="color:var(--dead)">■</span> ${x.n.no} not yet</p>
-       <p class="cc-small" style="${D(2, 3.6)}">A perfect score: every dollar traced to its receipt, every vote on the record.</p></div>`],
-    // 4. A missing box becomes a petition.
-    ['Every box that isn’t met yet is a petition asking the county to post it.',
-      `<div class="cc-win"><div class="cc-row"><span><i class="cc-cell" style="background:var(--dead);opacity:.35;display:inline-block;vertical-align:-2px"></i> Every payment</span><b style="color:var(--dead)">not online</b></div>
-       <div class="cc-arrow" style="${D(3, 1)}">↓</div>
-       <div class="cc-doc" style="${D(3, 1.5)}"><b>Ask Clark County to post its checkbook</b><br><span>To the Quorum Court · signatures counted toward a goal set by turnout</span>
-       <div class="cc-goal"><b style="${D(3, 2.2)}"></b></div><span class="cc-small">example count</span></div></div>`],
-    // 5. One request, one answer, a green box.
-    ['One resident files one records request. Everyone sees the answer.',
-      `<div class="cc-win"><ol class="cc-steps"><li style="${D(4, 0.6)}">Filed, with the law cited</li><li style="${D(4, 1.8)}">Due in 3 working days</li><li style="${D(4, 3)}">Answered — the records posted</li></ol>
-       <div class="cc-row" style="margin-top:10px"><span>Every payment</span><span class="cc-flip"><i class="cc-cell" style="background:var(--dead);opacity:.35"></i><i class="cc-cell cc-green" style="background:var(--sourced);${D(4, 4.2)}"></i></span></div>
-       <span class="cc-small">example — how the loop works</span></div>`],
+    // 1. What we agree on.
+    ['Four things most of us agree on, whatever our politics.',
+      `<div class="cc-win"><ul class="cc-steps cc-checks"><li style="${D(0, 0.4)}"><b>Clean water:</b> every test result and violation online</li><li style="${D(0, 1.1)}"><b>Every county dollar</b> posted online, every month</li><li style="${D(0, 1.8)}"><b>Grants</b> shown start to finish</li><li style="${D(0, 2.5)}"><b>The facts</b> before any data center vote</li></ul>
+       <p class="cc-small" style="${D(0, 3.4)}">Four petitions to your own county’s officials.</p></div>`],
+    // 2. Sign all four in a minute.
+    ['Sign all four for your county. It takes a minute.',
+      `<div class="cc-win"><div class="cc-row"><span>Your name</span><b>Maria Gonzalez</b></div>
+       <div class="cc-row" style="margin-top:6px"><span>Your town</span><b>Arkadelphia</b></div>
+       <div class="cc-row cc-hl" style="margin-top:6px;${D(1, 1.2)}"><span>☑ Show my name on the petition</span></div>
+       <div class="cc-doc" style="margin-top:8px;${D(1, 2.2)}"><b>Sign all four →</b></div>
+       <div class="cc-ok" style="${D(1, 3.2)}">✓ You’re signer #48</div></div>`],
+    // 3. See your name, watch the names add up.
+    ['See your name on it, and watch the names add up.',
+      `<div class="cc-win"><b style="font-size:13px">Signed by</b><ul class="cc-steps cc-names"><li style="${D(2, 0.4)}">Maria G., Arkadelphia</li><li style="${D(2, 1.1)}">James T., Gurdon</li><li style="${D(2, 1.8)}">Ana R., Amity</li><li style="${D(2, 2.5)}">Lee W., Arkadelphia</li></ul>
+       <div class="cc-goal"><b style="${D(2, 0.6)}"></b></div><span class="cc-small">48 signed · next milestone 50 · example names</span></div>`],
+    // 4. Print the count, hand it in.
+    ['Print the count any time. Hand it in.',
+      `<div class="cc-win"><div class="cc-doc"><span>PETITION · Clark County, Arkansas · as of today</span><br><b>Post every water system’s test results online</b><br><span>48 residents have signed · Reference CC-AR-05019-WATER</span></div>
+       <div class="cc-arrow" style="${D(3, 1.4)}">↓ print it, sign the cover letter</div>
+       <div class="cc-row" style="${D(3, 2.2)}"><span>Hand it to the Quorum Court</span><b>date-stamped ✓</b></div>
+       <p class="cc-small" style="${D(3, 3.2)}">Every copy carries the same reference, so officials file them together. Print it again as more people sign.</p></div>`],
+    // 5. Write your own.
+    ['Something else to change? Write your own.',
+      `<div class="cc-win"><ul class="cc-steps cc-chips"><li style="${D(4, 0.3)}">Letter</li><li style="${D(4, 0.8)}">Public comment</li><li style="${D(4, 1.3)}">Draft resolution</li><li style="${D(4, 1.8)}">Records request</li><li style="${D(4, 2.3)}">Petition</li></ul>
+       <p class="cc-small" style="${D(4, 3)}">Print it, save it, email it, or post it so neighbors can sign on. Step-by-step instructions for how change happens.</p></div>`],
     // 6. Every county.
-    ['Every county in the United States has a page. Find yours.',
-      `<div class="cc-win" style="text-align:center"><div class="cc-big">3,144</div><div class="cc-small" style="margin-bottom:10px">counties · budgets, the meter, water, jails, elections</div><div class="cc-search">Your county or town… <b>↓</b></div></div>`]
+    ['Every county in the United States. Start with yours.',
+      `<div class="cc-win" style="text-align:center"><div class="cc-big">3,144</div><div class="cc-small" style="margin-bottom:10px">counties · petitions, paperwork, budgets and records</div><div class="cc-search">Your county… <b>↓</b></div></div>`]
   ];
   const css = `<style>
 .cc-film{border:1.5px solid var(--ink);background:var(--card);padding:16px 16px 10px;margin:16px 0 6px}
@@ -82,7 +82,7 @@ function heroFilm() {
 .cc-cell{display:block;height:16px;min-width:12px}
 .cc-key{margin:10px 0 2px}.cc-small{font-size:12.5px;color:var(--ink-soft);margin:2px 0 0}
 .cc-goal{height:10px;border:1px solid var(--ink);margin:8px 0 2px;max-width:280px}.cc-goal b{display:block;height:100%;width:72%;background:var(--accent)}
-.cc-steps{margin:0;padding-left:20px;line-height:1.7}
+.cc-steps{margin:0;padding-left:20px;line-height:1.7}.cc-checks{list-style:none;padding:0}.cc-checks li::before{content:"✓ ";color:var(--sourced);font-weight:700}.cc-names{list-style:none;padding:0;margin:4px 0 8px}.cc-chips{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px}.cc-chips li{border:1.5px solid var(--ink);background:var(--card);padding:4px 10px;font-weight:600}
 .cc-flip{display:inline-flex;gap:6px;align-items:center}.cc-flip .cc-cell{width:28px}
 .cc-big{font-family:var(--mono);font-size:44px;font-weight:700;line-height:1}
 .cc-search{display:inline-block;border:1.5px solid var(--ink);background:var(--card);padding:8px 14px;color:var(--ink-soft)}
@@ -111,7 +111,7 @@ function heroFilm() {
 </style>`;
   return `${css}
 <input type="checkbox" id="cc-pause" class="cc-pause" aria-label="Pause the short film">
-<p class="src" style="margin:20px 0 0;max-width:none">How it works in 40 seconds, using one example county’s real numbers:</p>
+<p class="src" style="margin:20px 0 0;max-width:none">How it works, in 40 seconds (example names and numbers):</p>
 <div class="cc-film" aria-label="How County Commons works, in six steps">
 <div class="cc-stage">
 ${scenes.map(([h, vis], i) => `<div class="cc-scene" style="animation-delay:${i * SCENE}s"><div class="eyebrow" style="margin:0 0 4px">${i + 1} of ${N}</div><h3>${h}</h3><div aria-hidden="true">${vis}</div></div>`).join('\n')}
@@ -145,3 +145,19 @@ function commonStrip() {
 </div>`;
 }
 module.exports.commonStrip = commonStrip;
+
+// The first thing to do: pick your county and sign all four common ground asks.
+function signBox() {
+  const nv = require('./national');
+  const f = 'font-size:16px;padding:10px;box-sizing:border-box;border:1.5px solid var(--ink);background:var(--card);color:var(--ink)';
+  return `<form method="get" action="/us/go" style="border:2.5px solid var(--ink);background:var(--card);padding:16px 18px;margin:16px 0 0">
+<input type="hidden" name="to" value="cg">
+<div style="font-size:21px;font-weight:700;margin:0 0 4px">Sign all four for your county</div>
+<p style="margin:0 0 10px;font-size:15px;color:var(--ink-soft)">Clean water · every county dollar online · grants shown start to finish · the facts before any data center vote. Counted in your county, delivered to your own officials.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<select name="st" required aria-label="State" style="${f}"><option value="">Your state…</option>${nv.stateList().map(s => `<option value="${esc(s.st.toLowerCase())}">${esc(s.name)}</option>`).join('')}</select>
+<input name="county" required maxlength="60" placeholder="Your county, like “Pulaski”" aria-label="County" style="${f};flex:1;min-width:170px">
+<button type="submit" style="font-family:var(--mono);font-size:16px;font-weight:600;padding:10px 20px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Go →</button>
+</div></form>`;
+}
+module.exports.signBox = signBox;

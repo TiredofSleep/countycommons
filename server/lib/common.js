@@ -143,13 +143,15 @@ h1{font-size:76px;line-height:1.02;margin:14px 0 12px;font-weight:700;letter-spa
 .cta{font-size:38px;font-weight:700;line-height:1.1}.url{font-family:Consolas,ui-monospace,monospace;font-size:24px;margin:10px 0 8px;color:#23557A;font-weight:700}
 .fine{font-size:17px;line-height:1.35;color:#4A5B64}
 @media screen and (max-width:1100px){body{zoom:.5}}
+@page{size:letter;margin:.3in}@media print{body{zoom:.68}.noprint{display:none}}
+.noprint{font-family:system-ui,sans-serif;font-size:22px;padding:14px 0;color:#1E2A32}
 </style></head><body><div class="post">
 <div class="top"><div class="eb">${esc(c.name)}, ${esc(stateName)} · Common ground</div>
 <h1>What we can agree on</h1>
 <p class="sub">Four petitions to ${esc(A.addressee(c).replace(/^the /, 'the '))}. Counted here, delivered at the goal, the answer posted.</p></div>
 <div class="rows">${rows}</div>
 <div class="foot"><div class="qr">${qrSvg}</div><div><div class="cta">Sign all four. It takes a minute.</div><div class="url">${esc(link.replace(/^https:\/\//, ''))}</div><div class="fine">Petitions started by Brayden Sanders, founder of County Commons, an independent, nonpartisan public-records project. Not a government website. Your name is shown only if you choose.</div></div></div>
-</div></body></html>`;
+</div><p class="noprint">Print it as a letter-size flyer with your browser’s Print command, or save the image to post it. <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/common-ground">Sign all four →</a></p></body></html>`;
 }
 
 // The county's own sign-all page: the headline, the one form, the four asks.
@@ -158,7 +160,7 @@ function countyPage(c, nv, opts) {
 <h1>Four things most of us in ${esc(c.name)} can agree on</h1>
 <div class="src" style="font-size:15.5px">Clean water, every dollar in the open, grants shown start to finish, and the facts before any data center vote. One form signs all four. Started by ${esc(require('./asks').campaigns().started_by)}.</div></header>
 <div id="sign"></div>${block(c, opts).replace(/<h2>Common ground[\s\S]*?<\/p>\n/, '')}
-<section><p class="src" style="max-width:none"><a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/common-ground/print" style="font-weight:600">Print the current count for all four, any time →</a> · <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}">Everything about ${esc(c.name)} →</a></p></section>`;
+<section><p class="src" style="max-width:none"><a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/common-ground/print" style="font-weight:600">Print the current count for all four, any time →</a> · <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/post" style="font-weight:600">Get a flyer and an image to share →</a> · <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}">Everything about ${esc(c.name)} →</a></p></section>`;
   return nv.page({ title: `Sign all four: common ground in ${c.name}, ${nv.stateName(c.st)} · County Commons`, description: `Four petitions to ${c.name}'s officials that people of every party can sign: clean water, every payment online, grants shown start to finish, and the facts before any data center vote. One form signs all four.`, canonical: `https://countycommons.us/us/${c.st.toLowerCase()}/${c.slug}/common-ground`, body });
 }
 
