@@ -490,6 +490,21 @@ function meterFound(p) {
     return `<li><b>${esc(def[1])}:</b> ${m ? `<span style="color:${m[2]}">${m[0]} ${m[1]}.</span> ${esc(o.note || '')}${o.url ? ` <a href="${esc(o.url)}" rel="noopener" class="soft" style="font-size:12px">source</a>` : ''}` : '<span class="soft">Not checked yet.</span>'} <span class="soft" style="font-size:12.5px">The bar: ${esc(def[2])}</span></li>`; }).join('');
   return `<h3>What County Commons found in ${esc(c.name)}</h3><ul>${rows}</ul><p class="src" style="max-width:none">From the <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}#transparency">transparency meter</a>. When ${esc(c.name)} posts it, the box turns green and this petition is marked answered. <a href="/us/transparency">What earns each box →</a></p>`;
 }
+// The state's own rule for delivering a petition at this level (config/civic-law.json), in a sentence or two.
+function deliverHow(p, home) {
+  const st = home ? home.path.split('/')[2].toUpperCase() : ((stateList().find(s => s.name === p.state) || {}).st || '');
+  const L = st && require('../lib/civiclaw').law(st); if (!L) return '';
+  // First two sentences; a period inside a cite like "(T.C.A. § 8-44-112)" doesn't end one.
+  const two = (t) => String(t || '').split(/(?<=[a-z0-9)]\.)\s+(?=[A-Z])/).slice(0, 2).join(' ').trim();
+  const lv = String(p.level || '');
+  let t = '';
+  if (lv === 'county') t = L.comment && L.comment.text ? 'Speaking at the meeting in ' + stateName(st) + ': ' + two(L.comment.text) : '';
+  else if (/^city-/.test(lv)) t = L.city && L.city.introduce ? 'How cities take up a proposal in ' + stateName(st) + ': ' + two(L.city.introduce) : '';
+  else if (/^school-/.test(lv)) t = 'School boards meet in public under ' + stateName(st) + '’s open meetings law. Ask the district office how to sign up for public comment.';
+  else if (lv === 'state') t = L.state && L.state.testify ? 'Testifying in ' + stateName(st) + ': ' + two(L.state.testify) : '';
+  return t ? esc(t) + ' <a href="' + (home ? home.path + '/petition' : '/us/how') + '">The full rules →</a>' : '';
+}
+
 function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver, rank }) {
   const P = require('../priorities');
   const r = p.campaign ? P.campaignRollup(p.campaign) : null;
@@ -531,7 +546,7 @@ ${fromName ? `<form method="post" action="${esc(action || '/us/petitions/' + p.i
   <p class="src" style="margin:0">Your email is never shown. Your name and town are shown only if you check the box above, and only as first name, last initial and town. Nothing is sold or shared.</p>
 </form>` : countyChooser(p, f)}`}
 </section>
-${require('./printcount').trail({ mine, to, write: home && isCounty ? `${home.path}/write?p=${encodeURIComponent(p.id)}` : null, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + link + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(link + '?via=email')}">Email</a>`, print: p.campaign && home && require('../lib/asks').byId(p.campaign) ? `${home.path}/ask/${p.campaign}/print` : `/us/petitions/${p.id}/print` })}
+${require('./printcount').trail({ mine, to, how: deliverHow(p, home), write: home && isCounty ? `${home.path}/write?p=${encodeURIComponent(p.id)}` : null, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + link + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(link + '?via=email')}">Email</a>`, print: p.campaign && home && require('../lib/asks').byId(p.campaign) ? `${home.path}/ask/${p.campaign}/print` : `/us/petitions/${p.id}/print` })}
 <section>
 <h2>Why it matters</h2><p style="white-space:pre-line">${esc(p.why)}</p>
 ${meterFound(p)}

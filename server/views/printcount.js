@@ -71,14 +71,14 @@ function commonGround(c, nv, qrSvg) {
 }
 
 // The trail every petition page shows: what to do next, in order.
-function trail({ mine, share, print, to, write }) {
+function trail({ mine, share, print, to, write, how }) {
   const step = (n, done, h, inner) => `<li style="margin:0 0 10px"><b>${done ? '✓ ' : ''}${n}. ${h}</b>${inner ? `<br>${inner}` : ''}</li>`;
   return `<section id="next"><h2 style="text-transform:none;letter-spacing:0;font-family:var(--sans)">Where this goes next</h2>
 <ol style="list-style:none;padding:0;margin:6px 0 0">
 ${step(1, mine, mine ? 'You signed' : 'Sign it', mine ? '' : '<a href="#sign">Sign above</a> — it takes a minute.')}
 ${step(2, false, 'Share it', share)}
 ${step(3, false, 'Print the current count, any time', `<a href="${esc(print)}" style="${btn}">Print the count to hand in →</a> <span class="src">It updates as people sign. No names are printed.</span>`)}
-${step(4, false, 'Deliver it', `Hand it to ${esc(to)} at a public meeting or the clerk’s office, and ask for a date stamp.${write ? ` Or <a href="${esc(write)}">write your own letter with the count printed in</a>.` : ''}`)}
+${step(4, false, 'Deliver it', `Hand it to ${esc(to)} at a public meeting or the clerk’s office, and ask for a date stamp.${how ? ` <br><span class="src">${how}</span>` : ""}${write ? ` Or <a href="${esc(write)}">write your own letter with the count printed in</a>.` : ''}`)}
 ${step(5, false, 'Tell us', '<a href="/us/feedback?kind=add">Tell us you delivered it</a>, and it’s noted on the petition for everyone.')}
 </ol></section>`;
 }
