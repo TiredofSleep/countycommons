@@ -64,8 +64,13 @@ function page(nv, o) {
   const err = { name: 'Please add your name — like signing a paper petition.', town: 'Please add your town.', junk: 'That didn’t look like a real signature.', county: 'We couldn’t find that county. Check the state and the spelling, like “Pulaski”.' }[o.error] || '';
   const sName = o.st ? nv.stateName(o.st) : '';
   const done = o.st && applied(o.st);
-  const thanks = o.signed ? `<div id="thanks" class="issue" style="display:block;border-left:3px solid var(--sourced)"><b style="font-size:18px">✓ Thank you.${o.rank ? ` You’re signer #${num(o.rank)}.` : ''}</b>
-<p class="src" style="max-width:none;margin:4px 0 0">You asked your members of Congress for a term-limits amendment${o.st ? (done && done.none ? `. ${esc(sName)} has no state legislature, so there’s no state ask` : done ? `. ${esc(sName)}’s legislature already applied for a term-limits convention (${esc(done.year)}${done.measure ? ', ' + esc(done.measure) : ''}), so your state ask is already done` : ` and the ${esc(sName)} Legislature for a convention application`) : ''}. The count only matters if it grows: send it to three people.</p>
+  const fm = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(o.from || ''); const cName = fm ? nv.countyName(fm[1], fm[2]) : null;
+  const county = cName ? cName.replace(/,.*$/, '') : '';
+  const home = cName ? `<div style="border:2px solid var(--ink);background:var(--card);padding:12px 14px;margin:10px 0 0"><b style="font-size:18px">Now the part that changes things: ${esc(county)}</b>
+<p style="margin:4px 0 8px">Congress is far away. Most of what you can actually change starts with your county: its budget, its jail, its records, and meetings you can walk into. Four asks most people in ${esc(county)} agree on take one more minute.</p>
+<a href="${esc(o.from)}/common-ground" style="${btn};background:var(--ink);color:var(--paper);font-size:16px;padding:11px 18px">Sign the four asks for ${esc(county)} →</a> <a href="${esc(o.from)}" style="${btn}">See where ${esc(county)}’s money goes</a></div>` : '';
+  const thanks = o.signed ? `<div id="thanks" class="issue" style="display:block;border-left:3px solid var(--sourced)"><b style="font-size:18px">✓ Thank you.${o.rank ? ` You’re signer #${num(o.rank)}.` : ''}</b>${home}
+<p class="src" style="max-width:none;margin:10px 0 0">You asked your members of Congress for a term-limits amendment${o.st ? (done && done.none ? `. ${esc(sName)} has no state legislature, so there’s no state ask` : done ? `. ${esc(sName)}’s legislature already applied for a term-limits convention (${esc(done.year)}${done.measure ? ', ' + esc(done.measure) : ''}), so your state ask is already done` : ` and the ${esc(sName)} Legislature for a convention application`) : ''}. The count only matters if it grows: send it to three people.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener" style="${btn};background:var(--ink);color:var(--paper)">Share on Facebook</a><a href="sms:?&body=${encodeURIComponent('Term limits for Congress: most of us agree, and it takes a minute to sign. ' + link + '?via=text')}" style="${btn}">Text it</a><a href="/us/term-limits/post" style="${btn}">Get the image to post</a>${o.st ? `<a href="/us/term-limits/print?st=${esc(o.st.toLowerCase())}" style="${btn}">Print ${esc(sName)}’s count</a>` : ''}</div></div>` : '';
   const form = `<form id="sign" method="post" action="/us/term-limits/sign" style="display:grid;gap:8px;max-width:540px;border:2px solid var(--ink);background:var(--card);padding:14px 16px">
   <b style="font-size:19px">Sign for term limits</b>
@@ -95,7 +100,7 @@ function page(nv, o) {
   const body = `<style>.tl{margin:30px 0 0;padding-top:16px;border-top:2px solid var(--ink)}.tl h2{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:clamp(20px,3.8vw,25px);line-height:1.2;margin:2px 0 8px}.tl table{border-collapse:collapse;width:100%;font-size:15px}.tl td,.tl th{border-bottom:1px solid var(--rule);padding:5px 6px;text-align:left;vertical-align:top}.route{border:1.5px solid var(--ink);background:var(--card);padding:12px 14px;margin:10px 0}</style>
 <header class="page"><div class="eyebrow">County Commons · one ask for the whole country</div>
 <h1>Term limits for Congress</h1>
-<div class="src" style="font-size:16px;max-width:64ch">${say('polling')} Changing it takes a constitutional amendment, and the Constitution gives two ways to propose one. This petition asks for both: your members of Congress, and your state legislature.</div>
+<div class="src" style="font-size:16px;max-width:64ch">${say('polling')} Changing it takes a constitutional amendment, and the Constitution gives two ways to propose one. This petition asks for both: your members of Congress, and your state legislature. After you sign, we’ll take you to the place where change is closest: your own county.</div>
 <div style="margin:12px 0 0">${M.block(n, k.congress.goal, `${states ? `Signers in ${num(states)} state${states === 1 ? '' : 's'}. ` : ''}Counted, not verified: one per browser.`)}</div>
 </header>
 ${thanks}
@@ -194,7 +199,7 @@ function band(abs) {
   if (!cfg()) return '';
   const n = (require('../priorities').getPublic(NAT_ID) || {}).support || 0;
   const pf = fact('polling');
-  return `<div class="issue" style="display:block;border:2px solid var(--ink);background:var(--card)"><div class="eyebrow" style="margin:0">One ask for the whole country</div><b style="font-size:19px">Term limits for Congress</b><p class="src" style="max-width:none;margin:4px 0 6px">${pf ? esc(pf.short || pf.text) : ''} Sign once to ask your members of Congress for an amendment, and your state legislature for a convention.${n ? ` <b>${num(n)}</b> signed so far.` : ''}</p><a href="${abs || ''}/us/term-limits" style="font-family:var(--mono);font-size:15px;font-weight:600;padding:9px 16px;background:var(--ink);color:var(--paper);text-decoration:none;display:inline-block">Sign for term limits →</a></div>`;
+  return `<p class="src" style="max-width:none;margin:10px 0 0">Also, one national ask: <a href="${abs || ''}/us/term-limits" style="font-weight:600">term limits for Congress →</a>${pf ? ` <span class="soft">${esc(pf.short.replace(/:.*$/, '.'))}</span>` : ''}${n ? ` <span class="soft">${num(n)} signed.</span>` : ''}</p>`;
 }
 
 module.exports = { cfg, page, print, postPage, band, ensureNational, ensureState, applied, NAT_ID, stId };

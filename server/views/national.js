@@ -109,8 +109,8 @@ function countyPage(st, slug, opts) {
 ${c.site ? `<section><div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>${esc(c.name)} has a full County Commons site.</b> <span class="src">The budget line by line, your tax bill explained, audits, local offices and elections: <a href="https://${esc(c.site)}/">${esc(c.site)} →</a></span></div></section>` : ''}
 ${RK.keyFacts(c, N)}
 ${require('../lib/common').block(c, opts)}
-<section>${require('./termlimits').band()}</section>
 ${petitionsBlock(S.name, `/us/${st.toLowerCase()}/${slug}`, c.name, c.geoid, c.site)}
+<section>${require('./termlimits').band()}</section>
 ${require('../lib/state-portals').countyBlock(c)}
 ${require('../lib/county-trails').block(c)}
 ${require('../lib/state-finance').block(c)}

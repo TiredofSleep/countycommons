@@ -303,7 +303,7 @@ app.use((req, res, next) => {
         const participant = participantOf(req); const pet = require('./priorities').get(TL.NAT_ID);
         const own = participant && pet && (pet.supporters || {})[participant];
         const rank = own ? Object.values(pet.supporters || {}).filter(x => String(x.at) <= String(own.at)).length : null;
-        return res.send(TL.page(nv, { signed: req.query.signed === '1' || !!own, rank, st: stQ || (own && /^\/us\/([a-z]{2})\//.test(own.site || '') ? own.site.split('/')[2].toUpperCase() : ''), error: String(req.query.error || '').slice(0, 20) }));
+        return res.send(TL.page(nv, { from: own && own.site, signed: req.query.signed === '1' || !!own, rank, st: stQ || (own && /^\/us\/([a-z]{2})\//.test(own.site || '') ? own.site.split('/')[2].toUpperCase() : ''), error: String(req.query.error || '').slice(0, 20) }));
       }
       if (usTL[1] === '/print' && req.method === 'GET') {
         traffic.note('__network__', req); traffic.step('print', req);
@@ -645,9 +645,9 @@ function gatePage(msg, next, q) {
   <p class="src" style="max-width:62ch">Sign petitions to your own county’s officials, see your name added, print the count to hand in, and write your own request for anything else. Every number is cited to the public record. <b>County Commons is an independent community project — not a government website.</b></p>
   ${msg ? `<p class="src" style="color:var(--dead)">${esc(msg)}</p>` : ''}
   ${msg || q ? '' : require('./views/hero').signBox()}
-  ${msg || q ? '' : `<div style="margin:14px 0 0">${require('./views/termlimits').band()}</div>`}
   ${msg || q ? '' : require('./views/hero').heroFilm()}
   ${msg ? '' : require('./views/hero').doCards()}
+  ${msg || q ? '' : require('./views/termlimits').band()}
   ${finder}
   <p style="margin:18px 0 4px"><a href="/us/tour" style="display:inline-block;font-family:var(--mono);font-size:14px;font-weight:600;padding:9px 16px;border:1.5px solid var(--ink);background:var(--ink);color:var(--paper);text-decoration:none">▶ Take the tour — see how it works</a></p>
   <details style="margin:24px 0 0"><summary style="cursor:pointer;font-weight:600;font-size:16px">Full County Commons sites <span class="sub">— ${directory.featured().length} places with their budget traced line by line</span></summary>
