@@ -13,7 +13,17 @@ const ROOT = path.join(__dirname, '..', '..');
 // The governing body a county petition is addressed to (same table as
 // pipeline/campaigns.js --everywhere).
 const BODY = { AR: 'Quorum Court', TX: 'Commissioners Court', KY: 'Fiscal Court', LA: 'Parish Council or Police Jury', TN: 'County Commission', AL: 'County Commission', WV: 'County Commission', MO: 'County Commission', OK: 'Board of County Commissioners', GA: 'Board of Commissioners', CA: 'Board of Supervisors', AZ: 'Board of Supervisors', IA: 'Board of Supervisors', MS: 'Board of Supervisors', VA: 'Board of Supervisors', WI: 'Board of Supervisors', NJ: 'Board of County Commissioners', FL: 'Board of County Commissioners', OH: 'Board of County Commissioners', SC: 'County Council', DE: 'County Council', HI: 'County Council', AK: 'Borough Assembly' };
-const addressee = (c) => `the ${c.name} ${/ city$/i.test(c.name) ? 'City Council' : (BODY[c.st] || 'County Commission (its governing board)')}`;
+// States not in the table: the short name from the checked state rules (config/civic-law.json).
+const lawBody = (st) => {
+  const L = require('./civiclaw').law(st); const b = L && L.county && !L.county.none && L.county.body; if (!b) return null;
+  return String(b).split(/\s*[(:;,]|\s+with\s+/)[0].trim().split(' ').map(w => /^(of|or|and)$/i.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+};
+const addressee = (c) => {
+  if (/ city$/i.test(c.name)) return `the ${c.name} City Council`;
+  let b = BODY[c.st] || lawBody(c.st) || 'County Commission (its governing board)';
+  if (/ County$/.test(c.name) && /^County /.test(b)) b = b.slice(7); // "Cook County Board", not "Cook County County Board"
+  return `the ${c.name} ${b}`;
+};
 
 let CAMP = { m: 0, d: null };
 function campaigns() {

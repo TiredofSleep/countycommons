@@ -27,7 +27,7 @@ ${open ? `<div style="margin:10px 0 0"><b>Open petitions you can sign</b>${open}
   // 1. City or town.
   const cityPets = P.allPublic().filter(p => /^city-/.test(p.level) && p.tenant === 'us:' + c.geoid);
   const ci = (L && L.city) || {};
-  const city = card(1, 'City or town', 'Your city or town council',
+  const city = ci.none ? card(1, 'City or town', 'No separate city or town government', 'nothing separate here: the county government does what cities do elsewhere.', li(esc(ci.text || '')), '', `<a href="#county" style="${btn}">Petition the county instead ↓</a>`) : card(1, 'City or town', 'Your city or town council',
     'city streets and sidewalks, local police, zoning and building permits inside town limits, and often water, sewer and trash.',
     L ? fact('How cities make local law', [ci.lawmaking, ci.introduce].filter(Boolean).join(' ')) + fact('Putting a city measure on the ballot', L.initiative && L.initiative.city) : '',
     list(cityPets),
@@ -41,7 +41,7 @@ ${open ? `<div style="margin:10px 0 0"><b>Open petitions you can sign</b>${open}
     L ? fact('How the county makes local law', [k.lawmaking, k.introduce].filter(Boolean).join(' ')) + fact('Speaking at meetings', L.comment && L.comment.text) + fact('Meeting notice', L.notice && L.notice.text) + fact('Answers to petitions', L.petition_answer && L.petition_answer.text) + fact('Putting a county measure on the ballot', L.initiative && L.initiative.county) : '',
     list(countyPets),
     `<a href="${base}/common-ground" style="${dark}">Sign the four common ground asks →</a> ${write('county', 'the county').replace(dark, btn)} <a href="${base}/paperwork" style="${btn}">Draft ordinances and agenda requests</a>`)
-    : card(2, 'County', `${esc(c.name)} has no county government`,
+    : card(2, 'County', `Little or no county government in ${esc(S)}`,
       'nothing at the county level here; towns and the state handle what counties do elsewhere.',
       L && k.text ? li(esc(k.text)) : '', '', `<a href="#city-or-town" style="${btn}">Petition your town instead ↑</a>`);
 
