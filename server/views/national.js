@@ -109,6 +109,7 @@ function countyPage(st, slug, opts) {
 ${c.site ? `<section><div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>${esc(c.name)} has a full County Commons site.</b> <span class="src">The budget line by line, your tax bill explained, audits, local offices and elections: <a href="https://${esc(c.site)}/">${esc(c.site)} →</a></span></div></section>` : ''}
 ${RK.keyFacts(c, N)}
 ${require('../lib/common').block(c, opts)}
+<section>${require('./termlimits').band()}</section>
 ${petitionsBlock(S.name, `/us/${st.toLowerCase()}/${slug}`, c.name, c.geoid, c.site)}
 ${require('../lib/state-portals').countyBlock(c)}
 ${require('../lib/county-trails').block(c)}
@@ -330,7 +331,7 @@ function usPage() {
 
 function sitemapUrls() {
   const N = nat();
-  const out = ['https://countycommons.us/us', 'https://countycommons.us/us/what-works', 'https://countycommons.us/us/transparency', 'https://countycommons.us/us/tour', 'https://countycommons.us/us/common-ground', 'https://countycommons.us/us/research', 'https://countycommons.us/us/act', 'https://countycommons.us/us/how', 'https://countycommons.us/us/build', 'https://countycommons.us/us/copy', 'https://countycommons.us/us/license'];
+  const out = ['https://countycommons.us/us', 'https://countycommons.us/us/what-works', 'https://countycommons.us/us/transparency', 'https://countycommons.us/us/tour', 'https://countycommons.us/us/common-ground', 'https://countycommons.us/us/term-limits', 'https://countycommons.us/us/research', 'https://countycommons.us/us/act', 'https://countycommons.us/us/how', 'https://countycommons.us/us/build', 'https://countycommons.us/us/copy', 'https://countycommons.us/us/license'];
   for (const st of Object.keys(N.byState)) {
     out.push(`https://countycommons.us/us/${st.toLowerCase()}`);
     for (const c of N.byState[st]) out.push(`https://countycommons.us/us/${st.toLowerCase()}/${c.slug}`, `https://countycommons.us/us/${st.toLowerCase()}/${c.slug}/compare`);

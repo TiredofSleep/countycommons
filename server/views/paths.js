@@ -50,6 +50,7 @@ function act(nv) {
 <section><h2>Start here</h2>
 <p><a href="/us/how" style="font-weight:600;font-size:17px">New to this? How to change something, step by step →</a></p>
 <p><a href="/us/common-ground" style="${btn}">Common ground: four asks people of every party can sign →</a></p>
+<p><a href="/us/term-limits" style="${btn}">One ask for the whole country: term limits for Congress →</a></p>
 <p class="src" style="max-width:none">Clean water, every dollar in the open, grants shown start to finish, and the facts before any data center vote.</p></section>
 <section><h2>More ways to act</h2>${list([
     item('/us/act#write', 'Write your own request for change', 'Describe anything you want changed and get a formal letter, public comment, draft resolution, records request or petition to print, save, email, or post for neighbors to co-sign.'),

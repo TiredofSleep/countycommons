@@ -292,6 +292,49 @@ app.use((req, res, next) => {
       if (to) return res.redirect(to + tail);
       return res.status(404).send(gatePage('We couldn’t find that county. Check the spelling, like “Pulaski”.', '/us'));
     }
+    // The national ask: term limits for Congress (and the state convention route).
+    const usTL = p.match(/^\/us\/term-limits(\/sign|\/print|\/post)?\/?$/);
+    if (usTL) {
+      const nv = require('./views/national'), TL = require('./views/termlimits');
+      if (!TL.cfg()) return next();
+      const stQ = /^[a-z]{2}$/i.test(String(req.query.st || '')) && nv.stateName(String(req.query.st).toUpperCase()) !== String(req.query.st).toUpperCase() ? String(req.query.st).toUpperCase() : '';
+      if (!usTL[1] && req.method === 'GET') {
+        traffic.note('__network__', req); traffic.step('term_limits', req);
+        const participant = participantOf(req); const pet = require('./priorities').get(TL.NAT_ID);
+        const own = participant && pet && (pet.supporters || {})[participant];
+        const rank = own ? Object.values(pet.supporters || {}).filter(x => String(x.at) <= String(own.at)).length : null;
+        return res.send(TL.page(nv, { signed: req.query.signed === '1' || !!own, rank, st: stQ || (own && /^\/us\/([a-z]{2})\//.test(own.site || '') ? own.site.split('/')[2].toUpperCase() : ''), error: String(req.query.error || '').slice(0, 20) }));
+      }
+      if (usTL[1] === '/print' && req.method === 'GET') {
+        traffic.note('__network__', req); traffic.step('print', req);
+        const st = stQ || 'AR';
+        return require('./lib/stamp').qr('https://countycommons.us/us/term-limits?via=qr').then(q => res.send(TL.print(nv, st, q)), next);
+      }
+      if (usTL[1] === '/post' && req.method === 'GET') {
+        traffic.note('__network__', req);
+        return require('./lib/stamp').qr('https://countycommons.us/us/term-limits?via=post').then(q => res.send(TL.postPage(q)), next);
+      }
+      if (usTL[1] === '/sign' && req.method === 'POST') return writeLimit(req, res, () => express.urlencoded({ extended: false })(req, res, () => {
+        const b = req.body || {};
+        const st = String(b.st || '').slice(0, 2).toUpperCase();
+        const back = (q) => res.redirect('/us/term-limits?st=' + encodeURIComponent(st.toLowerCase()) + q + '#sign');
+        if (b.website) return back('');
+        const from = nv.matchCounty(st, String(b.county || '').slice(0, 60));
+        const name = String(b.name || '').trim(), town = String(b.town || '').trim();
+        if (!spam.plainName(name)) return back('&error=' + (name ? 'junk' : 'name'));
+        if (!spam.plainName(town)) return back('&error=' + (town ? 'junk' : 'town'));
+        if (!from) return back('&error=county');
+        const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? String(b.email).trim() : '';
+        const participant = ensureParticipant(req, res);
+        require('./identity').register(participant, { name, city: town, email });
+        const sig = { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: from };
+        const nat = TL.ensureNational(); if (nat) priorities.support(participant, nat.id, '', sig);
+        if (b.state === '1' && !TL.applied(st)) { const sp = TL.ensureState(st, nv.stateName(st)); if (sp) priorities.support(participant, sp.id, '', sig); }
+        traffic.step('signed', req);
+        res.redirect('/us/term-limits?signed=1&st=' + st.toLowerCase() + '#thanks');
+      }));
+      return res.status(405).send('Method not allowed');
+    }
     // Common ground: the asks people of every party can sign, counted nationally.
     if (/^\/us\/common-ground\/?$/.test(p) && req.method === 'GET') { traffic.note('__network__', req); traffic.step('common_ground', req); return res.send(require('./lib/common').page(require('./views/national'))); }
     // The tour: a real county's page, stop by stop (Clark by default).
@@ -602,6 +645,7 @@ function gatePage(msg, next, q) {
   <p class="src" style="max-width:62ch">Sign petitions to your own county’s officials, see your name added, print the count to hand in, and write your own request for anything else. Every number is cited to the public record. <b>County Commons is an independent community project — not a government website.</b></p>
   ${msg ? `<p class="src" style="color:var(--dead)">${esc(msg)}</p>` : ''}
   ${msg || q ? '' : require('./views/hero').signBox()}
+  ${msg || q ? '' : `<div style="margin:14px 0 0">${require('./views/termlimits').band()}</div>`}
   ${msg || q ? '' : require('./views/hero').heroFilm()}
   ${msg ? '' : require('./views/hero').doCards()}
   ${finder}
