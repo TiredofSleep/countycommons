@@ -60,6 +60,7 @@ function act(nv) {
     item('/us/ask', 'File one public records request for everyone', `After you sign an information petition in ${esc(states)}, you can print one precise records request, citing the state’s law. It’s filed once per county, everyone else adds support, and the answer is posted.`),
     item('/us/act#share', 'Share it in your county', 'Every county has a printable one-page flyer and a ready-made social media image with a QR code.')
   ])}</section>
+<section id="levels"><h2>Petition at every level</h2>${picker(nv, '/us/go', 'Your city, county, state and Congress, with your state’s rules', 'petition')}</section>
 <section id="write"><h2>Write your own</h2>${picker(nv, '/us/go', 'Write a request for your county', 'write')}</section>
 <section id="paperwork"><h2>Paperwork for your county</h2>${picker(nv, '/us/go', 'Open your county’s paperwork', 'paperwork')}</section>
 <section id="share"><h2>Get your county’s flyer or social media image</h2>

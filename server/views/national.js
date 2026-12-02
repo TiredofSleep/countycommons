@@ -110,6 +110,7 @@ ${c.site ? `<section><div class="issue" style="display:block;border-left:3px sol
 ${RK.keyFacts(c, N)}
 ${require('../lib/common').block(c, opts)}
 ${petitionsBlock(S.name, `/us/${st.toLowerCase()}/${slug}`, c.name, c.geoid, c.site)}
+${require('../lib/asks').deliverable(c) ? '' : `<section><p><a href="/us/${st.toLowerCase()}/${slug}/petition" style="font-weight:600">Petition your town, the state or Congress →</a></p></section>`}
 <section>${require('./termlimits').band()}</section>
 ${require('../lib/state-portals').countyBlock(c)}
 ${require('../lib/county-trails').block(c)}
@@ -490,10 +491,11 @@ function meterFound(p) {
 function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver, rank }) {
   const P = require('../priorities');
   const r = p.campaign ? P.campaignRollup(p.campaign) : null;
-  const isCounty = p.level === 'county';
+  const isCity = /^city-/.test(String(p.level));
+  const isCounty = p.level === 'county' || isCity;
   const home = isCounty ? countyByGeoid(String(p.tenant).slice(3)) : null;
   if (home) from = home.path; // a county petition is signed by that county's residents
-  const to = isCounty ? (p.to || 'the county’s governing body') : p.level === 'national' ? 'your members of Congress' : `${p.state} state legislators and the governor`;
+  const to = isCity ? (p.to || `the ${String(p.level).slice(5).replace(/-/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase())} city or town council`) : isCounty ? (p.to || 'the county’s governing body') : p.level === 'national' ? 'your members of Congress' : `${p.state} state legislators and the governor`;
   const goal = isCounty ? (p.goal || 100) : p.level === 'national' ? 5000 : 2500;
   const m = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(from || '');
   const fromName = m ? countyName(m[1], m[2]) : null;

@@ -88,7 +88,7 @@ app.use((req, res, next) => {
     if (usPet) {
       const nv = require('./views/national');
       const pet = priorities.getPublic(usPet[1]);
-      const usCounty = pet && pet.level === 'county' && String(pet.tenant).startsWith('us:');
+      const usCounty = pet && (pet.level === 'county' || /^city-/.test(pet.level)) && String(pet.tenant).startsWith('us:');
       if (!pet || !(['national', 'state'].includes(pet.level) || usCounty)) return res.status(404).send(gatePage('No petition at that address.', '/us'));
       const countyPath = (s) => { const m = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(String(s || '')); return m && nv.countyName(m[1], m[2]) ? m[0] : ''; };
       const here = '/us/petitions/' + pet.id;
@@ -186,14 +186,19 @@ app.use((req, res, next) => {
     if (usW) {
       const nv = require('./views/national'), W = require('./views/write'), A = require('./lib/asks'), ST = require('./lib/stamp');
       const c = nv.countyRec(usW[1], usW[2]);
-      if (!c || !A.deliverable(c)) return res.status(404).send(gatePage('No county at that address.', '/us'));
+      if (!c) return res.status(404).send(gatePage('No county at that address.', '/us'));
       const base = `/us/${c.st.toLowerCase()}/${c.slug}`;
       const page = (body) => res.send(nv.page({ title: `Write your own request for change in ${c.name} · County Commons`, description: `Describe any change you want in ${c.name} and get a formal letter, public comment, draft resolution, records request or petition to print, save or email.`, canonical: `https://countycommons.us${base}/write`, body }));
       const fromPet = (id) => { const pet = id && priorities.getPublic(id); return pet && (pet.tenant === A.tenantOf(c) || pet.tenant === 'us:' + c.geoid) ? pet : null; };
       if (req.method === 'GET') {
         traffic.note('__network__', req); traffic.step('write', req);
         const pet = fromPet(String(req.query.p || ''));
-        return page(W.form(c, nv, pet ? { title: pet.title, why: pet.why, p: pet.id } : null));
+        const q = { kind: String(req.query.kind || ''), to: String(req.query.to || '') };
+        const pre = pet ? { title: pet.title, why: pet.why, p: pet.id } : {};
+        if (['letter', 'comment', 'resolution', 'records', 'petition'].includes(q.kind)) pre.kind = q.kind;
+        if (['city', 'county', 'state', 'congress'].includes(q.to)) pre.to = q.to;
+        if (!A.deliverable(c) && (pre.to || 'county') === 'county') pre.to = 'city';
+        return page(W.form(c, nv, pre));
       }
       if (req.method === 'POST') return writeLimit(req, res, () => express.urlencoded({ extended: false, limit: '20kb' })(req, res, () => {
         const b = req.body || {};
@@ -204,9 +209,11 @@ app.use((req, res, next) => {
         if (require('./lib/spam').petitionProblem(d.title, d.why)) return page(W.form(c, nv, d, 'That didn’t look like a real request. Please write it in your own words.'));
         if (b.go === 'post') {
           const name = d.name && spam.plainName(d.name) ? d.name : '';
-          const level = d.to === 'congress' ? 'national' : d.to === 'state' ? 'state' : 'county';
+          const tslug = String(d.town || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+          if (d.to === 'city' && !tslug) return page(W.form(c, nv, d, 'Please add your city or town, so the petition goes to the right council.'));
+          const level = d.to === 'congress' ? 'national' : d.to === 'state' ? 'state' : d.to === 'city' ? 'city-' + tslug : 'county';
           const participant = ensureParticipant(req, res);
-          const r = priorities.propose({ tenant: level === 'county' ? A.tenantOf(c) : 'us:' + c.geoid, kind: 'prioritize', title: d.title, why: d.why, level, state: nv.stateName(c.st), participant, by: b.showname === '1' && name ? name : `a resident of ${d.town || c.name}` });
+          const r = priorities.propose({ tenant: level === 'county' && A.deliverable(c) ? A.tenantOf(c) : 'us:' + c.geoid, kind: 'prioritize', title: d.title, why: d.why, level, state: nv.stateName(c.st), participant, by: b.showname === '1' && name ? name : `a resident of ${d.town || c.name}` });
           if (r.error === 'bright-line') return page(W.form(c, nv, d, `This can’t be posted as a petition under the site’s rules (${(r.flags || []).join(', ').replace(/-/g, ' ')}). You can still print or send it yourself.`));
           if (r.error) return page(W.form(c, nv, d, 'That couldn’t be posted. Please check the wording and try again.'));
           if (d.town) priorities.support(participant, r.id, '', { town: d.town, deliver: false, site: base });
@@ -288,7 +295,7 @@ app.use((req, res, next) => {
     if (/^\/us\/go\/?$/.test(p) && req.method === 'GET') {
       const nv = require('./views/national');
       const to = nv.matchCounty(String(req.query.st || '').slice(0, 2), String(req.query.county || '').slice(0, 60));
-      const tail = { compare: '/compare', flyer: '/flyer', post: '/post', officials: '/officials', cg: '/common-ground', paperwork: '/paperwork', write: '/write' }[String(req.query.to || '')] || '';
+      const tail = { compare: '/compare', flyer: '/flyer', post: '/post', officials: '/officials', cg: '/common-ground', petition: '/petition', paperwork: '/paperwork', write: '/write' }[String(req.query.to || '')] || '';
       if (to) return res.redirect(to + tail);
       return res.status(404).send(gatePage('We couldn’t find that county. Check the spelling, like “Pulaski”.', '/us'));
     }
@@ -334,6 +341,12 @@ app.use((req, res, next) => {
         res.redirect('/us/term-limits?signed=1&st=' + st.toLowerCase() + '#thanks');
       }));
       return res.status(405).send('Method not allowed');
+    }
+    // Petition at every level: city, county, state and Congress, from one county page.
+    const usLv = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/petition\/?$/);
+    if (usLv && req.method === 'GET') {
+      const nv = require('./views/national'); const c = nv.countyRec(usLv[1], usLv[2]);
+      if (c) { traffic.note('__network__', req); traffic.step('levels', req); return res.send(require('./views/levels').page(c, nv)); }
     }
     // Common ground: the asks people of every party can sign, counted nationally.
     if (/^\/us\/common-ground\/?$/.test(p) && req.method === 'GET') { traffic.note('__network__', req); traffic.step('common_ground', req); return res.send(require('./lib/common').page(require('./views/national'))); }

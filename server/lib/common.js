@@ -67,7 +67,8 @@ function block(c, opts) {
 <h2>Common ground <span class="sub">— asks people of every party can sign</span></h2>
 <p class="src" style="max-width:none">Four petitions to ${esc(A.addressee(c))}: clean water, every dollar in the open, grants shown start to finish, and the facts before any data center vote. Each is counted in ${esc(c.name)} and delivered at its goal, with the answer posted. <a href="${abs}/us/common-ground">Across the country →</a></p>
 ${form}
-<p style="margin:8px 0 12px"><a href="${abs}${base}/paperwork" style="font-weight:600">Make it official: draft ordinances, letters and an agenda request to print →</a></p>
+<p style="margin:8px 0 0"><a href="${abs}${base}/petition" style="font-weight:600">Petition at every level: your city, the county, the state and Congress →</a></p>
+<p style="margin:4px 0 12px"><a href="${abs}${base}/paperwork" style="font-weight:600">Make it official: draft ordinances, letters and an agenda request to print →</a></p>
 ${rows}
 </section>`;
 }

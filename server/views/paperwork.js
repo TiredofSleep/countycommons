@@ -33,7 +33,7 @@ function hub(c, nv) {
 <header class="page"><div class="eyebrow">${esc(c.name)}, ${esc(nv.stateName(c.st))} · make it official</div>
 <h1>Paperwork for change in ${esc(c.name)}</h1>
 <div class="src" style="font-size:15.5px">Everything here prints on plain paper. Sign it, keep a copy, and deliver it to the people named. Most change in a county starts with one of these. County Commons doesn’t file anything for you, and never takes sides on candidates or ballot measures.</div></header>
-<section>${require('../lib/civiclaw').box(c.st, nv.stateName(c.st), { city: false })}</section>
+<section>${require('../lib/civiclaw').box(c.st, nv.stateName(c.st), { city: false })}<p style="margin:8px 0 0"><a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/petition" style="font-weight:600">Petition your city, the state or Congress instead →</a></p></section>
 ${step(1, 'Show how many agree', 'A petition shows officials how many residents want something. One form signs all four common ground petitions.',
   `<p><a href="${base}/common-ground" style="${btn};background:var(--ink);color:var(--paper)">Sign all four for ${esc(c.name)} →</a></p>`)}
 ${step('1b', 'Or write your own', 'Anything you want changed: describe it, and get a formal letter, public comment, draft resolution, records request or petition to print, save or email.', `<p><a href="${base}/write" style="${btn}">Write your own →</a></p>`)}
