@@ -18,10 +18,10 @@ function page(c, nv) {
   const fact = (h, t) => t ? li(`<b>${h}:</b> ${esc(t)}`) : '';
   const list = (ps, n) => ps.length ? `<ul style="margin:6px 0 0;padding-left:18px">${ps.slice(0, n || 5).map(p => `<li style="margin:0 0 4px"><a href="${esc(nv.petitionUrl(p))}${/^\/us\//.test(nv.petitionUrl(p)) ? from : ''}">${esc(p.title)}</a> <span class="soft" style="font-size:13px">${num(p.support)} signed</span></li>`).join('')}</ul>${ps.length > (n || 5) ? `<p class="src" style="margin:4px 0 0">and ${num(ps.length - (n || 5))} more.</p>` : ''}` : '';
   const write = (to, label) => `<a href="${base}/write?kind=petition&amp;to=${to}" style="${dark}">Start a petition to ${label} →</a> <a href="${base}/write?kind=letter&amp;to=${to}" style="${btn}">Write a letter</a>${to === 'city' || to === 'county' ? ` <a href="${base}/write?kind=comment&amp;to=${to}" style="${btn}">Public comment</a>` : ''}`;
-  const card = (n, eyebrow, h, decides, rules, open, actions) => `<section class="lv" id="${eyebrow.toLowerCase().replace(/[^a-z]+/g, '-')}"><div class="eyebrow">${n}. ${esc(eyebrow)}</div><h2>${h}</h2>
+  const card = (n, eyebrow, h, decides, rules, open, actions, pre) => `<section class="lv" id="${eyebrow.toLowerCase().replace(/[^a-z]+/g, '-')}"><div class="eyebrow">${n}. ${esc(eyebrow)}</div><h2>${h}</h2>
 <p class="src" style="max-width:none;margin:0 0 6px"><b>Usually decides:</b> ${decides}</p>
 ${rules ? `<ul style="margin:6px 0 0;padding-left:18px;font-size:15px">${rules}</ul>` : ''}
-${open ? `<div style="margin:10px 0 0"><b>Open petitions you can sign</b>${open}</div>` : ''}
+${pre ? `<div style="margin:10px 0 0">${pre}</div>` : ""}${open ? `<div style="margin:10px 0 0"><b>Open petitions you can sign</b>${open}</div>` : ''}
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0">${actions}</div></section>`;
 
   // 1. City or town.
@@ -64,7 +64,7 @@ ${open ? `<div style="margin:10px 0 0"><b>Open petitions you can sign</b>${open}
     'state law, school funding formulas, state taxes, prisons, and what powers counties and cities have at all.',
     s ? fact('Testifying on a bill', s.testify) + fact('Getting a bill filed', s.bill_request) + fact('Statewide ballot initiatives (facts only)', s.initiative) : li('<span class="soft">We’re still checking this state’s rules for testifying and initiatives.</span>'),
     list(statePets),
-    `${write('state', 'your state legislators')} ${legis.map(x => `<a href="${esc(x.url)}" rel="noopener" style="${btn}">${esc(x.label || 'Find yours')}</a>`).join(' ')}`);
+    `${write('state', 'your state legislators')} ${legis.map(x => `<a href="${esc(x.url)}" rel="noopener" style="${btn}">${esc(x.label || 'Find yours')}</a>`).join(' ')}`, require('../lib/civiclaw').comingUp(c.st, 120));
 
   // 5. Congress.
   const natPets = P.listByLevel({ level: 'national' });

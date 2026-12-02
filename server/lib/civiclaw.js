@@ -40,4 +40,18 @@ ${L.legislators ? li('Your state legislators', [L.legislators, ...(L.legislators
 <p class="src" style="margin:6px 0 0;max-width:none">Checked against ${(L.sources || []).map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(', ') || 'state law'}. General information, not legal advice.</p></div>`;
 }
 
-module.exports = { law, acts, box };
+// Dated legislative deadlines still ahead (config/deadlines.json), soonest first.
+let DL = { m: 0, d: null };
+function upcoming(st, days) {
+  const f = path.join(__dirname, '..', '..', 'config', 'deadlines.json');
+  try { const m = fs.statSync(f).mtimeMs; if (m !== DL.m) DL = { m, d: JSON.parse(fs.readFileSync(f, 'utf8')) }; } catch (e) { return []; }
+  const today = new Date().toISOString().slice(0, 10), end = new Date(Date.now() + (days || 120) * 864e5).toISOString().slice(0, 10);
+  return (DL.d.items || []).filter(x => (!st || x.st === st) && x.date >= today && x.date <= end).sort((a, b) => a.date.localeCompare(b.date));
+}
+const when = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+function comingUp(st, days) {
+  const xs = upcoming(st, days); if (!xs.length) return '';
+  return `<div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>Coming up</b><ul style="margin:4px 0 0;padding-left:18px">${xs.map(x => `<li style="margin:0 0 4px"><b>${esc(when(x.date))}:</b> ${esc(x.text)} <a class="soft" href="${esc(x.url)}" rel="noopener" style="font-size:13px">(${esc(x.label)})</a></li>`).join('')}</ul></div>`;
+}
+
+module.exports = { law, acts, box, upcoming, comingUp };
