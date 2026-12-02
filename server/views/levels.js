@@ -30,8 +30,19 @@ ${open ? `<div style="margin:10px 0 0"><b>Open petitions you can sign</b>${open}
   const city = ci.none ? card(1, 'City or town', 'No separate city or town government', 'nothing separate here: the county government does what cities do elsewhere.', li(esc(ci.text || '')), '', `<a href="#county" style="${btn}">Petition the county instead ↓</a>`) : card(1, 'City or town', 'Your city or town council',
     'city streets and sidewalks, local police, zoning and building permits inside town limits, and often water, sewer and trash.',
     L ? fact('How cities make local law', [ci.lawmaking, ci.introduce].filter(Boolean).join(' ')) + fact('Putting a city measure on the ballot', L.initiative && L.initiative.city) : '',
-    list(cityPets),
+    list(cityPets) + (() => { const towns = (c.places || []).filter(x => x.kind === 'inc').map(x => x.name.replace(/ (city|town|village|borough|municipality|city and borough)$/i, '')); return towns.length ? `<p class="src" style="max-width:none;margin:8px 0 0"><b>Cities and towns in ${esc(c.name)}:</b> ${towns.slice(0, 40).map(t => `<a href="${base}/write?kind=petition&amp;to=city&amp;town=${encodeURIComponent(t)}">${esc(t)}</a>`).join(', ')}${towns.length > 40 ? ' and more' : ''} <span class="soft">(U.S. Census). Pick yours to start.</span> If you live outside town limits, the county usually handles these.</p>` : ''; })(),
     write('city', 'your city or town'));
+
+  // 3. School board.
+  const D = require('../lib/districts').list(c);
+  const schoolPets = P.allPublic().filter(p => /^school-/.test(p.level) && p.tenant === 'us:' + c.geoid);
+  const money = (n) => n >= 1e6 ? '$' + (n / 1e6).toFixed(1) + ' million' : '$' + num(n);
+  const school = card(3, 'School board', 'Your school board',
+    'the school district’s budget, hiring the superintendent, school calendars and policies, and school building projects, within state law.',
+    D.length ? D.slice(0, 12).map(d => li(`<a href="${base}/write?kind=petition&amp;to=school&amp;district=${esc(d.nces)}"><b>${esc(d.label)}</b></a>: ${num(d.enroll)} students, ${money(d.spend)} total spending${d.enroll && d.current ? `, about $${num(Math.round(d.current / d.enroll))} per student in day-to-day costs (not counting buildings)` : ''}`)).join('') + li(`<span class="soft">School finance figures for ${esc(c.schools.year)} from the U.S. Census Bureau’s survey of school system finances. School boards meet in public under ${esc(S)}’s open meetings law; ask the district office for the board’s public comment rules.</span>`)
+      : li('<span class="soft">No school districts are listed for this county in the Census school finance survey.</span>'),
+    list(schoolPets),
+    D.length ? write('school', 'your school board') : '');
 
   // 2. County.
   const k = (L && L.county) || {};
@@ -45,19 +56,19 @@ ${open ? `<div style="margin:10px 0 0"><b>Open petitions you can sign</b>${open}
       'nothing at the county level here; towns and the state handle what counties do elsewhere.',
       L && k.text ? li(esc(k.text)) : '', '', `<a href="#city-or-town" style="${btn}">Petition your town instead ↑</a>`);
 
-  // 3. State.
+  // 4. State.
   const s = (L && L.state) || null;
   const statePets = P.listByLevel({ level: 'state', state: S });
   const legis = L && L.legislators ? [L.legislators, ...(L.legislators.also || [])] : [{ url: 'https://openstates.org/find_your_legislator/', label: 'Find your state legislators (Open States)' }];
-  const state = card(3, 'State', s && s.none ? esc(s.text || 'No state legislature') : `The ${esc(S)} ${esc(s ? s.legislature : 'Legislature')}`,
+  const state = card(4, 'State', s && s.none ? esc(s.text || 'No state legislature') : `The ${esc(S)} ${esc(s ? s.legislature : 'Legislature')}`,
     'state law, school funding formulas, state taxes, prisons, and what powers counties and cities have at all.',
     s ? fact('Testifying on a bill', s.testify) + fact('Getting a bill filed', s.bill_request) + fact('Statewide ballot initiatives (facts only)', s.initiative) : li('<span class="soft">We’re still checking this state’s rules for testifying and initiatives.</span>'),
     list(statePets),
     `${write('state', 'your state legislators')} ${legis.map(x => `<a href="${esc(x.url)}" rel="noopener" style="${btn}">${esc(x.label || 'Find yours')}</a>`).join(' ')}`);
 
-  // 4. Congress.
+  // 5. Congress.
   const natPets = P.listByLevel({ level: 'national' });
-  const congress = card(4, 'Congress', 'Your U.S. Representative and Senators',
+  const congress = card(5, 'Congress', 'Your U.S. Representative and Senators',
     'federal law, federal taxes and spending, and amendments to the Constitution.',
     li('Find your <a href="https://www.house.gov/representatives/find-your-representative" rel="noopener">Representative</a> and <a href="https://www.senate.gov/senators/senators-contact.htm" rel="noopener">Senators</a>. Petitions and letters go to their local offices or contact forms; ask for an answer in writing.'),
     list(natPets) + `<p class="src" style="max-width:none;margin:6px 0 0">One national ask: <a href="/us/term-limits">term limits for Congress →</a></p>`,
@@ -68,13 +79,23 @@ ${open ? `<div style="margin:10px 0 0"><b>Open petitions you can sign</b>${open}
   const body = `<style>.lv{margin:26px 0 0;padding-top:14px;border-top:2px solid var(--ink)}.lv h2{font-family:var(--sans);text-transform:none;letter-spacing:0;font-size:clamp(20px,3.8vw,25px);line-height:1.2;margin:2px 0 6px}</style>
 <header class="page"><div class="eyebrow">${esc(c.name)}, ${esc(S)} · petition at every level</div>
 <h1>Ask for change where the decision is made</h1>
-<div class="src" style="font-size:16px;max-width:64ch">Four levels of government make decisions for ${esc(c.name)}. Each one below shows what it usually decides, ${esc(S)}’s rules for asking, petitions already open, and a button to write your own. Anything you start can be printed, emailed or posted for neighbors to sign.</div>
-<nav aria-label="Levels" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><a href="#city-or-town" style="${btn}">City or town</a><a href="#county" style="${btn}">County</a><a href="#state" style="${btn}">State</a><a href="#congress" style="${btn}">Congress</a></nav></header>
-${city}${county}${state}${congress}
+<div class="src" style="font-size:16px;max-width:64ch">Five kinds of government make decisions for ${esc(c.name)}. Each one below shows what it usually decides, ${esc(S)}’s rules for asking, petitions already open, and a button to write your own. Anything you start can be printed, emailed or posted for neighbors to sign.</div>
+<nav aria-label="Levels" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0"><a href="#city-or-town" style="${btn}">City or town</a><a href="#county" style="${btn}">County</a><a href="#school-board" style="${btn}">School board</a><a href="#state" style="${btn}">State</a><a href="#congress" style="${btn}">Congress</a></nav></header>
+<section class="lv"><h2>What do you want to change?</h2><p class="src" style="max-width:none;margin:0 0 6px">Where it usually starts. It varies by place, so if a clerk says it belongs to someone else, ask them who.</p>
+<table style="border-collapse:collapse;width:100%;font-size:15px"><tbody>${[
+  ['Potholes, sidewalks, streetlights, stop signs, local parks', 'city-or-town', 'Your city or town (the county outside town limits)'],
+  ['Zoning, a new development, building permits', 'city-or-town', 'Your city or town, or the county outside town limits'],
+  ['The county budget, property tax rate, the jail, the sheriff, county roads', 'county', 'The county'],
+  ['Public records the county keeps (payments, contracts, meeting minutes)', 'county', 'The county, by records request'],
+  ['Schools: budget, calendars, school policies, buildings', 'school-board', 'Your school board'],
+  ['State laws, state taxes, how schools are funded, prisons, state highways', 'state', 'Your state legislators'],
+  ['Federal law, federal taxes, Social Security, the Postal Service, the Constitution', 'congress', 'Congress']
+].map(([w, a, t]) => `<tr><td style="border-bottom:1px solid var(--rule);padding:5px 6px">${esc(w)}</td><td style="border-bottom:1px solid var(--rule);padding:5px 6px"><a href="#${a}" style="font-weight:600">${esc(t)} ↓</a></td></tr>`).join('')}</tbody></table></section>
+${city}${county}${school}${state}${congress}
 <section class="lv"><h2>Not sure which level?</h2><p>Ask who votes on it. If it’s the mayor or council, it’s the city. If it’s the ${esc(hasCounty ? A.addressee(c).replace(/^the /, '') : 'town')}, it’s the county. If it needs a new state law, it’s the legislature. <a href="/us/how">How change happens, step by step →</a></p>
 ${sources}
 <p class="src" style="max-width:none">Signatures are counted, not verified. County Commons doesn’t take sides on candidates or ballot measures, and petitions can’t campaign for or against them.</p></section>`;
-  return nv.page({ title: `Petition at every level from ${c.name}, ${S}: city, county, state and Congress · County Commons`, description: `How residents of ${c.name}, ${S} can petition their city or town, the county, the state legislature and Congress: who decides what, the state's rules, open petitions, and a tool to write your own.`, canonical: `https://countycommons.us${base}/petition`, body });
+  return nv.page({ title: `Petition at every level from ${c.name}, ${S}: city, county, school board, state and Congress · County Commons`, description: `How residents of ${c.name}, ${S} can petition their city or town, the county, the school board, the state legislature and Congress: who decides what, the state's rules, open petitions, and a tool to write your own.`, canonical: `https://countycommons.us${base}/petition`, body });
 }
 
 module.exports = { page };

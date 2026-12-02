@@ -16,7 +16,9 @@ const KINDS = {
   records: 'A public records request for information',
   petition: 'A petition neighbors can co-sign'
 };
-const TO = { city: 'My city or town council', county: 'My county’s governing body', state: 'My state legislators', congress: 'My members of Congress' };
+const TO = { city: 'My city or town council', county: 'My county’s governing body', school: 'My school board', state: 'My state legislators', congress: 'My members of Congress' };
+const DI = require('../lib/districts');
+const districtOf = (c, d) => { const x = DI.byId(c, d.district); return x ? x.label : ''; };
 const townOf = (d) => d.town ? d.town.replace(/\b\w/g, (x) => x.toUpperCase()) : '';
 const blank = '<span class="blank"></span>';
 const today = () => new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
@@ -30,13 +32,14 @@ function read(b) {
   const d = {
     kind: KINDS[b.kind] ? b.kind : 'letter', to: TO[b.to] ? b.to : 'county',
     title: clean(b.title, 120).replace(/\.$/, ''), why: clean(b.why, 1500), town: clean(b.town, 60), name: clean(b.name, 60),
-    sources: [b.s1, b.s2, b.s3].map(x => clean(x, 300)).filter(x => /^https?:\/\/\S+$/.test(x)), p: clean(b.p, 90)
+    sources: [b.s1, b.s2, b.s3].map(x => clean(x, 300)).filter(x => /^https?:\/\/\S+$/.test(x)), p: clean(b.p, 90), district: clean(b.district, 20)
   };
   if (d.kind === 'records') d.to = 'county';
   return d;
 }
 
 function addressee(c, nv, d) {
+  if (d.to === 'school') return `Members of the School Board, ${districtOf(c, d) || '____________ School District'}, ${nv.stateName(c.st)}`;
   if (d.to === 'city') return `Mayor and Council, ${townOf(d) ? 'City or Town of ' + townOf(d) : '____________ (your city or town)'}, ${nv.stateName(c.st)}`;
   if (d.to === 'state') return `State Senator ${'_'.repeat(18)} and State Representative ${'_'.repeat(18)}, ${nv.stateName(c.st)} Legislature`;
   if (d.to === 'congress') return `Senator ${'_'.repeat(18)}, Senator ${'_'.repeat(18)} and Representative ${'_'.repeat(18)}, United States Congress`;
@@ -61,6 +64,7 @@ ${msg ? `<p class="src" style="color:var(--dead)">${esc(msg)}</p>` : ''}
 <input type="hidden" name="p" value="${esc(v.p)}">
 <fieldset style="border:1px solid var(--rule);padding:10px 14px"><legend><b>What kind of document?</b></legend>${radio('kind', KINDS, v.kind)}</fieldset>
 <fieldset style="border:1px solid var(--rule);padding:10px 14px"><legend><b>Who is it for?</b></legend>${radio('to', TO, v.to)}<p class="src" style="margin:4px 0 0">Not sure? Most county spending and rules are decided by the county. <a href="/us/how">Find who decides →</a></p></fieldset>
+${DI.list(c).length ? `<label><b>School district</b> <span class="soft">(only if it’s for a school board)</span><select name="district" style="${f}"><option value="">Pick a district…</option>${DI.list(c).map(x => `<option value="${esc(x.nces)}"${String(v.district) === String(x.nces) ? ' selected' : ''}>${esc(x.label)}</option>`).join('')}</select></label>` : ''}
 <label><b>What do you want?</b> <span class="soft">(one sentence, like “Post every county payment online each month”)</span><input name="title" required maxlength="120" value="${esc(v.title)}" style="${f}"></label>
 <label><b>Why?</b> <span class="soft">(the facts and reasons, in your own words)</span><textarea name="why" required maxlength="1500" rows="7" style="${f}">${esc(v.why)}</textarea></label>
 <details${v.sources.length ? ' open' : ''}><summary><b>Sources</b> <span class="soft">(optional links to records that back it up)</span></summary>${[0, 1, 2].map(i => `<input name="s${i + 1}" type="url" maxlength="300" placeholder="https://" value="${esc(v.sources[i] || '')}" style="${f};margin-top:6px">`).join('')}</details>
@@ -78,6 +82,7 @@ function text(c, nv, d, stamp) {
   const from = `\n\n${d.name || '[Your name]'}\n${d.town || '[Your town]'}, ${c.name}, ${nv.stateName(c.st)}`;
   const st = stamp ? `\n\n${stamp}` : '';
   if (d.kind === 'comment') return `Public comment to the ${body(c)}, ${today()}\n\nMy name is ${d.name || '[your name]'}, and I live in ${d.town || '[your town]'}. I’m here to ask the ${body(c)} to ${lc1(d.title)}.\n\n${d.why}\n\nThank you for your time.${src}${st}`;
+  if (d.kind === 'resolution' && d.to === 'school') return `${(districtOf(c, d) || '____________ School District').toUpperCase()}, ${nv.stateName(c.st).toUpperCase()}\nRESOLUTION NO. ______\n\nA RESOLUTION TO ${d.title.toUpperCase()}\n\n${whereas(d.why).map(w => 'WHEREAS, ' + w).join('\n\n')}\n\nNOW, THEREFORE, BE IT RESOLVED by the Board of Education of ${districtOf(c, d) || 'the school district'} that the district will ${lc1(d.title)}.\n\nSponsored by: ______________\nAdopted: ______________  Attest: ______________\n\nA draft for discussion, written by a resident with County Commons. Not legal advice; the district’s attorney should review it.${src}${st}`;
   if (d.kind === 'resolution' && d.to === 'city') return `${(townOf(d) || '____________').toUpperCase()}, ${nv.stateName(c.st).toUpperCase()}\nRESOLUTION NO. ______\n\nA RESOLUTION TO ${d.title.toUpperCase()}\n\n${whereas(d.why).map(w => 'WHEREAS, ' + w).join('\n\n')}\n\nNOW, THEREFORE, BE IT RESOLVED by the governing body of ${townOf(d) || 'the city or town'}, ${nv.stateName(c.st)}, that the city will ${lc1(d.title)}.\n\nSponsored by: ______________\nAdopted: ______________  Attest: ______________\n\nA draft for discussion, written by a resident with County Commons. Not legal advice; the city attorney should review it.${src}${st}`;
   if (d.kind === 'resolution') return `${c.name.toUpperCase()}, ${nv.stateName(c.st).toUpperCase()}\nRESOLUTION NO. ______\n\nA RESOLUTION TO ${d.title.toUpperCase()}\n\n${whereas(d.why).map(w => 'WHEREAS, ' + w).join('\n\n')}\n\nNOW, THEREFORE, BE IT RESOLVED by the ${shortBody(c)} of ${c.name}, ${nv.stateName(c.st)}, that the county will ${lc1(d.title)}.\n\nSponsored by: ______________\nAdopted: ______________  Attest: ______________\n\nA draft for discussion, written by a resident with County Commons. Not legal advice; the county attorney should review it.${src}${st}`;
   if (d.kind === 'records') { const L = R.law(c.st); return `${today()}\n\nTo: ${L ? L.addressed_to : 'Custodian of Records'}, ${c.name}, ${nv.stateName(c.st)}\n\nRe: Public records request${L ? ' under the ' + L.law + ' (' + L.cite + ')' : ''}\n\n${L && L.residency_line ? L.residency_line + ' ' : ''}I request copies of the following existing records:\n\n${d.why}\n\n${L ? L.lines.join('\n\n') : 'Please provide the records by email in electronic form if they exist that way. If any part is withheld, please tell me the legal reason and release the rest.'}${from}${st}`; }
@@ -100,9 +105,10 @@ function doc(c, nv, d, extra) {
   const html = esc(text(c, nv, d, null)).replace(/_{6,}/g, blank).replace(/\n\n/g, '</p><p>').replace(/\n/g, '<br>');
   const btn = 'font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 18px;border:1.5px solid var(--ink);color:var(--ink);background:var(--card);cursor:pointer;text-decoration:none;display:inline-block';
   const mail = t.length > 1800 ? t.slice(0, 1700) + '\n\n[Shortened for email. Print or save the full document from County Commons.]' : t;
-  const hidden = ['kind', 'to', 'title', 'why', 'town', 'name', 'p'].map(k => `<input type="hidden" name="${k}" value="${esc(d[k] || '')}">`).join('') + d.sources.map((s, i) => `<input type="hidden" name="s${i + 1}" value="${esc(s)}">`).join('');
+  const hidden = ['kind', 'to', 'title', 'why', 'town', 'name', 'p', 'district'].map(k => `<input type="hidden" name="${k}" value="${esc(d[k] || '')}">`).join('') + d.sources.map((s, i) => `<input type="hidden" name="s${i + 1}" value="${esc(s)}">`).join('');
   const where = d.kind === 'records' ? 'Send it to the county office that keeps the records, by email, mail or in person, and keep a copy with the date.'
     : d.kind === 'comment' ? 'Bring it to a regular meeting and sign up for public comment, or ask for time on the agenda first. Many bodies limit comments to about 3 minutes.'
+    : d.to === 'school' ? 'Give it to the district office for the school board, or bring it to a board meeting and sign up for public comment. Ask for a date stamp, and keep a copy.'
     : d.to === 'city' ? 'Give it to the city or town clerk, or to your council member, and ask for a date stamp. Ask for it to be put on a council agenda. Keep a copy.'
     : d.to === 'state' ? 'Send it to your state senator and representative (find them with Open States). Their offices list email and mailing addresses.'
     : d.to === 'congress' ? 'Send it through your members’ contact forms or mail it to their local offices (find them on Congress.gov).'

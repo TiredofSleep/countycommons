@@ -435,7 +435,9 @@ function matchCounty(st, typed) {
   const N = nat(); const list = N.byState[String(st || '').toUpperCase()] || [];
   const norm = (s) => String(s || '').toLowerCase().replace(/\b(county|parish|borough|census area|city and borough|municipality)\b/g, '').replace(/^st\.? /, 'saint ').replace(/[^a-z]/g, '');
   const want = norm(typed); if (!want) return null;
-  const c = list.find(x => norm(x.name) === want);
+  // Connecticut's old county names go to a page that picks the planning region.
+  if (String(st).toUpperCase() === 'CT' && ['hartford', 'newhaven', 'fairfield', 'litchfield', 'middlesex', 'newlondon', 'tolland', 'windham'].includes(want)) return '/us/ct/' + want.replace(/^new/, 'new-');
+  const c = list.find(x => norm(x.name) === want || norm(x.name).replace(/planningregion$/, '') === want);
   return c ? `/us/${c.st.toLowerCase()}/${c.slug}` : null;
 }
 
@@ -491,11 +493,12 @@ function meterFound(p) {
 function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver, rank }) {
   const P = require('../priorities');
   const r = p.campaign ? P.campaignRollup(p.campaign) : null;
-  const isCity = /^city-/.test(String(p.level));
-  const isCounty = p.level === 'county' || isCity;
+  const isCity = /^city-/.test(String(p.level)), isSchool = /^school-/.test(String(p.level));
+  const isCounty = p.level === 'county' || isCity || isSchool;
   const home = isCounty ? countyByGeoid(String(p.tenant).slice(3)) : null;
   if (home) from = home.path; // a county petition is signed by that county's residents
-  const to = isCity ? (p.to || `the ${String(p.level).slice(5).replace(/-/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase())} city or town council`) : isCounty ? (p.to || 'the county’s governing body') : p.level === 'national' ? 'your members of Congress' : `${p.state} state legislators and the governor`;
+  const sd = isSchool && home ? (() => { const m = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(home.path); const cr = m && countyRec(m[1], m[2]); const x = cr && require('../lib/districts').byId(cr, String(p.level).slice(7)); return x ? x.label : null; })() : null;
+  const to = isSchool ? (p.to || `the ${sd || 'school district'} school board`) : isCity ? (p.to || `the ${String(p.level).slice(5).replace(/-/g, ' ').replace(/\b\w/g, (x) => x.toUpperCase())} city or town council`) : isCounty ? (p.to || 'the county’s governing body') : p.level === 'national' ? 'your members of Congress' : `${p.state} state legislators and the governor`;
   const goal = isCounty ? (p.goal || 100) : p.level === 'national' ? 5000 : 2500;
   const m = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(from || '');
   const fromName = m ? countyName(m[1], m[2]) : null;

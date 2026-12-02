@@ -88,7 +88,7 @@ app.use((req, res, next) => {
     if (usPet) {
       const nv = require('./views/national');
       const pet = priorities.getPublic(usPet[1]);
-      const usCounty = pet && (pet.level === 'county' || /^city-/.test(pet.level)) && String(pet.tenant).startsWith('us:');
+      const usCounty = pet && (pet.level === 'county' || /^(city|school)-/.test(pet.level)) && String(pet.tenant).startsWith('us:');
       if (!pet || !(['national', 'state'].includes(pet.level) || usCounty)) return res.status(404).send(gatePage('No petition at that address.', '/us'));
       const countyPath = (s) => { const m = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(String(s || '')); return m && nv.countyName(m[1], m[2]) ? m[0] : ''; };
       const here = '/us/petitions/' + pet.id;
@@ -196,7 +196,9 @@ app.use((req, res, next) => {
         const q = { kind: String(req.query.kind || ''), to: String(req.query.to || '') };
         const pre = pet ? { title: pet.title, why: pet.why, p: pet.id } : {};
         if (['letter', 'comment', 'resolution', 'records', 'petition'].includes(q.kind)) pre.kind = q.kind;
-        if (['city', 'county', 'state', 'congress'].includes(q.to)) pre.to = q.to;
+        if (['city', 'county', 'school', 'state', 'congress'].includes(q.to)) pre.to = q.to;
+        if (/^[0-9]{5,8}$/.test(String(req.query.district || ''))) pre.district = String(req.query.district);
+        if (req.query.town && spam.plainName(String(req.query.town).slice(0, 60))) pre.town = String(req.query.town).slice(0, 60);
         if (!A.deliverable(c) && (pre.to || 'county') === 'county') pre.to = 'city';
         return page(W.form(c, nv, pre));
       }
@@ -211,7 +213,8 @@ app.use((req, res, next) => {
           const name = d.name && spam.plainName(d.name) ? d.name : '';
           const tslug = String(d.town || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
           if (d.to === 'city' && !tslug) return page(W.form(c, nv, d, 'Please add your city or town, so the petition goes to the right council.'));
-          const level = d.to === 'congress' ? 'national' : d.to === 'state' ? 'state' : d.to === 'city' ? 'city-' + tslug : 'county';
+          if (d.to === 'school' && !require('./lib/districts').byId(c, d.district)) return page(W.form(c, nv, d, 'Please pick your school district, so the petition goes to the right board.'));
+          const level = d.to === 'congress' ? 'national' : d.to === 'state' ? 'state' : d.to === 'city' ? 'city-' + tslug : d.to === 'school' ? 'school-' + String(d.district).replace(/[^0-9a-z]/gi, '') : 'county';
           const participant = ensureParticipant(req, res);
           const r = priorities.propose({ tenant: level === 'county' && A.deliverable(c) ? A.tenantOf(c) : 'us:' + c.geoid, kind: 'prioritize', title: d.title, why: d.why, level, state: nv.stateName(c.st), participant, by: b.showname === '1' && name ? name : `a resident of ${d.town || c.name}` });
           if (r.error === 'bright-line') return page(W.form(c, nv, d, `This can’t be posted as a petition under the site’s rules (${(r.flags || []).join(', ').replace(/-/g, ' ')}). You can still print or send it yourself.`));
@@ -343,6 +346,9 @@ app.use((req, res, next) => {
       return res.status(405).send('Method not allowed');
     }
     // Petition at every level: city, county, state and Congress, from one county page.
+    // Connecticut's old counties: the Census now uses its 9 planning regions instead.
+    const ctOld = p.match(/^\/us\/ct\/(hartford|new-haven|fairfield|litchfield|middlesex|new-london|tolland|windham)(?:-county)?(\/[a-z0-9/-]*)?\/?$/);
+    if (ctOld && req.method === 'GET') { traffic.note('__network__', req); return res.send(require('./views/ctregions').page(ctOld[1], ctOld[2] || '')); }
     const usLv = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/petition\/?$/);
     if (usLv && req.method === 'GET') {
       const nv = require('./views/national'); const c = nv.countyRec(usLv[1], usLv[2]);
