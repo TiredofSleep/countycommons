@@ -79,6 +79,9 @@ function jumpNav(body, tour) {
   });
   if (links.length < 5) return out;
   const nav = `<nav aria-label="On this page" class="cc-jump" style="margin:14px 0 4px;padding:10px 12px;border:1px solid var(--rule);background:var(--card)"><b style="font-size:13px;font-family:var(--mono);text-transform:uppercase;letter-spacing:.06em">On this page</b>${tour ? ` <a href="${tour}" style="font-size:13px;margin-left:8px">▶ New here? Tour this page</a>` : ''}<div style="display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;font-size:14px">${links.map(([k, t]) => `<a href="#${k}">${t}</a>`).join('')}</div></nav>`;
+  // After the "Change something" card when there is one, so the action comes first.
+  const card = out.indexOf('<section id="change">');
+  if (card >= 0) { const end = out.indexOf('</section>', card) + 10; return out.slice(0, end) + '\n' + nav + out.slice(end); }
   return out.replace('</header>', '</header>\n' + nav);
 }
 
@@ -100,18 +103,16 @@ function countyPage(st, slug, opts) {
   const body = `
 <header class="page">
   <div class="eyebrow">${esc(S.name)} · county ${esc(c.geoid)}</div>
-  <h1>${esc(place)}: public records at a glance</h1>
-  <div class="src">What national public records say about ${esc(c.name)} — people, schools, health, drinking water, bridges, disaster risk, the jail, federal grants and how to vote — each with its source. ${c.site ? '' : `A full County Commons site (the budget line by line, your tax bill, audits, local offices) isn't built for ${esc(c.name)} yet — not gathered, never hidden.`}</div>
+  <h1>${esc(place)}</h1>
+  <div class="src">${esc(c.name)}’s money, schools, water, jail, health and voting, from public records, each with its source, and how to change what you want changed here. ${c.site ? '' : `A full County Commons site (the budget line by line, your tax bill, audits, local offices) isn't built for ${esc(c.name)} yet — not gathered, never hidden.`}</div>
   ${facts.length ? `<p style="margin-top:10px">${facts.join('<br>')}</p>` : ''}
   <p style="margin:12px 0 0"><a href="/us/${esc(st.toLowerCase())}/${esc(slug)}/compare" style="display:inline-block;font-family:var(--mono);font-size:14px;font-weight:600;padding:9px 16px;border:1.5px solid var(--ink);text-decoration:none">How ${esc(c.name)} compares →</a> <span class="soft" style="font-size:13px">grants, spending and every budget line, beside counties its size, its neighbors, its state or the nation</span></p>
 </header>
-
+${actionCard(c, S.name, st, slug)}
 ${c.site ? `<section><div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>${esc(c.name)} has a full County Commons site.</b> <span class="src">The budget line by line, your tax bill explained, audits, local offices and elections: <a href="https://${esc(c.site)}/">${esc(c.site)} →</a></span></div></section>` : ''}
-${RK.keyFacts(c, N)}
 ${require('../lib/common').block(c, opts)}
 ${petitionsBlock(S.name, `/us/${st.toLowerCase()}/${slug}`, c.name, c.geoid, c.site)}
-${require('../lib/asks').deliverable(c) ? '' : `<section><p><a href="/us/${st.toLowerCase()}/${slug}/petition" style="font-weight:600">Petition your town, the state or Congress →</a></p></section>`}
-<section>${require('./termlimits').band()}</section>
+${RK.keyFacts(c, N)}
 ${require('../lib/state-portals').countyBlock(c)}
 ${require('../lib/county-trails').block(c)}
 ${require('../lib/state-finance').block(c)}
@@ -388,8 +389,42 @@ function countyName(st, slug) { const N = nat(); const c = (N.byState[String(st)
 // Petitions anyone can sign from a national page: the national ones and this
 // state's. County-level asks need a full county site (someone has to carry
 // them to the county's own meeting), so those are offered as a request.
+// The first thing on a county page: how to change something in this county.
+function actionCard(c, stateName, st, slug) {
+  const base = `/us/${st.toLowerCase()}/${slug}`;
+  const A = require('../lib/asks'); const hasCounty = A.deliverable(c);
+  const btn = 'font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 16px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;display:inline-block;background:var(--card)';
+  const dark = btn + ';background:var(--ink);color:var(--paper)';
+  const tl = require('./termlimits').cfg() ? `<p class="src" style="max-width:none;margin:10px 0 0">Also, one ask for the whole country: <a href="/us/term-limits?from=${encodeURIComponent(base)}" style="font-weight:600">term limits for Congress →</a></p>` : '';
+  return `<section id="change"><div style="border:2px solid var(--ink);background:var(--card);padding:14px 16px">
+<b style="font-size:20px">Change something in ${esc(c.name)}</b>
+<p style="margin:4px 0 10px">${hasCounty ? `Sign petitions to ${esc(A.addressee(c))}, see your name added, and print the count to hand in. Or start your own, to the county, your town, your school board or the state.` : `Petition your town, your school board, the state or Congress, and print the count to hand in.`}</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">${hasCounty ? `<a href="#common-ground" style="${dark}">Sign the four asks for ${esc(c.name)} ↓</a>` : ''}<a href="${base}/petition" style="${hasCounty ? btn : dark}">Petition at every level</a><a href="${base}/write" style="${btn}">Write your own</a></div>${tl}</div></section>`;
+}
+
+// A county page's petitions: everything addressed to this county's governments.
+function countyPetitions(P, stateName, countyPath, countyLabel, geoid, site) {
+  const A = require('../lib/asks'); const key = site ? String(site).split('.')[0] : null;
+  const mine = P.allPublic().filter(p => (p.tenant === 'us:' + geoid || (key && p.tenant === key)) && (p.level === 'county' || /^(city|school)-/.test(p.level)))
+    .sort((a, b) => b.support - a.support);
+  const st = stateName ? P.listByLevel({ level: 'state', state: stateName }) : [];
+  const nat = P.listByLevel({ level: 'national' });
+  const from = `?from=${encodeURIComponent(countyPath)}`;
+  const url = (p) => petitionUrl(p) + (/^\/us\//.test(petitionUrl(p)) ? from : '');
+  const who = (p) => p.level === 'county' ? (p.to || 'the county') : /^city-/.test(p.level) ? String(p.level).slice(5).replace(/-/g, ' ').replace(/\b\w/g, x => x.toUpperCase()) + ' (town)' : 'a school board';
+  const li = (p) => `<div class="issue" style="display:block"><a href="${esc(url(p))}" style="color:inherit;text-decoration:none"><b>${esc(p.title)}</b></a><p class="src" style="margin:4px 0 0">To ${esc(who(p))} · ${p.support.toLocaleString('en-US')} signed · <a href="${esc(url(p))}">Sign →</a></p></div>`;
+  return `
+<section id="petitions">
+<h2>Petitions in ${esc(countyLabel)} <span class="sub">— to the county, its towns and its school boards</span></h2>
+${mine.length ? mine.slice(0, 12).map(li).join('') + (mine.length > 12 ? `<p class="src">and ${mine.length - 12} more on <a href="${countyPath}/petition">the every-level page</a>.</p>` : '') : `<p>No resident petitions here yet. <a href="${countyPath}/write?kind=petition" style="font-weight:600">Start the first one →</a></p>`}
+<p style="margin:8px 0 0"><a href="${countyPath}/write?kind=petition" style="font-weight:600">Start a petition for ${esc(countyLabel)} →</a></p>
+${st.length || nat.length ? `<p class="src" style="max-width:none">Also open, and counted from ${esc(countyLabel)}: ${st.length ? `${st.length} to ${esc(stateName)} lawmakers` : ''}${st.length && nat.length ? ' and ' : ''}${nat.length ? `${nat.length} to Congress` : ''}. <a href="${countyPath}/petition">See them by level →</a></p>` : ''}
+</section>`;
+}
+
 function petitionsBlock(stateName, countyPath, countyLabel, geoid, site) {
   const P = require('../priorities');
+  if (countyPath && geoid) return countyPetitions(P, stateName, countyPath, countyLabel, geoid, site);
   const local = geoid ? P.listByLevel({ tenant: 'us:' + geoid, level: 'county' }) : [];
   const nat = P.listByLevel({ level: 'national' });
   const st = stateName ? P.listByLevel({ level: 'state', state: stateName }) : [];

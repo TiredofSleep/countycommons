@@ -101,6 +101,7 @@ function homePage(data, opts = {}) {
     <a href="/petitions" style="display:inline-block;font-family:var(--mono);font-size:clamp(15px,2.4vw,18px);font-weight:600;padding:16px 26px;background:var(--ink);color:var(--paper);border:2px solid var(--ink);text-decoration:none;text-wrap:balance">Sign or start a petition →</a>
     ${openQs.length ? `<a href="/issues/${esc(openQs[0].id)}" style="font-family:var(--mono);font-size:14px;font-weight:600;padding:14px 18px;border:2px solid var(--ink);color:var(--ink);text-decoration:none">or answer the open question →</a>` : ''}
   </div>
+  ${(() => { try { return require('./termlimits').cfg() ? `<p class="src" style="max-width:none;margin:10px 0 0">Also, one ask for the whole country: <a href="https://countycommons.us/us/term-limits" style="font-weight:600">term limits for Congress →</a></p>` : ''; } catch (e) { return ''; } })()}
 </header>
 ${petitionStrip(data, opts.petitions || [])}
 ${opts.common || ''}
