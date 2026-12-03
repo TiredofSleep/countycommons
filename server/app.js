@@ -1853,4 +1853,6 @@ function notFound(data, msg) {
 }
 
 const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => console.log(`County Commons listening on http://localhost:${PORT}`));
+// Loopback only: the public reaches the app through Caddy (TLS, headers), never on this port directly.
+const HOST = process.env.HOST || '127.0.0.1';
+app.listen(PORT, HOST, () => console.log(`County Commons listening on http://${HOST}:${PORT}`));
