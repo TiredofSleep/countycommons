@@ -101,6 +101,7 @@ function page(nv, o) {
 <header class="page"><div class="eyebrow">County Commons · one ask for the whole country</div>
 <h1>Term limits for Congress</h1>
 <div class="src" style="font-size:16px;max-width:64ch">${say('polling')} Changing it takes a constitutional amendment, and the Constitution gives two ways to propose one. This petition asks for both: your members of Congress, and your state legislature. After you sign, we’ll take you to the place where change is closest: your own county.</div>
+${require('../lib/share').bar(link, 'Term limits for Congress: 87% of us agree. Sign once to ask your members of Congress and your state legislature:', { label: 'Share it', image: '/us/term-limits/post' })}
 <div style="margin:12px 0 0">${M.block(n, k.congress.goal, `${states ? `Signers in ${num(states)} state${states === 1 ? '' : 's'}. ` : ''}Counted, not verified: one per browser.`)}</div>
 </header>
 ${thanks}

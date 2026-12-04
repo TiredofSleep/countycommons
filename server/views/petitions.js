@@ -193,6 +193,7 @@ function petitionPage(data, p, opts) {
   <div class="eyebrow">${esc(county.name)}, ${esc(county.state)} · petition</div>
   <h1 style="margin-bottom:6px">${esc(p.title)}</h1>
   <div class="src" style="font-size:15px">A petition to <b>${esc(to)}</b>, started by ${p.by ? esc(p.by) : 'a resident'} on ${esc(String(p.created_at).slice(0, 10))}.</div>
+  ${require('../lib/share').bar(reqctx.url(`/petitions/${p.id}`), `Sign this petition to ${county.name} officials: ${p.title}`, { label: 'Share it with neighbors', subject: 'Sign: ' + p.title, image: `/petitions/${p.id}/flyer` }).replace('Get the image to post', 'Print a flyer')}
 </header>
 <section id="sign">
 ${require('../lib/milestone').block(p.support, goal, p.support >= goal ? '' : `At the goal it’s printed, with the count by ${lvl.kind === 'national' || lvl.kind === 'state' ? 'county' : 'town'}, and ${lvl.kind === 'national' || lvl.kind === 'state' ? `delivered to the offices of ${esc(to)}` : `handed to ${esc(to)} at a public meeting`}.`)}

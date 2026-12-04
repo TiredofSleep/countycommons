@@ -399,7 +399,8 @@ function actionCard(c, stateName, st, slug) {
   return `<section id="change"><div style="border:2px solid var(--ink);background:var(--card);padding:14px 16px">
 <b style="font-size:20px">Change something in ${esc(c.name)}</b>
 <p style="margin:4px 0 10px">${hasCounty ? `Sign petitions to ${esc(A.addressee(c))}, see your name added, and print the count to hand in. Or start your own, to the county, your town, your school board or the state.` : `Petition your town, your school board, the state or Congress, and print the count to hand in.`}</p>
-<div style="display:flex;gap:8px;flex-wrap:wrap">${hasCounty ? `<a href="#common-ground" style="${dark}">Sign the four asks for ${esc(c.name)} ↓</a>` : ''}<a href="${base}/petition" style="${hasCounty ? btn : dark}">Petition at every level</a><a href="${base}/write" style="${btn}">Write your own</a></div>${tl}</div></section>`;
+<div style="display:flex;gap:8px;flex-wrap:wrap">${hasCounty ? `<a href="#common-ground" style="${dark}">Sign the four asks for ${esc(c.name)} ↓</a>` : ''}<a href="${base}/petition" style="${hasCounty ? btn : dark}">Petition at every level</a><a href="${base}/write" style="${btn}">Write your own</a></div>${tl}
+${require('../lib/share').bar(`https://countycommons.us${base}${hasCounty ? '/common-ground' : ''}`, hasCounty ? `Four things most of us in ${c.name} can agree on. One form signs all four, and it takes a minute:` : `How to ask for change in ${c.name}, at every level:`, { label: `Share ${c.name}’s page`, image: hasCounty ? `${base}/post` : '' })}</div></section>`;
 }
 
 // A county page's petitions: everything addressed to this county's governments.
@@ -561,7 +562,8 @@ function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver, 
   const body = `
 <header class="page"><div class="eyebrow">County Commons · ${isCounty && home ? esc(home.name + ', ' + home.state) + ' petition' : p.level === 'national' ? 'national petition' : esc(p.state) + ' petition'}</div>
 <h1>${esc(p.title)}</h1>
-<div class="src" style="font-size:15px">A petition to <b>${esc(to)}</b>, started by ${esc(p.by || 'a resident')}.</div></header>
+<div class="src" style="font-size:15px">A petition to <b>${esc(to)}</b>, started by ${esc(p.by || 'a resident')}.</div>
+${require('../lib/share').bar(link, `Sign this petition: ${p.title}`, { label: 'Share it with neighbors', subject: 'Sign: ' + p.title })}</header>
 <section id="sign">
 ${require('../lib/milestone').block(p.support, goal, `At the goal it’s printed, with the count by ${isCounty ? 'town' : 'county'}, and ${isCounty ? `sent by mail and email to ${esc(to)}` : `delivered to the offices of ${esc(to)}`}, and their answer is posted here.`)}
 ${places.length ? `<p class="src" style="max-width:none">Signed from: ${places.map(([k, n]) => `${esc(k)} <b>${n}</b>`).join(' · ')}</p>` : ''}
