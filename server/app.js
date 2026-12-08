@@ -25,6 +25,13 @@ const app = express();
 app.disable('x-powered-by');
 app.use(require('./lib/reqctx').middleware);
 app.use(require('./lib/network').rehostMiddleware);
+// Printed counts: once a route calls printed(), the page it sends gets the
+// printer's copy ID next to each reference number (lib/prints.js).
+app.use((req, res, next) => {
+  const send = res.send.bind(res);
+  res.send = (b) => { const k = res.locals.copy; if (k && typeof b === 'string') b = require('./lib/prints').stamp(b, k.cid, k.key); return send(b); };
+  next();
+});
 // Caddy is the single reverse proxy in front of us; trust exactly one hop so
 // req.ip reflects the real client for the per-IP write throttle.
 app.set('trust proxy', 1);
@@ -99,7 +106,7 @@ app.use((req, res, next) => {
         if (cRec && pet.campaign && require('./lib/asks').byId(pet.campaign)) return res.redirect(`/us/${cRec.st.toLowerCase()}/${cRec.slug}/ask/${pet.campaign}/print`);
         const to = usCounty ? (pet.to || 'the county’s governing body') : pet.level === 'national' ? 'Members of Congress' : `${pet.state} state legislators and the governor`;
         const link = 'https://countycommons.us' + here;
-        return require('./lib/stamp').qr(link + '?via=qr').then(q => res.send(nv.page({ title: `Print the count: ${pet.title} · County Commons`, description: `The current count for this petition, ready to print and hand in.`, canonical: link + '/print',
+        return require('./lib/stamp').qr(printed(req, res, pet.id)(link + '?via=qr')).then(q => res.send(nv.page({ title: `Print the count: ${pet.title} · County Commons`, description: `The current count for this petition, ready to print and hand in.`, canonical: link + '/print',
           body: require('./views/printcount').single(pet, { to, place: home ? home.name + ', ' + home.state : pet.level === 'national' ? 'Nationwide' : pet.state, ref: 'CC-' + String(pet.id).split('-').pop().toUpperCase(), link, qr: q, back: here }) })), next);
       }
       if (!usPet[2] && req.method === 'GET') {
@@ -179,7 +186,7 @@ app.use((req, res, next) => {
       const done = (q) => { const html = usPW[3] ? PW.agenda(c, nv) : usPW[4] ? PW.ordinance(c, nv, usPW[4], q) : usPW[5] ? PW.packet(c, nv, usPW[5], q) : PW.hub(c, nv); return html ? res.send(html) : res.status(404).send(gatePage('No draft at that address.', `/us/${c.st.toLowerCase()}/${c.slug}/paperwork`)); };
       if (!usPW[4] && !usPW[5]) return done(null);
       const ST = require('./lib/stamp');
-      return ST.qr(ST.url(c, usPW[4] || usPW[5]) + '?via=qr').then(done, next);
+      return ST.qr(printed(req, res, c.geoid + ':' + (usPW[4] || usPW[5]))(ST.url(c, usPW[4] || usPW[5]) + '?via=qr')).then(done, next);
     }
     // Write your own: any request for change, as a formal document (and optionally a petition).
     const usW = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/write\/?$/);
@@ -235,7 +242,7 @@ app.use((req, res, next) => {
           return page(W.doc(c, nv, d, k ? { stampText: k.text, stampHtml: k.html } : null));
         };
         if (!pet) return make(null);
-        return ST.qr(ST.forPetition(c, pet).link + '?via=qr').then(make, next);
+        return ST.qr(printed(req, res, pet.id)(ST.forPetition(c, pet).link + '?via=qr')).then(make, next);
       }));
       return res.status(405).send('Method not allowed');
     }
@@ -246,7 +253,7 @@ app.use((req, res, next) => {
       const c = nv.countyRec(usCGprint[1], usCGprint[2]);
       if (!c || !require('./lib/asks').deliverable(c)) return res.status(404).send(gatePage('No county at that address.', '/us'));
       traffic.note('__network__', req); traffic.step('print', req);
-      return require('./lib/stamp').qr(`https://countycommons.us/us/${c.st.toLowerCase()}/${c.slug}/common-ground?via=qr`).then(q => res.send(require('./views/printcount').commonGround(c, nv, q)), next);
+      return require('./lib/stamp').qr(printed(req, res, c.geoid + ':common-ground')(`https://countycommons.us/us/${c.st.toLowerCase()}/${c.slug}/common-ground?via=qr`)).then(q => res.send(require('./views/printcount').commonGround(c, nv, q)), next);
     }
     const usCGp = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/common-ground\/?$/);
     if (usCGp && req.method === 'GET') {
@@ -318,7 +325,7 @@ app.use((req, res, next) => {
       if (usTL[1] === '/print' && req.method === 'GET') {
         traffic.note('__network__', req); traffic.step('print', req);
         const st = stQ || 'AR';
-        return require('./lib/stamp').qr('https://countycommons.us/us/term-limits?via=qr').then(q => res.send(TL.print(nv, st, q)), next);
+        return require('./lib/stamp').qr(printed(req, res, 'term-limits:' + st)('https://countycommons.us/us/term-limits?via=qr')).then(q => res.send(TL.print(nv, st, q)), next);
       }
       if (usTL[1] === '/post' && req.method === 'GET') {
         traffic.note('__network__', req);
@@ -399,14 +406,14 @@ app.use((req, res, next) => {
       if (usAsk[4] === '/letter' && req.method === 'GET') {
         traffic.note('__network__', req);
         const ST = require('./lib/stamp');
-        return ST.qr(ST.url(c, camp.id) + '?via=qr').then(q => { ctx.stamp = ST.block(c, camp.id, q); return res.send(nv.page({ title: `Letter to ${c.name} officials: ${ctitle} · County Commons`, description: `A printable letter to ${c.name}'s elected officials asking the county to publish this information.`, canonical: 'https://countycommons.us' + here + '/letter', body: RV.officialsLetter(c, camp, ctx) })); }, next);
+        return ST.qr(printed(req, res, c.geoid + ':' + camp.id)(ST.url(c, camp.id) + '?via=qr')).then(q => { ctx.stamp = ST.block(c, camp.id, q); return res.send(nv.page({ title: `Letter to ${c.name} officials: ${ctitle} · County Commons`, description: `A printable letter to ${c.name}'s elected officials asking the county to publish this information.`, canonical: 'https://countycommons.us' + here + '/letter', body: RV.officialsLetter(c, camp, ctx) })); }, next);
       }
       if (usAsk[4] === '/print' && req.method === 'GET') {
         traffic.note('__network__', req); traffic.step('print', req);
         const ST = require('./lib/stamp');
         const have = A.existing(c, camp.id);
         const pet = (have && priorities.getPublic(have.id)) || Object.assign({ support: 0, towns: [] }, A.draft(c, camp, S));
-        return ST.qr(ST.url(c, camp.id) + '?via=qr').then(q => res.send(nv.page({ title: `Print the count: ${ctitle} · County Commons`, description: `The current count for this ${c.name} petition, ready to print and hand in.`, canonical: 'https://countycommons.us' + here + '/print',
+        return ST.qr(printed(req, res, c.geoid + ':' + camp.id)(ST.url(c, camp.id) + '?via=qr')).then(q => res.send(nv.page({ title: `Print the count: ${ctitle} · County Commons`, description: `The current count for this ${c.name} petition, ready to print and hand in.`, canonical: 'https://countycommons.us' + here + '/print',
           body: require('./views/printcount').single(pet, { to: (pet.to || A.addressee(c)).replace(/^the /, 'The '), place: `${c.name}, ${S}`, ref: ST.ref(c, camp.id), link: ST.url(c, camp.id), qr: q, back: here }) })), next);
       }
       if (usAsk[4] && usAsk[4].startsWith('/request')) {
@@ -1230,9 +1237,19 @@ function ensureParticipant(req, res) {
   if (!participant) {
     participant = crypto.randomBytes(12).toString('hex');
     res.setHeader('Set-Cookie',
-      `cc_participant=${participant}; Path=/; HttpOnly; SameSite=Lax`);
+      `cc_participant=${participant}; Path=/; Max-Age=31536000; HttpOnly; SameSite=Lax`);
   }
   return participant;
+}
+
+// A printed count: record who printed it (by anonymous browser ID) and return a
+// function that adds their copy ID to the QR link. The sheet itself gets the ID
+// next to each reference number when the page is sent.
+function printed(req, res, key) {
+  const P = require('./lib/prints');
+  const cid = P.record(ensureParticipant(req, res), key);
+  res.locals.copy = { cid, key };
+  return (url) => P.link(url, cid);
 }
 
 const identity = require('./identity');
@@ -1450,7 +1467,7 @@ app.get('/petitions/:id/print', (req, res, next) => {
   const data = load(req.tenantKey);
   const lvl = PT.levelOf(data, places.placesFor(req.tenantKey), p.level);
   const link = require('./lib/reqctx').url(`/petitions/${p.id}`);
-  require('./lib/stamp').qr(link + '?via=qr').then(q => res.send(require('./views/layout').layout({ title: `Print the count: ${p.title}`, current: '/petitions', county: data.county,
+  require('./lib/stamp').qr(printed(req, res, p.id)(link + '?via=qr')).then(q => res.send(require('./views/layout').layout({ title: `Print the count: ${p.title}`, current: '/petitions', county: data.county,
     body: require('./views/printcount').single(p, { to: PT.addressee(data, lvl), place: `${data.county.name}, ${data.county.state}`, ref: 'CC-' + String(req.tenantKey).toUpperCase() + '-' + String(p.id).split('-').pop().toUpperCase(), link, qr: q, back: `/petitions/${p.id}` }) })), next);
 });
 
