@@ -63,6 +63,12 @@ function classifySource(referer, host) {
   return 'Other';
 }
 // Known crawlers/scrapers/tools — counted separately so human numbers stay clean.
+// Likely a person: a real browser opening a page sends these headers; most crawlers send neither.
+function person(req) {
+  const h = (req && req.headers) || {};
+  return !isBot(h['user-agent']) && !!h['accept-language'] && h['sec-fetch-mode'] === 'navigate';
+}
+
 function isBot(ua) {
   return /bot\b|crawl|spider|slurp|facebookexternalhit|facebot|bingpreview|headless|python-requests|curl|wget|httpx|go-http|Googlebot|APIs-Google|AhrefsBot|SemrushBot|DotBot|PetalBot|YandexBot|Applebot|Bytespider|GPTBot|ClaudeBot|CCBot|meta-externalagent|Discordbot|Slackbot|WhatsApp|TelegramBot|Twitterbot|LinkedInBot|Pinterest|Yeti|Seznam|Baiduspider|Sogou|MJ12|Qwant|Mojeek|Exabot|ia_archiver|archive.org|Scrapy|node-fetch|axios|okhttp|Java\/|libwww|PhantomJS|Lighthouse|GoogleOther|Google-InspectionTool|Feedfetcher|Google-Read-Aloud|Amazonbot|ImagesiftBot|Barkrowler|BLEXBot|DataForSeo|serpstat|SEOkicks|Neevabot|YisouSpider|360Spider|coccoc|Daum|Yahoo! Slurp|^$/i.test(ua || '');
 }
@@ -127,6 +133,7 @@ function note(tenantKey, req) {
   } else {
     const s = viaSource(req.originalUrl || req.url) || classifySource(ref, host);
     day.bySource[s] = (day.bySource[s] || 0) + 1;
+    if (person(req)) { day.people = (day.people || 0) + 1; day.peopleBySource = day.peopleBySource || {}; day.peopleBySource[s] = (day.peopleBySource[s] || 0) + 1; day.peopleByCounty = day.peopleByCounty || {}; day.peopleByCounty[tenantKey] = (day.peopleByCounty[tenantKey] || 0) + 1; }
     store.totalsBySource = store.totalsBySource || {};
     store.totalsBySource[s] = (store.totalsBySource[s] || 0) + 1;
     if (s === 'Direct') { day.directByAgent = day.directByAgent || {}; day.directByAgent[fam] = (day.directByAgent[fam] || 0) + 1; }
@@ -146,6 +153,7 @@ function step(name, req) {
   day.steps = day.steps || {};
   const x = day.steps[name] || (day.steps[name] = { all: 0, phone: 0 });
   x.all++; if (/phone/.test(agentFamily(ua))) x.phone++;
+  if (person(req)) x.people = (x.people || 0) + 1;
   dirty = true;
 }
 
@@ -163,7 +171,7 @@ function flush() {
 function summary(maxDays = 30) {
   if (!store) load();
   const days = Object.keys(store.days).sort().reverse().slice(0, maxDays)
-    .map(d => ({ date: d, total: store.days[d].total, byCounty: store.days[d].byCounty, bySource: store.days[d].bySource || {}, bots: store.days[d].bots || 0, byAgent: store.days[d].byAgent || null, directByAgent: store.days[d].directByAgent || null }));
+    .map(d => ({ date: d, total: store.days[d].total, byCounty: store.days[d].byCounty, bySource: store.days[d].bySource || {}, bots: store.days[d].bots || 0, people: store.days[d].people || 0, peopleBySource: store.days[d].peopleBySource || {}, byAgent: store.days[d].byAgent || null, directByAgent: store.days[d].directByAgent || null }));
   return {
     since: store.since, updated: store.updated,
     lifetimeTotal: store.lifetimeTotal || 0,

@@ -23,7 +23,7 @@ function trafficPage(data, sum, reg) {
   const dayRows = (sum.days || []).map(d => {
     const per = Object.entries(d.byCounty).sort((a, b) => b[1] - a[1])
       .map(([k, n]) => `${esc(nameOf(k).replace(/, Arkansas$/, ''))} ${n}`).join(' · ');
-    return `<tr><td style="white-space:nowrap">${esc(d.date)}</td><td class="num">${d.total.toLocaleString('en-US')}</td><td class="src">${per || '—'}</td></tr>`;
+    return `<tr><td style="white-space:nowrap">${esc(d.date)}</td><td class="num">${d.total.toLocaleString('en-US')}${d.people ? `<br><span class="soft" style="font-size:12px">${d.people.toLocaleString('en-US')} likely people</span>` : ''}</td><td class="src">${per || '—'}</td></tr>`;
   }).join('');
 
   const body = `
