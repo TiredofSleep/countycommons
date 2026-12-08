@@ -109,6 +109,7 @@ function countyPage(st, slug, opts) {
   <p style="margin:12px 0 0"><a href="/us/${esc(st.toLowerCase())}/${esc(slug)}/compare" style="display:inline-block;font-family:var(--mono);font-size:14px;font-weight:600;padding:9px 16px;border:1.5px solid var(--ink);text-decoration:none">How ${esc(c.name)} compares →</a> <span class="soft" style="font-size:13px">grants, spending and every budget line, beside counties its size, its neighbors, its state or the nation</span></p>
 </header>
 ${actionCard(c, S.name, st, slug)}
+${require('../lib/countynotes').block(c)}
 ${c.site ? `<section><div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>${esc(c.name)} has a full County Commons site.</b> <span class="src">The budget line by line, your tax bill explained, audits, local offices and elections: <a href="https://${esc(c.site)}/">${esc(c.site)} →</a></span></div></section>` : ''}
 ${require('../lib/common').block(c, opts)}
 ${petitionsBlock(S.name, `/us/${st.toLowerCase()}/${slug}`, c.name, c.geoid, c.site)}
