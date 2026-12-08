@@ -34,6 +34,7 @@ function hub(c, nv) {
 <h1>Paperwork for change in ${esc(c.name)}</h1>
 <div class="src" style="font-size:15.5px">Everything here prints on plain paper. Sign it, keep a copy, and deliver it to the people named. Most change in a county starts with one of these. County Commons doesn’t file anything for you, and never takes sides on candidates or ballot measures.</div></header>
 <section>${require('../lib/civiclaw').box(c.st, nv.stateName(c.st), { city: false })}<p style="margin:8px 0 0"><a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/petition" style="font-weight:600">Petition your city, the state or Congress instead →</a></p></section>
+<section><div class="issue" style="display:block;border:2px solid var(--ink);background:var(--card)"><b style="font-size:18px">Ready to hand it in? Print the whole packet.</b><p class="src" style="max-width:none;margin:4px 0 6px">One print for a meeting: a checklist with ${esc(nv.stateName(c.st))}’s rules for speaking, the current count, the sponsor letter and draft, and the agenda request.</p><ul style="list-style:none;padding:0;margin:0">${withOrdinance().filter(x => A.byId(x.id)).map(x => `<li style="margin:0 0 6px"><a href="${base}/paperwork/packet/${esc(x.id)}" style="font-weight:600">${esc(fill(x.title, c))} →</a></li>`).join('')}</ul></div></section>
 ${step(1, 'Show how many agree', 'A petition shows officials how many residents want something. One form signs all four common ground petitions.',
   `<p><a href="${base}/common-ground" style="${btn};background:var(--ink);color:var(--paper)">Sign all four for ${esc(c.name)} →</a></p>`)}
 ${step('1b', 'Or write your own', 'Anything you want changed: describe it, and get a formal letter, public comment, draft resolution, records request or petition to print, save or email.', `<p><a href="${base}/write" style="${btn}">Write your own →</a></p>`)}
@@ -124,4 +125,47 @@ function agenda(c, nv) {
   return nv.page({ title: `Request time on the ${body(c)} agenda, ${c.name} · County Commons`, description: `A printable letter asking for time at a ${c.name} ${body(c)} meeting to present a petition or a draft ordinance.`, canonical: `https://countycommons.us${base}/paperwork/agenda`, body: html });
 }
 
-module.exports = { hub, ordinance, agenda };
+// The delivery packet: everything to hand in at one meeting, printed together.
+// A checklist, the current count, the sponsor letter and draft, and the agenda
+// request, each starting on its own page.
+function packet(c, nv, campId, qrSvg) {
+  const x = withOrdinance().find(y => y.id === campId); if (!x || !A.byId(x.id)) return null;
+  const base = `/us/${c.st.toLowerCase()}/${c.slug}`, S = nv.stateName(c.st);
+  const ST = require('../lib/stamp'); const P = require('../priorities');
+  const letters = (html) => { const h = html.indexOf('</header>'); const a = html.indexOf('<section>', h); const b = html.indexOf('</section>', a); return a > 0 && b > a ? html.slice(a + 9, b) : ''; };
+  const ord = letters(ordinance(c, nv, campId, qrSvg) || ''), ag = letters(agenda(c, nv) || '');
+  const ex = A.existing(c, campId); const pet = ex ? P.getPublic(ex.id) : null; const t = ST.tally(c, campId);
+  const title = String(x.title).replace(/\{county\}/g, c.name);
+  const L = require('../lib/civiclaw').law(c.st);
+  const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+  const names = pet ? (pet.names || []) : [];
+  const cover = `<div class="letter">
+<p style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0">Delivery packet · ${esc(c.name)}, ${esc(S)} · printed ${today}</p>
+<h2 style="font-size:22px;margin:6px 0 10px;text-transform:none;letter-spacing:0;font-family:var(--sans)">${esc(title)}</h2>
+<p><b>What’s in this packet:</b> (1) this checklist, (2) the petition count, (3) a letter asking a ${esc(member(c.st))} to sponsor the draft, with the draft ${esc(require('../lib/civiclaw').acts(c.st))}, (4) a request for time on the agenda.</p>
+<p><b>Before the meeting:</b> send or hand the agenda request to the ${esc(chair(c.st))} a week or more ahead. Give the sponsor letter and draft to a ${esc(member(c.st))} you know, or to each of them.</p>
+<p><b>At the meeting:</b> bring one copy of the count and the draft for each member and one for the clerk. Ask the clerk to date-stamp your copy. Keep it.</p>
+${L && L.comment ? `<p><b>Speaking in ${esc(S)}:</b> ${esc(L.comment.text)}</p>` : ''}
+${L && L.notice ? `<p><b>Meeting notice in ${esc(S)}:</b> ${esc(L.notice.text)}</p>` : ''}
+<p><b>After:</b> ask for a written answer, and tell County Commons what happened at countycommons.us/us/feedback, so the answer can be posted on the petition for everyone.</p>
+<p>Meeting date: ${blank} &nbsp; Delivered to: ${blank}</p>
+<p style="font-size:12px">${esc(DISCLAIM)}</p></div>`;
+  const count = `<div class="letter pb" style="margin-top:18px">
+<p style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0">Petition · ${esc(c.name)}, ${esc(S)} · as of ${today}</p>
+<h2 style="font-size:22px;margin:6px 0 10px;text-transform:none;letter-spacing:0;font-family:var(--sans)">${esc(title)}</h2>
+<p><b>To:</b> ${esc(A.addressee(c).replace(/^the /, 'The '))}</p>
+<p>${esc(String(x.why).replace(/\{county\}/g, c.name))}</p>
+<p style="font-size:18px"><b>${t.n.toLocaleString('en-US')}</b> resident${t.n === 1 ? ' has' : 's have'} signed as of ${today}.${t.towns.length ? ` By town: ${t.towns.map(([w, n]) => `${esc(w)} ${n}`).join(', ')}.` : ''}</p>
+${names.length ? `<p style="margin:0 0 4px"><b>Signers who chose to show their name</b></p><p style="columns:2 220px;font-size:13px">${names.slice(0, 300).map(n => `${esc(n.name)}${n.town ? ', ' + esc(n.town) : ''}`).join('<br>')}</p>` : ''}
+<p style="font-size:12.5px">Towns with fewer than 3 signers are counted but not listed. Signatures are counted, not verified: one per browser. Started by ${esc(A.campaigns().started_by)}.</p>
+${ST.block(c, campId, qrSvg)}</div>`;
+  const html = `${RV.PRINT_CSS}<style>@media print{.letter{position:static}.pb{page-break-before:always}}</style>
+<header class="page"><div class="eyebrow">${esc(c.name)} · delivery packet</div>
+<h1>Everything to hand in: ${esc(title)}</h1>
+<div class="src" style="font-size:15px">One print: a checklist, the current count, the sponsor letter and draft, and the agenda request, each on its own page. Use your browser’s Print command; only the pages print. The count updates every time you print.</div>
+<p style="margin-top:10px"><button type="button" data-print hidden style="font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 18px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Print the packet</button> <a href="${base}/paperwork" style="${btn}">← All paperwork for ${esc(c.name)}</a></p></header>
+<section>${cover}${count}${ord.replace('<div class="letter">', '<div class="letter pb" style="margin-top:18px">')}${ag.replace('<div class="letter">', '<div class="letter pb" style="margin-top:18px">')}</section>`;
+  return nv.page({ title: `Delivery packet for ${c.name}: ${title} · County Commons`, description: `Everything to hand in at a ${c.name} meeting, printed together: checklist, petition count, sponsor letter and draft, and agenda request.`, canonical: `https://countycommons.us${base}/paperwork/packet/${campId}`, body: html });
+}
+
+module.exports = { hub, ordinance, agenda, packet };

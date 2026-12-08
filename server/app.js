@@ -170,16 +170,16 @@ app.use((req, res, next) => {
         .then(qr => res.send(require('./views/requests').meterFlyer(c, nv.stateName(c.st), qr, link)), next);
     }
     // Make it official: a county's paperwork (draft ordinances, agenda request, links to letters and records requests).
-    const usPW = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/paperwork(?:\/(agenda)|\/ordinance\/([a-z0-9-]{2,60}))?\/?$/);
+    const usPW = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/paperwork(?:\/(agenda)|\/ordinance\/([a-z0-9-]{2,60})|\/packet\/([a-z0-9-]{2,60}))?\/?$/);
     if (usPW && req.method === 'GET') {
       const nv = require('./views/national'), PW = require('./views/paperwork');
       const c = nv.countyRec(usPW[1], usPW[2]);
       if (!c || !require('./lib/asks').deliverable(c)) return res.status(404).send(gatePage('No county at that address.', '/us'));
       traffic.note('__network__', req); traffic.step('paperwork', req);
-      const done = (q) => { const html = usPW[3] ? PW.agenda(c, nv) : usPW[4] ? PW.ordinance(c, nv, usPW[4], q) : PW.hub(c, nv); return html ? res.send(html) : res.status(404).send(gatePage('No draft at that address.', `/us/${c.st.toLowerCase()}/${c.slug}/paperwork`)); };
-      if (!usPW[4]) return done(null);
+      const done = (q) => { const html = usPW[3] ? PW.agenda(c, nv) : usPW[4] ? PW.ordinance(c, nv, usPW[4], q) : usPW[5] ? PW.packet(c, nv, usPW[5], q) : PW.hub(c, nv); return html ? res.send(html) : res.status(404).send(gatePage('No draft at that address.', `/us/${c.st.toLowerCase()}/${c.slug}/paperwork`)); };
+      if (!usPW[4] && !usPW[5]) return done(null);
       const ST = require('./lib/stamp');
-      return ST.qr(ST.url(c, usPW[4]) + '?via=qr').then(done, next);
+      return ST.qr(ST.url(c, usPW[4] || usPW[5]) + '?via=qr').then(done, next);
     }
     // Write your own: any request for change, as a formal document (and optionally a petition).
     const usW = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/write\/?$/);
