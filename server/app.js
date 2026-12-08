@@ -346,6 +346,8 @@ app.use((req, res, next) => {
       return res.status(405).send('Method not allowed');
     }
     // Petition at every level: city, county, state and Congress, from one county page.
+    // Research: towns that lost their government, and what they left behind.
+    if (/^\/us\/research\/towns-without-government\/?$/.test(p) && req.method === 'GET') { traffic.note('__network__', req); traffic.step('research_towns', req); return res.send(require('./views/classtowns').page(require('./views/national'))); }
     // Connecticut's old counties: the Census now uses its 9 planning regions instead.
     const ctOld = p.match(/^\/us\/ct\/(hartford|new-haven|fairfield|litchfield|middlesex|new-london|tolland|windham)(?:-county)?(\/[a-z0-9/-]*)?\/?$/);
     if (ctOld && req.method === 'GET') { traffic.note('__network__', req); return res.send(require('./views/ctregions').page(ctOld[1], ctOld[2] || '')); }

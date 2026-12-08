@@ -15,7 +15,7 @@ function block(c) {
   const n = get(c.geoid); if (!n || !n.paras) return '';
   return `<section id="from-the-record"><h2>${esc(n.title)} <span class="sub">— from the state’s own records</span></h2>
 <div class="issue" style="display:block;border-left:3px solid var(--dead)">${n.paras.map(p => `<p style="margin:0 0 8px">${esc(p)}</p>`).join('')}
-<p class="src" style="max-width:none;margin:6px 0 0">Sources: ${(n.sources || []).map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join('; ')}. Checked ${esc(n.checked || '')}. <a href="/us/feedback?kind=correction&amp;from=${encodeURIComponent('/us/' + c.st.toLowerCase() + '/' + c.slug)}">Correct or add something →</a></p></div></section>`;
+<p class="src" style="max-width:none;margin:6px 0 0">Sources: ${(n.sources || []).map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join('; ')}. Checked ${esc(n.checked || '')}. ${n.more ? `<a href="${esc(n.more)}" style="font-weight:600">Other towns where this happened →</a> · ` : ''}<a href="/us/feedback?kind=correction&amp;from=${encodeURIComponent('/us/' + c.st.toLowerCase() + '/' + c.slug)}">Correct or add something →</a></p></div></section>`;
 }
 
 // Towns that no longer have a government ({ "Hartman": "why" }).
