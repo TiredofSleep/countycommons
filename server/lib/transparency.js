@@ -3,7 +3,8 @@
 // stays "not checked yet" and never counts against the county.
 //
 // Answers come from what County Commons has already read (budget books in
-// data/national/county-trails.json, state reports in state-finance.json, Idaho
+// data/national/county-trails.json, state reports in state-finance.json and
+// state-revenue.json, Idaho
 // filings, Arkansas tenant corpora, federal single audits) and from hand or
 // agent checks of county websites in data/national/transparency-checks.json,
 // which win over anything derived here.
@@ -198,6 +199,40 @@ function fromArkansas(c, it) {
   }
 }
 
+// Where money comes from, from a state report that lists every county's
+// revenue by source (data/national/state-revenue.json, pipeline/state-revenue.js).
+// "Yes" only where the state itemizes each tax, fee and grant; "partly" where it
+// shows broad groups only.
+function fromRevenue(c, it) {
+  if (it.revenue) return;
+  const R = read('state-revenue.json');
+  const r = R && R.counties && R.counties[c.geoid];
+  const S = r && R.states && R.states[r.st];
+  if (!S || !r.top || !r.top.length) return;
+  const fy = r.fy || S.fy;
+  const whose = /\bcity$/i.test(c.name) ? 'the city’s' : 'the county’s';
+  const list = r.top.map(s => `${s.name} ${big(s.amount)}`).join(', ');
+  const more = r.n > r.top.length ? `, and ${r.n - r.top.length} more` : '';
+  it.revenue = S.detail === 'account'
+    ? { v: 'yes', note: `The ${S.agency} reports where ${whose} money came from in fiscal ${fy}, source by source. The biggest: ${list}${more}. In all, ${big(r.total)}.`, url: r.url }
+    : { v: 'partly', note: `The ${S.agency} reports where ${whose} money came from in fiscal ${fy}. ${S.gap || 'It shows only broad groups, not each tax, fee and grant.'} The biggest: ${list}. In all, ${big(r.total)}.`, url: r.url };
+}
+
+// Debt and pensions from state-run sources that cover every county in a state
+// (data/national/debt-pensions.json, pipeline/state-debt-pensions.js).
+function fromDebtPensions(c, it) {
+  const D = read('debt-pensions.json'); const d = D && D.counties && D.counties[c.geoid];
+  if (!d) return;
+  for (const k of ['debt', 'pensions']) if (d[k] && !it[k]) it[k] = { v: d[k].v, note: d[k].note, url: d[k].url };
+}
+
+// Officials' filings, where a state agency posts every elected county
+// official's disclosure (data/national/disclosure-states.json).
+function fromDisclosureState(c, it) {
+  const D = read('disclosure-states.json'); const d = D && D.states && D.states[c.st];
+  if (d && !it.disclosures) it.disclosures = { v: d.v, note: d.note, url: d.url };
+}
+
 function fromFAC(c, it) {
   const A = read('audits-fac.json'); const a = A && A.counties && A.counties[c.geoid];
   if (a && !it.audit) it.audit = { v: 'yes', note: `Its fiscal ${a.year} single audit, by an independent auditor, is on the Federal Audit Clearinghouse.`, url: `https://app.fac.gov/dissemination/summary/${a.report_id}` };
@@ -225,6 +260,9 @@ function get(c) {
   const t = CT && CT.counties && CT.counties[c.geoid];
   if (t) fromTrail(t, it);
   fromFAC(c, it);
+  fromRevenue(c, it);
+  fromDebtPensions(c, it);
+  fromDisclosureState(c, it);
   const X = read('transparency-checks.json'); const x = X && X.counties && X.counties[c.geoid];
   let checked = null;
   if (x) { Object.assign(it, x.items); checked = x.checked; }
