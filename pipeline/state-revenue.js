@@ -57,6 +57,20 @@
 //       the form's part totals.
 //   PA  DCED munstats StatewideCountyAfr: post the report form for the year, follow the redirect to
 //       ReportToPdf.aspx?...&type=excel; governmental funds revenue columns, checked against Total Revenues.
+//   IN  Gateway download.aspx, Budget Data, County, 2026 (rev-normalize/in_dl2.py posts the form): Form 4B
+//       "Net amount to be raised" (the levy) + Form 2 adopted amounts by revenue code (= Form 4B line 8b);
+//       transfers in, interfund loans, tax anticipation warrants, asset sales and benefit contributions left out.
+//       (The AFR "Detailed Receipts" file mixes in tax money the county collects for other units.)
+//   IA  Iowa Data Hub dataset 936, County Actual Revenues By Type (Download -> CSV, a zip): net current
+//       property taxes through miscellaneous; checked against subtotal_revenues.
+//   KS  Municipal Services certified budgets (URLs as in state-finance.json): fund pages, "Proposed Budget Year"
+//       column, receipt lines checked against Total Receipts, plus each fund's ad valorem tax (Excel filings:
+//       the Certificate sheet's total). Scanned PDFs (most counties) skipped.
+//   NE  APA Budgets_Filed PDFs (URLs as in state-finance.json): "Summary of All Funds", Adopted column.
+//   MD  DLS Local Government Finances FY2024 PDF, Table II county pages, "Total Operations" column; debt
+//       proceeds and county contributions left out; checked against Total Revenues.
+//   WY  Department of Audit Local Government Dashboard xlsx (linked from the reports page), sheet
+//       "County Raw Data", Total Revenues rows for the year, summed by Detail Description.
 const fs = require('fs');
 const path = require('path');
 const ROOT = path.join(__dirname, '..');
@@ -160,6 +174,53 @@ const STATES = {
     detail: 'category',
     scope: 'governmental funds',
     gap: 'It lists each local tax, but shows state aid, federal aid and fees as one amount each.'
+  },
+  MD: {
+    agency: 'Maryland Department of Legislative Services',
+    title: (fy) => `Local Government Finances, fiscal ${fy}`,
+    source_page: 'https://dls.maryland.gov/pubs/prod/InterGovMatters/LocFinTaxRte/Local_Government_Finances_FY_2024.pdf',
+    url: 'https://dls.maryland.gov/pubs/prod/InterGovMatters/LocFinTaxRte/Local_Government_Finances_FY_2024.pdf',
+    detail: 'category',
+    scope: 'county government operations, building projects and utilities, not borrowing',
+    gap: 'It shows property and income taxes, but puts all other local taxes (such as recordation and transfer taxes) in one amount, and state and federal grants in one amount each.'
+  },
+  IN: {
+    agency: 'Indiana Gateway for Government Units (Department of Local Government Finance)',
+    title: (fy) => `Budget Forms 2 and 4B, budgeted revenue, ${fy}`,
+    source_page: 'https://gateway.ifionline.org/public/download.aspx',
+    detail: 'account',
+    scope: 'all budgeted county funds, as adopted (before state review); not transfers, loans between funds or asset sales'
+  },
+  IA: {
+    agency: 'Iowa Department of Management',
+    title: (fy) => `County Actual Revenues by Type, fiscal ${fy}`,
+    source_page: 'https://data.iowa.gov/catalog/dataset/936',
+    detail: 'category',
+    scope: 'all funds, not transfers, borrowing or asset sales',
+    gap: 'It shows property taxes, but puts all other county taxes (including tax increment financing) in one amount, and all state and federal money in one “intergovernmental” amount.'
+  },
+  KS: {
+    agency: 'Kansas Department of Administration (Municipal Services)',
+    title: (fy) => `certified county budget, budgeted revenue, ${fy}`,
+    source_page: 'https://admin.ks.gov/offices/accounts-reports/local-government/municipal-services/municipal-budgets/categories/bfeaa8fa525249c985c315971368972d',
+    detail: 'category',
+    scope: 'all budgeted county funds (not special districts or townships), not transfers between funds',
+    gap: 'It names each tax, but each county writes its own other lines, and many show state or federal money as one amount.'
+  },
+  NE: {
+    agency: 'Nebraska Auditor of Public Accounts',
+    title: (fy) => `county budget filing, budgeted revenue, fiscal ${fy - 1}–${String(fy).slice(2)}`,
+    source_page: 'https://www.nebraska.gov/auditor/reports/index.cgi?budget=1',
+    detail: 'category',
+    scope: 'all funds, as adopted; not cash on hand or transfers between funds',
+    gap: 'It shows only four groups: property taxes, and federal, state and local “intergovernmental” money. It does not name each tax, fee or grant.'
+  },
+  WY: {
+    agency: 'Wyoming Department of Audit',
+    title: (fy) => `Local Government Dashboard, county revenues, fiscal ${fy}`,
+    source_page: 'https://audit.wyo.gov/public-funds/reports',
+    detail: 'account',
+    scope: 'all county funds, not separate boards (library, fair, airport, hospital)'
   }
 };
 

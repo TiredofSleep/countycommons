@@ -213,9 +213,11 @@ function fromRevenue(c, it) {
   const whose = /\bcity$/i.test(c.name) ? 'the city’s' : 'the county’s';
   const list = r.top.map(s => `${s.name} ${big(s.amount)}`).join(', ');
   const more = r.n > r.top.length ? `, and ${r.n - r.top.length} more` : '';
+  // Budget-based state sources show what the county expects to take in, not what came in.
+  const came = /budget/i.test(S.title || '') ? 'expects its money to come from' : 'money came from';
   it.revenue = S.detail === 'account'
-    ? { v: 'yes', note: `The ${S.agency} reports where ${whose} money came from in fiscal ${fy}, source by source. The biggest: ${list}${more}. In all, ${big(r.total)}.`, url: r.url }
-    : { v: 'partly', note: `The ${S.agency} reports where ${whose} money came from in fiscal ${fy}. ${S.gap || 'It shows only broad groups, not each tax, fee and grant.'} The biggest: ${list}. In all, ${big(r.total)}.`, url: r.url };
+    ? { v: 'yes', note: `The ${S.agency} reports where ${came.startsWith('expects') ? (whose === 'the city’s' ? 'the city' : 'the county') + ' ' + came : whose + ' ' + came} in fiscal ${fy}, source by source. The biggest: ${list}${more}. In all, ${big(r.total)}.`, url: r.url }
+    : { v: 'partly', note: `The ${S.agency} reports where ${came.startsWith('expects') ? (whose === 'the city’s' ? 'the city' : 'the county') + ' ' + came : whose + ' ' + came} in fiscal ${fy}. ${S.gap || 'It shows only broad groups, not each tax, fee and grant.'} The biggest: ${list}. In all, ${big(r.total)}.`, url: r.url };
 }
 
 // Debt and pensions from state-run sources that cover every county in a state
