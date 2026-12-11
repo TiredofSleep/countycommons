@@ -233,6 +233,18 @@ function fromDisclosureState(c, it) {
   if (d && !it.disclosures) it.disclosures = { v: d.v, note: d.note, url: d.url };
 }
 
+// Other statewide sources, one file per batch (data/national/extra-*.json,
+// built by pipeline/state-extra-*.js and pipeline/state-incentives.js).
+const EXTRA = ['extra-ky-sd.json', 'extra-weak.json', 'incentives.json'];
+function fromExtra(c, it) {
+  for (const f of EXTRA) {
+    const D = read(f); const d = D && D.counties && D.counties[c.geoid];
+    if (!d) continue;
+    if (d.v) { if (!it.incentives) it.incentives = { v: d.v, note: d.note, url: d.url }; continue; }
+    for (const [k, o] of Object.entries(d)) if (o && o.v && !it[k]) it[k] = { v: o.v, note: o.note, url: o.url };
+  }
+}
+
 function fromFAC(c, it) {
   const A = read('audits-fac.json'); const a = A && A.counties && A.counties[c.geoid];
   if (a && !it.audit) it.audit = { v: 'yes', note: `Its fiscal ${a.year} single audit, by an independent auditor, is on the Federal Audit Clearinghouse.`, url: `https://app.fac.gov/dissemination/summary/${a.report_id}` };
@@ -263,6 +275,7 @@ function get(c) {
   fromRevenue(c, it);
   fromDebtPensions(c, it);
   fromDisclosureState(c, it);
+  fromExtra(c, it);
   const X = read('transparency-checks.json'); const x = X && X.counties && X.counties[c.geoid];
   let checked = null;
   if (x) { Object.assign(it, x.items); checked = x.checked; }

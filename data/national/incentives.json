@@ -1,0 +1,1913 @@
+{
+ "generated": "2026-12-11",
+ "sources": {
+  "tx_comptroller": {
+   "agency": "Texas Comptroller of Public Accounts",
+   "title": "Local Development Agreement Database: Chapter 312 tax abatements and Chapter 380/381 economic development agreements",
+   "as_of": "2026-12-11",
+   "source_page": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/search.php",
+   "data": "https://assets.comptroller.texas.gov/open-data-files/ch380.csv https://assets.comptroller.texas.gov/open-data-files/ch312-abatement-detail.csv",
+   "scope": "Agreements in effect on or after Sept. 1, 2021, as reported by local governments (380/381) and appraisal districts (312). A county counts when it signed the 380/381 agreement or is a taxing unit in the abatement. Deals past their end date are left out."
+  },
+  "ny_abo": {
+   "agency": "New York State Authorities Budget Office",
+   "title": "Industrial Development Agencies' Project Data (each IDA's newest reported fiscal year)",
+   "as_of": "2025-12-01",
+   "source_page": "https://data.ny.gov/Government-Finance/Industrial-Development-Agencies-Project-Data/9rtk-3fkw",
+   "data": "https://data.ny.gov/resource/9rtk-3fkw.csv",
+   "scope": "Projects reported by county-wide industrial development agencies (and the New York City IDA, split by project ZIP code). IDAs are separate public authorities, so the county government is not the grantor. Town and city IDAs are left out."
+  }
+ },
+ "counties": {
+  "36001": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Albany+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 8 projects that the Albany County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $2.7 million, and companies paid $51,892 in PILOTs. Companies said they would add 1,105 jobs and keep 548; they reported 836 jobs, compared with 548 before the deals. The biggest break went to Regeneron Pharmaceuticals, Inc. ($2.6 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36003": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Allegany+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 23 projects that the Allegany Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $1.3 million, and companies paid $354,089 in PILOTs. Companies said they would add 206 jobs and keep 307; they reported 529 jobs, compared with 307 before the deals. The biggest break went to ARVOS Lungstrom ($304,609). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36005": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=New+York+City+Industrial+Development+Agency&fiscal_year_end_date=2024-06-30T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 51 projects that the New York City Industrial Development Agency helped in the year that ended June 30, 2024 with a project address in Bronx County. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $138.2 million, and companies paid $87 million in PILOTs. Companies said they would add 4,885 jobs and keep 7,771; they reported 8,197 jobs, compared with 7,771 before the deals. The biggest break went to New York Yankees Partnership ($121.9 million). An IDA is a separate public agency set up for the city under state law. Its own board, not the city government, signs these deals."
+  },
+  "36007": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Broome+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 49 projects that the Broome Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $18.1 million, and companies paid $6.3 million in PILOTs. Companies said they would add 1,345 jobs and keep 956; they reported 1,984 jobs, compared with 1,020 before the deals. The biggest break went to Bluestone Wind, LLC ($4.3 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36009": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Cattaraugus+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 58 projects that the Cattaraugus Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $10.5 million, and companies paid $1.7 million in PILOTs. Companies said they would add 815 jobs and keep 1,365; they reported 2,682 jobs, compared with 1,407 before the deals. The biggest break went to Great Lakes Cheese Co., Inc. ($7.4 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36011": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Cayuga+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 15 projects that the Cayuga Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $4.7 million, and companies paid $591,005 in PILOTs. Companies said they would add 298 jobs and keep 394; they reported 671 jobs, compared with 394 before the deals. The biggest break went to Eagle Drive Holdings, LLC ($2.7 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36013": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Chautauqua+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 54 projects that the Chautauqua Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $17.3 million, and companies paid $2.7 million in PILOTs. Companies said they would add 802 jobs and keep 2,976; they reported 3,177 jobs, compared with 2,976 before the deals. The biggest break went to Cassadaga Wind LLC ($5 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36015": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Chemung+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 49 projects that the Chemung Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $5.9 million, and companies paid $2.7 million in PILOTs. Companies said they would add 762 jobs and keep 1,103; they reported 2,406 jobs, compared with 1,319 before the deals. The biggest break went to CVS RX Services, Inc. ($1.3 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36017": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Chenango+Industrial+Development+Agency&fiscal_year_end_date=2023-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 10 projects that the Chenango Industrial Development Agency helped in the year that ended December 31, 2023. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $2.5 million, and companies paid $800,309 in PILOTs. Companies said they would add 112 jobs and keep 78; they reported 1,337 jobs, compared with 352 before the deals. The biggest break went to Puckett Solar, LLC ($776,556). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36019": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Clinton+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 29 projects that the Clinton County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $10.5 million, and companies paid $2.4 million in PILOTs. Companies said they would add 256 jobs and keep 400; they reported 1,054 jobs, compared with 400 before the deals. The biggest break went to Champlain Hudson Power Express ($6.7 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36021": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Columbia+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 2 projects that the Columbia Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $203,788, and companies paid $82,788 in PILOTs. Companies said they would add 20 jobs and keep 0; they reported 63 jobs, compared with 0 before the deals. The biggest break went to Klocke Estate Holdings, LLC ($153,800). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36023": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Cortland+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 15 projects that the Cortland Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $2.3 million, and companies paid $403,031 in PILOTs. Companies said they would add 553 jobs and keep 127; they reported 293 jobs, compared with 127 before the deals. The biggest break went to Crescent Commons LLC ($356,514). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36025": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Delaware+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 8 projects that the Delaware County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $1.9 million, and companies paid $1.3 million in PILOTs. Companies said they would add 312 jobs and keep 9; they reported 366 jobs, compared with 9 before the deals. The biggest break went to Richard Leehr, CEO ($566,841). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36027": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Dutchess+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 60 projects that the Dutchess County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $60.1 million, and companies paid $16 million in PILOTs. Companies said they would add 3,042 jobs and keep 573; they reported 8,836 jobs, compared with 573 before the deals. The biggest break went to Cricket Valley Energy Center, LLC ($35.5 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36029": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Erie+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 126 projects that the Erie County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $23.9 million, and companies paid $8.9 million in PILOTs. Companies said they would add 3,137 jobs and keep 14,736; they reported 27,385 jobs, compared with 19,326 before the deals. The biggest break went to General Motors Powertrain ($1.6 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36031": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Essex+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 10 projects that the Essex County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $10.4 million, and companies paid $61,769 in PILOTs. Companies said they would add 89 jobs and keep 70; they reported 788 jobs, compared with 70 before the deals. The biggest break went to Champlain Hudson Power Express ($10.3 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36033": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Franklin+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 14 projects that the Franklin County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $3.9 million, and companies paid $1.2 million in PILOTs. Companies said they would add 43 jobs and keep 49; they reported 77 jobs, compared with 98 before the deals. The biggest break went to Jericho Rise Wind Farm LLC ($2.5 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36035": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Fulton+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 4 projects that the Fulton County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $1.1 million, and companies paid $599,033 in PILOTs. Companies said they would add 217 jobs and keep 170; they reported 247 jobs, compared with 170 before the deals. The biggest break went to Benjamin Moore ($838,756). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36037": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Genesee+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 79 projects that the Genesee County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $19.2 million, and companies paid $3.2 million in PILOTs. Companies said they would add 1,281 jobs and keep 607; they reported 2,361 jobs, compared with 1,002 before the deals. The biggest break went to Hecate Energy Cider Solar, LLC ($9.8 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36039": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Greene+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 12 projects that the Greene County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $16.5 million, and companies paid $6.9 million in PILOTs. Companies said they would add 619 jobs and keep 31; they reported 1,060 jobs, compared with 357 before the deals. The biggest break went to CHPE LCC ($7.9 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36043": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Herkimer+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 35 projects that the Herkimer Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $9.2 million, and companies paid $2.5 million in PILOTs. Companies said they would add 579 jobs and keep 888; they reported 1,440 jobs, compared with 888 before the deals. The biggest break went to Iberdrola Renewable Inc. ($3.5 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36045": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Jefferson+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 44 projects that the Jefferson Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $3.5 million, and companies paid $1.2 million in PILOTs. Companies said they would add 268 jobs and keep 844; they reported 954 jobs, compared with 858 before the deals. The biggest break went to Great Lakes Cheese ($715,647). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36047": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=New+York+City+Industrial+Development+Agency&fiscal_year_end_date=2024-06-30T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 81 projects that the New York City Industrial Development Agency helped in the year that ended June 30, 2024 with a project address in Kings County. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $16.1 million, and companies paid $3.9 million in PILOTs. Companies said they would add 5,316 jobs and keep 8,622; they reported 8,525 jobs, compared with 8,622 before the deals. The biggest break went to Salmar Properties, LLC ($3.5 million). An IDA is a separate public agency set up for the city under state law. Its own board, not the city government, signs these deals."
+  },
+  "36049": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Lewis+County+Industrial+Development+Agency&fiscal_year_end_date=2024-05-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 25 projects that the Lewis County Industrial Development Agency helped in the year that ended May 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $6.7 million, and companies paid $5.1 million in PILOTs. Companies said they would add 98 jobs and keep 256; they reported 322 jobs, compared with 256 before the deals. The biggest break went to Copenhagen Wind Farm, LLC ($2.6 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36051": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Livingston+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 41 projects that the Livingston County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $11.5 million, and companies paid $2.2 million in PILOTs. Companies said they would add 701 jobs and keep 532; they reported 2,221 jobs, compared with 547 before the deals. The biggest break went to Morris Ridge Solar Energy Center LLC ($6.9 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36053": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Madison+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 16 projects that the Madison County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $1.8 million, and companies paid $708,401 in PILOTs. Companies said they would add 343 jobs and keep 110; they reported 425 jobs, compared with 110 before the deals. The biggest break went to Kevin Safrance ($656,500). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36055": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Monroe+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 305 projects that the Monroe Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $54 million, and companies paid $23.9 million in PILOTs. Companies said they would add 3,113 jobs and keep 13,773; they reported 31,361 jobs, compared with 19,282 before the deals. The biggest break went to USRE Manitou LLC ($5.7 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36057": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Montgomery+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 7 projects that the Montgomery County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $1.4 million, and companies paid $449,056 in PILOTs. Companies said they would add 490 jobs and keep 97; they reported 721 jobs, compared with 97 before the deals. The biggest break went to DG DistributionNortheast LLC ($1.1 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36059": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Nassau+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 169 projects that the Nassau County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $147.4 million, and companies paid $70 million in PILOTs. Companies said they would add 7,453 jobs and keep 11,520; they reported 24,008 jobs, compared with 11,562 before the deals. The biggest break went to Neptune ($12.6 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36061": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=New+York+City+Industrial+Development+Agency&fiscal_year_end_date=2024-06-30T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 43 projects that the New York City Industrial Development Agency helped in the year that ended June 30, 2024 with a project address in New York County. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $320.9 million, and companies paid $220.2 million in PILOTs. Companies said they would add 58,608 jobs and keep 11,016; they reported 69,803 jobs, compared with 11,016 before the deals. The biggest break went to 50 HYMC Owner LLC ($53.9 million). An IDA is a separate public agency set up for the city under state law. Its own board, not the city government, signs these deals."
+  },
+  "36063": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Niagara+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 119 projects that the Niagara County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $25.7 million, and companies paid $9 million in PILOTs. Companies said they would add 7,159 jobs and keep 3,754; they reported 5,720 jobs, compared with 4,103 before the deals. The biggest break went to Brad Griggs ($8 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36065": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Oneida+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 94 projects that the Oneida County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $19.3 million, and companies paid $5.8 million in PILOTs. Companies said they would add 1,383 jobs and keep 5,191; they reported 6,822 jobs, compared with 5,309 before the deals. The biggest break went to Cree, Inc. ($4.1 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36067": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Onondaga+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 81 projects that the Onondaga County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $14.7 million, and companies paid $9.6 million in PILOTs. Companies said they would add 3,131 jobs and keep 4,011; they reported 10,223 jobs, compared with 5,338 before the deals. The biggest break went to CF Anaconda SYR LLC (Formerly TC Syracuse Development Associates LLC) ($4.2 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36069": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Ontario+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 55 projects that the Ontario County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $13.3 million, and companies paid $5.6 million in PILOTs. Companies said they would add 843 jobs and keep 2,733; they reported 4,297 jobs, compared with 2,733 before the deals. The biggest break went to Eastview Mall, LLC ($3.5 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36071": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Orange+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 36 projects that the Orange County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $22.4 million, and companies paid $11.1 million in PILOTs. Companies said they would add 4,514 jobs and keep 913; they reported 3,037 jobs, compared with 976 before the deals. The biggest break went to Merlin Entertainment Groups, US Holdings LLC ($5.2 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36073": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Orleans+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 13 projects that the Orleans County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $1.6 million, and companies paid $1.3 million in PILOTs. Companies said they would add 398 jobs and keep 208; they reported 1,222 jobs, compared with 571 before the deals. The biggest break went to Western New York Energy ($800,462). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36075": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Oswego+County+Industrial+Development+Agency&fiscal_year_end_date=2024-07-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 83 projects that the Oswego County Industrial Development Agency helped in the year that ended July 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $54.7 million, and companies paid $39.3 million in PILOTs. Companies said they would add 1,389 jobs and keep 2,469; they reported 4,241 jobs, compared with 2,484 before the deals. The biggest break went to Nine Mile Point Nuclear Station, LLC ($37.6 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36077": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Otsego+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 11 projects that the Otsego County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $1.6 million, and companies paid $732,070 in PILOTs. Companies said they would add 54 jobs and keep 639; they reported 554 jobs, compared with 653 before the deals. The biggest break went to Hillside Commons Oneonta, LLC ($624,796). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36079": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Putnam+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 5 projects that the Putnam County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $579,982, and companies paid $0 in PILOTs. Companies said they would add 176 jobs and keep 601; they reported 1,358 jobs, compared with 601 before the deals. The biggest break went to Sincerity, LLC ($416,190). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36081": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=New+York+City+Industrial+Development+Agency&fiscal_year_end_date=2024-06-30T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 104 projects that the New York City Industrial Development Agency helped in the year that ended June 30, 2024 with a project address in Queens County. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $181.4 million, and companies paid $55 million in PILOTs. Companies said they would add 7,576 jobs and keep 9,998; they reported 14,759 jobs, compared with 10,156 before the deals. The biggest break went to Queens Ballpark Company, L.L.C. ($145.7 million). An IDA is a separate public agency set up for the city under state law. Its own board, not the city government, signs these deals."
+  },
+  "36083": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Rensselaer+County+Industrial+Development+Agency&fiscal_year_end_date=2023-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 57 projects that the Rensselaer County Industrial Development Agency helped in the year that ended December 31, 2023. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $24.7 million, and companies paid $11.4 million in PILOTs. Companies said they would add 1,359 jobs and keep 2,065; they reported 7,304 jobs, compared with 2,159 before the deals. The biggest break went to Empire Generating Co. LLC ($6.2 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36085": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=New+York+City+Industrial+Development+Agency&fiscal_year_end_date=2024-06-30T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 10 projects that the New York City Industrial Development Agency helped in the year that ended June 30, 2024 with a project address in Richmond County. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $882,348, and companies paid $242,788 in PILOTs. Companies said they would add 653 jobs and keep 148; they reported 349 jobs, compared with 148 before the deals. The biggest break went to 1632 Richmond Terrace LLC ($193,278). An IDA is a separate public agency set up for the city under state law. Its own board, not the city government, signs these deals."
+  },
+  "36087": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Rockland+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 44 projects that the Rockland County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $25.7 million, and companies paid $7.7 million in PILOTs. Companies said they would add 1,521 jobs and keep 1,779; they reported 2,579 jobs, compared with 1,788 before the deals. The biggest break went to IRG/Pearl River Campus LLC ($5.3 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36089": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=St.+Lawrence+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 51 projects that the St. Lawrence County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $2.4 million, and companies paid $1 million in PILOTs. Companies said they would add 254 jobs and keep 620; they reported 940 jobs, compared with 708 before the deals. The biggest break went to St. Lawrence Gas Company, Inc ($529,962). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36091": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Saratoga+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 39 projects that the Saratoga County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $15.6 million, and companies paid $5.7 million in PILOTs. Companies said they would add 2,892 jobs and keep 1,970; they reported 4,369 jobs, compared with 1,991 before the deals. The biggest break went to CHPE LLC ($8.2 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36093": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Schenectady+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 20 projects that the Schenectady County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $7.8 million, and companies paid $2.3 million in PILOTs. Companies said they would add 552 jobs and keep 841; they reported 1,264 jobs, compared with 841 before the deals. The biggest break went to CHPE LLC ($3.8 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36095": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Schoharie+County+Industrial+Development+Agency&fiscal_year_end_date=2024-06-30T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 6 projects that the Schoharie County Industrial Development Agency helped in the year that ended June 30, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $9.1 million, and companies paid $6.2 million in PILOTs. Companies said they would add 75 jobs and keep 360; they reported 577 jobs, compared with 362 before the deals. The biggest break went to Tennessee Gas Pipeline ($4.2 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36097": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Schuyler+County+Industrial+Development+Agency&fiscal_year_end_date=2023-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 26 projects that the Schuyler County Industrial Development Agency helped in the year that ended December 31, 2023. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $1.4 million, and companies paid $955,550 in PILOTs. Companies said they would add 296 jobs and keep 42; they reported 196 jobs, compared with 42 before the deals. The biggest break went to Empire Pipeline, Inc. ($554,561). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36099": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Seneca+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 27 projects that the Seneca County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $4 million, and companies paid $2.5 million in PILOTs. Companies said they would add 1,557 jobs and keep 426; they reported 2,096 jobs, compared with 1,357 before the deals. The biggest break went to Lago Resort & Casino LLC ($1.7 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36101": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Steuben+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 62 projects that the Steuben County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $17.1 million, and companies paid $11.8 million in PILOTs. Companies said they would add 875 jobs and keep 5,500; they reported 6,691 jobs, compared with 5,503 before the deals. The biggest break went to Corning Property Management Corp. ($2.3 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36103": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Suffolk+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 145 projects that the Suffolk County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $37.4 million, and companies paid $23.2 million in PILOTs. Companies said they would add 8,145 jobs and keep 9,973; they reported 21,069 jobs, compared with 9,973 before the deals. The biggest break went to Long Island Industrial Partners ($4.3 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36105": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Sullivan+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 73 projects that the Sullivan County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $17.3 million, and companies paid $4.7 million in PILOTs. Companies said they would add 1,483 jobs and keep 1,981; they reported 3,375 jobs, compared with 2,333 before the deals. The biggest break went to Montreign Operating Company, LLC ($6.1 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36107": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Tioga+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 19 projects that the Tioga County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $15.1 million, and companies paid $7.4 million in PILOTs. Companies said they would add 969 jobs and keep 2,989; they reported 3,702 jobs, compared with 2,989 before the deals. The biggest break went to Central New York Oil & Gas ($5.2 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36109": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Tompkins+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 58 projects that the Tompkins County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $13.3 million, and companies paid $4.1 million in PILOTs. Companies said they would add 844 jobs and keep 1,376; they reported 1,922 jobs, compared with 1,376 before the deals. The biggest break went to City Centre Associates LLC ($1.4 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36111": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Ulster+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 26 projects that the Ulster County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $7.7 million, and companies paid $4.1 million in PILOTs. Companies said they would add 1,015 jobs and keep 561; they reported 1,931 jobs, compared with 561 before the deals. The biggest break went to Joseph T. Kirchhoff ($1.8 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36113": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Warren+and+Washington+Counties+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 29 projects that the Warren and Washington Counties Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $13.3 million, and companies paid $1.2 million in PILOTs. Companies said they would add 395 jobs and keep 142; they reported 993 jobs, compared with 144 before the deals. The biggest break went to Transmission Developers Inc. ($11.6 million). An IDA is a separate public agency set up for Warren and Washington counties together under state law. Its own board, not the county governments, signs these deals."
+  },
+  "36115": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Warren+and+Washington+Counties+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 29 projects that the Warren and Washington Counties Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $13.3 million, and companies paid $1.2 million in PILOTs. Companies said they would add 395 jobs and keep 142; they reported 993 jobs, compared with 144 before the deals. The biggest break went to Transmission Developers Inc. ($11.6 million). An IDA is a separate public agency set up for Warren and Washington counties together under state law. Its own board, not the county governments, signs these deals."
+  },
+  "36117": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Wayne+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 38 projects that the Wayne County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $4 million, and companies paid $1.4 million in PILOTs. Companies said they would add 707 jobs and keep 1,500; they reported 2,611 jobs, compared with 1,910 before the deals. The biggest break went to 1000 Silver Hill LV LLC ($691,454). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36119": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Westchester+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 63 projects that the Westchester County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $57.2 million, and companies paid $32.8 million in PILOTs. Companies said they would add 2,850 jobs and keep 6,661; they reported 11,196 jobs, compared with 6,872 before the deals. The biggest break went to Westchester Wheelabrator ($13.3 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36121": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Wyoming+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 36 projects that the Wyoming County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $12.4 million, and companies paid $1.8 million in PILOTs. Companies said they would add 398 jobs and keep 683; they reported 956 jobs, compared with 697 before the deals. The biggest break went to Sheldon Enegry, LLC ($3.9 million). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "36123": {
+   "v": "partly",
+   "source": "ny_abo",
+   "url": "https://data.ny.gov/resource/9rtk-3fkw.csv?authority_name=Yates+County+Industrial+Development+Agency&fiscal_year_end_date=2024-12-31T00%3A00%3A00.000",
+   "note": "New York's Authorities Budget Office lists 41 projects that the Yates County Industrial Development Agency helped in the year that ended December 31, 2024. Each one names the company, its tax breaks and its payments in place of taxes (PILOTs), and the jobs it promised and has now. That year the breaks added up to $3.8 million, and companies paid $1.8 million in PILOTs. Companies said they would add 216 jobs and keep 304; they reported 910 jobs, compared with 306 before the deals. The biggest break went to Empire State Pipeline ($852,311). An IDA is a separate public agency set up for the county under state law. Its own board, not the county government, signs these deals."
+  },
+  "48001": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Anderson",
+   "note": "The Texas Comptroller lists 8 active deals Anderson County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements) and 7 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Bitcoin Mining Institute LLC; Trinity Gas Storage and Callizo Aromas LLC."
+  },
+  "48003": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Andrews",
+   "note": "The Texas Comptroller lists 12 active deals Andrews County made with companies or groups as of December 11, 2026: 7 property tax breaks (Chapter 312 tax abatements) and 5 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include 2W Permian Solar LLC; Prospero Solar II LLC and Jumbo Hill Wind Project LLC."
+  },
+  "48005": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Angelina",
+   "note": "The Texas Comptroller lists 17 active deals Angelina County made with companies or groups as of December 11, 2026: 4 property tax breaks (Chapter 312 tax abatements) and 13 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Longleaf Generating, LLC; Azalea Springs Solar Park, LLC and Martinez Energy Storage, LLC."
+  },
+  "48007": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Aransas",
+   "note": "The Texas Comptroller lists 2 active deals Aransas County made with companies or groups as of December 11, 2026: 2 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with Rockport Harvey Housing, LLC."
+  },
+  "48009": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Archer",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48011": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Armstrong",
+   "note": "The Texas Comptroller lists 2 active deals Armstrong County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include FGE Goodnight II, LLC and FGE Goodnight I, LLC."
+  },
+  "48013": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Atascosa",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48015": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Austin",
+   "note": "The Texas Comptroller lists 2 active deals Austin County made with companies or groups as of December 11, 2026: 2 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Hendrix Interests, LLC and Hailiang Copper Texas, Inc."
+  },
+  "48017": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Bailey",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48019": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Bandera",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48021": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Bastrop",
+   "note": "The Texas Comptroller lists 1 active deal Bastrop County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Big Star Solar LLC."
+  },
+  "48023": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Baylor",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48025": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Bee",
+   "note": "The Texas Comptroller lists 2 active deals Bee County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements) and 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Bee Area Partnership and Karankawa Wind Farm."
+  },
+  "48027": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Bell",
+   "note": "The Texas Comptroller lists 4 active deals Bell County made with companies or groups as of December 11, 2026: 4 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include East Penn Manufacturing; Niagra Bottling LLC and Tanglefoot Properties LLC."
+  },
+  "48029": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Bexar",
+   "note": "The Texas Comptroller lists 25 active deals Bexar County made with companies or groups as of December 11, 2026: 6 property tax breaks (Chapter 312 tax abatements) and 19 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Toyota Motor Manufacturing, Texas, Inc.; 305 Soledad Lot, Ltd. and JCB Texas, LLC."
+  },
+  "48031": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Blanco",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48033": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Borden",
+   "note": "The Texas Comptroller lists 5 active deals Borden County made with companies or groups as of December 11, 2026: 5 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Mesquite Creek Wind LLC and Borden County Battery Storage System LLC."
+  },
+  "48035": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Bosque",
+   "note": "The Texas Comptroller lists 2 active deals Bosque County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements) and 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include ELAWAN DILEO SOLAR LLC and TPE WHITNEY SOLAR LLC."
+  },
+  "48037": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Bowie",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48039": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Brazoria",
+   "note": "The Texas Comptroller lists 15 active deals Brazoria County made with companies or groups as of December 11, 2026: 6 property tax breaks (Chapter 312 tax abatements) and 9 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Brazoria County Solar I, LLC; Cradle Solar, LLC and Chevron Phillips Chemical Company LP."
+  },
+  "48041": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Brazos",
+   "note": "The Texas Comptroller lists 6 active deals Brazos County made with companies or groups as of December 11, 2026: 6 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Fujifilm Diosynth Biotechnologies Texas LLC; Evapco, Inc and Lawson Properties V, LLC."
+  },
+  "48043": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Brewster",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48045": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Briscoe",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 2 older tax abatements for the county that have ended."
+  },
+  "48047": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Brooks",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48049": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Brown",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48051": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Burleson",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48053": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Burnet",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48055": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Caldwell",
+   "note": "The Texas Comptroller lists 7 active deals Caldwell County made with companies or groups as of December 11, 2026: 7 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Sensei Ag Holdings, Inc.; The Ziegenfelder Company and Buc-cee's, Ltd."
+  },
+  "48057": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Calhoun",
+   "note": "The Texas Comptroller lists 5 active deals Calhoun County made with companies or groups as of December 11, 2026: 5 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include THE DOW CHEMICAL COMPANY; UNION  CARBIDE CORP and Formosa Plastics Corporation, Texas."
+  },
+  "48059": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Callahan",
+   "note": "The Texas Comptroller lists 1 active deal Callahan County made with companies or groups as of December 11, 2026: 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with KC Wind, LLC."
+  },
+  "48061": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Cameron",
+   "note": "The Texas Comptroller lists 1 active deal Cameron County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Sata USA Inc."
+  },
+  "48063": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Camp",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48065": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Carson",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48067": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Cass",
+   "note": "The Texas Comptroller lists 4 active deals Cass County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements) and 3 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Advanced Lumberworks Linden LLC & TM Mill Site LLC; Advanced Lumberworks-Linden, LLC and TM Mill Site, LLC and Graphic Packaging International, LLC."
+  },
+  "48069": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Castro",
+   "note": "The Texas Comptroller lists 1 active deal Castro County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Bethel Wind Farm & Southern Renewable Partnerships."
+  },
+  "48071": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Chambers",
+   "note": "The Texas Comptroller lists 83 active deals Chambers County made with companies or groups as of December 11, 2026: 42 property tax breaks (Chapter 312 tax abatements) and 41 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include NRG Cedar Bayou 5 LLC; Energy Transfer GC NGL Fractionators LLC and Enterprise Products Operating LLC."
+  },
+  "48073": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Cherokee",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48075": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Childress",
+   "note": "The Texas Comptroller lists 1 active deal Childress County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Childress Solar Park LLC."
+  },
+  "48077": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Clay",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48079": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Cochran",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48081": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Coke",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48083": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Coleman",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48085": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Collin",
+   "note": "The Texas Comptroller lists 1 active deal Collin County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with One Betheny Development Partners LP."
+  },
+  "48087": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Collingsworth",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48089": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Colorado",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48091": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Comal",
+   "note": "The Texas Comptroller lists 15 active deals Comal County made with companies or groups as of December 11, 2026: 15 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Home Depot Supply, Inc.; Continental Autonomous Mobility US, LLC and Lefko USA, Inc."
+  },
+  "48093": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Comanche",
+   "note": "The Texas Comptroller lists 2 active deals Comanche County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Volleman Dairy Processing Land LP & Volleman Dairy and Flat Top Wind I LLC."
+  },
+  "48095": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Concho",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48097": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Cooke",
+   "note": "The Texas Comptroller lists 4 active deals Cooke County made with companies or groups as of December 11, 2026: 4 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Own Energy (Tyler Bluff) and Muenster Solar LLC."
+  },
+  "48099": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Coryell",
+   "note": "The Texas Comptroller lists 1 active deal Coryell County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Brookline Gatersville LLC & BMH Texas LLC."
+  },
+  "48101": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Cottle",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48103": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Crane",
+   "note": "The Texas Comptroller lists 7 active deals Crane County made with companies or groups as of December 11, 2026: 7 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Crossett Power Management LLC; CED Crane Solar 2, LLC and CED Crane Solar, LLC."
+  },
+  "48105": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Crockett",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48107": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Crosby",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 4 older tax abatements for the county that have ended."
+  },
+  "48109": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Culberson",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48111": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Dallam",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48113": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Dallas",
+   "note": "The Texas Comptroller lists 19 active deals Dallas County made with companies or groups as of December 11, 2026: 19 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Lineage Logistics, LLC; Canadian Solar US Module Manufacturing Corp. and Tootris LLC."
+  },
+  "48115": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Dawson",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48117": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Deaf%20Smith",
+   "note": "The Texas Comptroller lists 4 active deals Deaf Smith County made with companies or groups as of December 11, 2026: 4 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Caviness Development Ltd; Canadian Breaks LLC and Broadview Energy JN LLC."
+  },
+  "48119": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Delta",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48121": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Denton",
+   "note": "The Texas Comptroller lists 5 active deals Denton County made with companies or groups as of December 11, 2026: 5 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Schluter Systems LP and UMS Property, LLC; McMaster-Carr Supply Company and Wells Fargo Bank, N.A. and Digital Lewisville, LLC."
+  },
+  "48123": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=DeWitt",
+   "note": "The Texas Comptroller lists 3 active deals DeWitt County made with companies or groups as of December 11, 2026: 3 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Cuero Livestock Show, Inc. and Thomaston Volunteer Fire Department, Inc."
+  },
+  "48125": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Dickens",
+   "note": "The Texas Comptroller lists 3 active deals Dickens County made with companies or groups as of December 11, 2026: 3 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Burksol LLC; Galaxy Power LLC and BRP Dickens Bess LLC."
+  },
+  "48127": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Dimmit",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48129": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Donley",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48131": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Duval",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48133": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Eastland",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48135": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Ector",
+   "note": "The Texas Comptroller lists 3 active deals Ector County made with companies or groups as of December 11, 2026: 3 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include GCC PERMIAN LLC and Oberon 1A LLC."
+  },
+  "48137": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Edwards",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48139": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Ellis",
+   "note": "The Texas Comptroller lists 13 active deals Ellis County made with companies or groups as of December 11, 2026: 6 property tax breaks (Chapter 312 tax abatements) and 7 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Old Fort Worth Road, LLC; Chaparral Steel Midlothian LP and Compass Datacenters DFW III, LLC."
+  },
+  "48141": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=El%20Paso",
+   "note": "The Texas Comptroller lists 34 active deals El Paso County made with companies or groups as of December 11, 2026: 34 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include H&N Property Holdings, LLC; Wiwynn Technology Corporation and Faith Technologies, Inc."
+  },
+  "48143": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Erath",
+   "note": "The Texas Comptroller lists 1 active deal Erath County made with companies or groups as of December 11, 2026: 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with Schreiber Foods, Inc."
+  },
+  "48145": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Falls",
+   "note": "The Texas Comptroller lists 1 active deal Falls County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Texas Pneumatic Tools Inc."
+  },
+  "48147": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Fannin",
+   "note": "The Texas Comptroller lists 3 active deals Fannin County made with companies or groups as of December 11, 2026: 3 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Platinum Energy Center LLC; BT Coniglio Solar LLC and Whitewright Solar LLC."
+  },
+  "48149": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Fayette",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48151": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Fisher",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48153": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Floyd",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48155": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Foard",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48157": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Fort%20Bend",
+   "note": "The Texas Comptroller lists 7 active deals Fort Bend County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements) and 6 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include GF 2977 LP; Fort Bend County Municipal Utility District No. 216 and Fort Bend County Municipal Utility District No. 239."
+  },
+  "48159": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Franklin",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48161": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Freestone",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48163": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Frio",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48165": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Gaines",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48167": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Galveston",
+   "note": "The Texas Comptroller lists 1 active deal Galveston County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Gulf Coast Ammonia LLC & Texas City Eastman Chemic."
+  },
+  "48169": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Garza",
+   "note": "The Texas Comptroller lists 1 active deal Garza County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Post Wind Farm LP."
+  },
+  "48171": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Gillespie",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48173": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Glasscock",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48175": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Goliad",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48177": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Gonzales",
+   "note": "The Texas Comptroller lists 1 active deal Gonzales County made with companies or groups as of December 11, 2026: 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with BYK USA, Inc."
+  },
+  "48179": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Gray",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48181": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Grayson",
+   "note": "The Texas Comptroller lists 10 active deals Grayson County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements) and 8 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Finisar Sherman RE HOLDCO, LLC; Texas Instruments Inc. and L&E Properties, LLC."
+  },
+  "48183": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Gregg",
+   "note": "The Texas Comptroller lists 6 active deals Gregg County made with companies or groups as of December 11, 2026: 4 property tax breaks (Chapter 312 tax abatements) and 2 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include The Gap, Inc.; Aaon Coil Products Inc and DG Distribution of Texas, LLC."
+  },
+  "48185": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Grimes",
+   "note": "The Texas Comptroller lists 1 active deal Grimes County made with companies or groups as of December 11, 2026: 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with Blue Jay Solar I, LLC."
+  },
+  "48187": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Guadalupe",
+   "note": "The Texas Comptroller lists 5 active deals Guadalupe County made with companies or groups as of December 11, 2026: 3 property tax breaks (Chapter 312 tax abatements) and 2 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Curt Manufacturing, LLC; AJJ Seguin 1, LLC and AW Texas Inc."
+  },
+  "48189": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hale",
+   "note": "The Texas Comptroller lists 7 active deals Hale County made with companies or groups as of December 11, 2026: 3 property tax breaks (Chapter 312 tax abatements) and 4 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Abernathy Solar LLC; Interseqt, LLC and DSM SEMICHEM LLC."
+  },
+  "48191": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hall",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48193": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hamilton",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48195": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hansford",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48197": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hardeman",
+   "note": "The Texas Comptroller lists 2 active deals Hardeman County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Innovative Solar and Livestock Nutrition Center LLC."
+  },
+  "48199": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hardin",
+   "note": "The Texas Comptroller lists 1 active deal Hardin County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with South Hampton Resources Inc."
+  },
+  "48201": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Harris",
+   "note": "The Texas Comptroller lists 33 active deals Harris County made with companies or groups as of December 11, 2026: 3 property tax breaks (Chapter 312 tax abatements) and 30 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Donkeeboy, LLC; Aldine Independent School District and Galena Park Independent School District."
+  },
+  "48203": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Harrison",
+   "note": "The Texas Comptroller lists 2 active deals Harrison County made with companies or groups as of December 11, 2026: 2 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Rocky Mountain Energy Development LLC and Eastman Circular Ventures, LLC."
+  },
+  "48205": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hartley",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48207": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Haskell",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48209": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hays",
+   "note": "The Texas Comptroller lists 23 active deals Hays County made with companies or groups as of December 11, 2026: 23 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include H-E-B, LP; Midway Development Group, LLC and Delta Millworks Holdings, LLC."
+  },
+  "48211": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hemphill",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48213": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Henderson",
+   "note": "The Texas Comptroller lists 2 active deals Henderson County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Tanzanite Energy Storage and Forest Grove LLC."
+  },
+  "48215": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hidalgo",
+   "note": "The Texas Comptroller lists 9 active deals Hidalgo County made with companies or groups as of December 11, 2026: 3 property tax breaks (Chapter 312 tax abatements) and 6 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Monte Cristo Windpower LLC; Glazers Weslaco 2 LLC ET Al and Anemoi Energy."
+  },
+  "48217": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hill",
+   "note": "The Texas Comptroller lists 22 active deals Hill County made with companies or groups as of December 11, 2026: 19 property tax breaks (Chapter 312 tax abatements) and 3 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Hill Solar II LLC; OCI Hillsboro Solar LLC and Gransolar Texas Eleven LLC."
+  },
+  "48219": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hockley",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48221": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hood",
+   "note": "The Texas Comptroller lists 1 active deal Hood County made with companies or groups as of December 11, 2026: 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with Luminant Generation Company LLC."
+  },
+  "48223": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hopkins",
+   "note": "The Texas Comptroller lists 15 active deals Hopkins County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements) and 14 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Bright Arrow Solar, LLC - First Amendment; Stampede Solar Project, LLC - First Amendment and Pine Forest Solar I, LLC."
+  },
+  "48225": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Houston",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48227": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Howard",
+   "note": "The Texas Comptroller lists 4 active deals Howard County made with companies or groups as of December 11, 2026: 4 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include LES BESS, LLC; Ariji BESS, LLC and Crusoe Energy Systems, LLC."
+  },
+  "48229": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hudspeth",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48231": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hunt",
+   "note": "The Texas Comptroller lists 17 active deals Hunt County made with companies or groups as of December 11, 2026: 13 property tax breaks (Chapter 312 tax abatements) and 4 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include HP Hood LLC; BT Signal Ranch LLC and ORBIS Corporation."
+  },
+  "48233": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Hutchinson",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48235": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Irion",
+   "note": "The Texas Comptroller lists 1 active deal Irion County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Santa Rita East Wind Energy."
+  },
+  "48237": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Jack",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48239": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Jackson",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48241": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Jasper",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48243": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Jeff%20Davis",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48245": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Jefferson",
+   "note": "The Texas Comptroller lists 37 active deals Jefferson County made with companies or groups as of December 11, 2026: 36 property tax breaks (Chapter 312 tax abatements) and 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Crescent Bayou LLC; Beaumont Bulk Solutions LLC Phase 2 and Cormorant Clean Energy LLC."
+  },
+  "48247": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Jim%20Hogg",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48249": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Jim%20Wells",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48251": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Johnson",
+   "note": "The Texas Comptroller lists 5 active deals Johnson County made with companies or groups as of December 11, 2026: 5 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Paris Baguette USA Inc; Golden State Foods Corp and Louis Vuitton U.S. Manufacturing Inc."
+  },
+  "48253": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Jones",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48255": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Karnes",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48257": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Kaufman",
+   "note": "The Texas Comptroller lists 3 active deals Kaufman County made with companies or groups as of December 11, 2026: 3 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Darden Direct Distribution, Inc. & Lineage DR, Master RE, LLC; Lily Solar, LLC and KLLM Transport Services, LLC."
+  },
+  "48259": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Kendall",
+   "note": "The Texas Comptroller lists 2 active deals Kendall County made with companies or groups as of December 11, 2026: 2 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Boerne Motel, Ltd. and Buc-ee's Ltd."
+  },
+  "48261": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Kenedy",
+   "note": "The Texas Comptroller lists 2 active deals Kenedy County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Pattern Gulf Wind LLC and Stella Wind Farm LLC."
+  },
+  "48263": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Kent",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48265": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Kerr",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48267": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Kimble",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48269": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=King",
+   "note": "The Texas Comptroller lists 1 active deal King County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Midway Ranch Solar LLC."
+  },
+  "48271": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Kinney",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48273": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Kleberg",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48275": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Knox",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48277": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Lamar",
+   "note": "The Texas Comptroller lists 7 active deals Lamar County made with companies or groups as of December 11, 2026: 7 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include DISTINGUISHED PROPERTY AND INVESTMENTS, LLC, ATLLC; ENNS VENTURES, LLC and ESSENTIAL HOUSING CORPORATION LLC."
+  },
+  "48279": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Lamb",
+   "note": "The Texas Comptroller lists 1 active deal Lamb County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Continental Dairy Facilities Southwest LLC & Reel."
+  },
+  "48281": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Lampasas",
+   "note": "The Texas Comptroller lists 1 active deal Lampasas County made with companies or groups as of December 11, 2026: 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with Lampasas Hotel Holdings, LLC."
+  },
+  "48283": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=La%20Salle",
+   "note": "The Texas Comptroller lists 1 active deal La Salle County made with companies or groups as of December 11, 2026: 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with Wilmeth Solar, LLC."
+  },
+  "48285": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Lavaca",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48287": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Lee",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48289": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Leon",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48291": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Liberty",
+   "note": "The Texas Comptroller lists 4 active deals Liberty County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements) and 2 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Liberty County Solar Project, LLC and Liberty Capstone Properties, LLC."
+  },
+  "48293": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Limestone",
+   "note": "The Texas Comptroller lists 2 active deals Limestone County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include HUBBARD WIND, LLC - MT CALM ISD and PRAIRIE HILL WIND LLC."
+  },
+  "48295": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Lipscomb",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48297": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Live%20Oak",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48299": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Llano",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48301": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Loving",
+   "note": "The Texas Comptroller lists 1 active deal Loving County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Enterprise Products Operating LLC."
+  },
+  "48303": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Lubbock",
+   "note": "The Texas Comptroller lists 1 active deal Lubbock County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Monsanto Southern Production County LLC."
+  },
+  "48305": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Lynn",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48307": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=McCulloch",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48309": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=McLennan",
+   "note": "The Texas Comptroller lists 50 active deals McLennan County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements) and 49 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Fidelity Manufacturing, LLC; Messer LLC and Brazos River Ventures, LLC and Electrolit Manufacturing USA, Inc."
+  },
+  "48311": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=McMullen",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48313": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Madison",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48315": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Marion",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48317": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Martin",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48319": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Mason",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48321": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Matagorda",
+   "note": "The Texas Comptroller lists 2 active deals Matagorda County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements) and 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with ROEHM AMERICA LLC."
+  },
+  "48323": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Maverick",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48325": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Medina",
+   "note": "The Texas Comptroller lists 6 active deals Medina County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements) and 5 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include San Antonio Viera, LLC; Vintage Oaks, LLC and Medina Revitalization Initiative, LLC."
+  },
+  "48327": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Menard",
+   "note": "The Texas Comptroller lists 1 active deal Menard County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Cypress Creek Renewables/Lampwick Solar LLC."
+  },
+  "48329": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Midland",
+   "note": "The Texas Comptroller lists 1 active deal Midland County made with companies or groups as of December 11, 2026: 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with Cinergy 108, LLC."
+  },
+  "48331": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Milam",
+   "note": "The Texas Comptroller lists 1 active deal Milam County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays."
+  },
+  "48333": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Mills",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48335": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Mitchell",
+   "note": "The Texas Comptroller lists 4 active deals Mitchell County made with companies or groups as of December 11, 2026: 4 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include DOLCE BESS LLC; CIPHER BARBER LAKE LLC and HACKBERRY CREEK SOLAR LLC."
+  },
+  "48337": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Montague",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48339": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Montgomery",
+   "note": "The Texas Comptroller lists 16 active deals Montgomery County made with companies or groups as of December 11, 2026: 4 property tax breaks (Chapter 312 tax abatements) and 12 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include BCS Magnolia Place LLC; Montgomery County Municipal Utility District No. 180 and Hewlett Packard Enterprise Company."
+  },
+  "48341": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Moore",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48343": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Morris",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48345": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Motley",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48347": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Nacogdoches",
+   "note": "The Texas Comptroller lists 3 active deals Nacogdoches County made with companies or groups as of December 11, 2026: 3 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Cooper Power Systems, LLC and Cooper Power Systems LLC."
+  },
+  "48349": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Navarro",
+   "note": "The Texas Comptroller lists 6 active deals Navarro County made with companies or groups as of December 11, 2026: 6 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include RIOT PLATFORMS INC; Governor's View Properties LLC and SYFH INC."
+  },
+  "48351": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Newton",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48353": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Nolan",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48355": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Nueces",
+   "note": "The Texas Comptroller lists 9 active deals Nueces County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements) and 7 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Northwest Business Association; Downtown Management District and Corpus Christi Regional Economic Development Corporation."
+  },
+  "48357": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Ochiltree",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48359": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Oldham",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 5 older tax abatements for the county that have ended."
+  },
+  "48361": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Orange",
+   "note": "The Texas Comptroller lists 37 active deals Orange County made with companies or groups as of December 11, 2026: 30 property tax breaks (Chapter 312 tax abatements) and 7 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include 3880 The Grove LLC c/o Cadance Development Partners; Enterprise Terminalling, LLC and McPayne Real Property Estate LLC & William Joseph."
+  },
+  "48363": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Palo%20Pinto",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48365": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Panola",
+   "note": "The Texas Comptroller lists 4 active deals Panola County made with companies or groups as of December 11, 2026: 4 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Rock Hill Water Supply Corporation; TECO Gas Processing LLC and Rusk County Children's Advocacy Center, INC."
+  },
+  "48367": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Parker",
+   "note": "The Texas Comptroller lists 1 active deal Parker County made with companies or groups as of December 11, 2026: 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest is with FTS International Services, LLC."
+  },
+  "48369": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Parmer",
+   "note": "The Texas Comptroller lists 7 active deals Parmer County made with companies or groups as of December 11, 2026: 7 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Lazbuddie Wind Energy II LLC; Mariah del Norte LLC and Mariah del Este LLC."
+  },
+  "48371": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Pecos",
+   "note": "The Texas Comptroller lists 5 active deals Pecos County made with companies or groups as of December 11, 2026: 5 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Lancium LLC; Fort Blocks LLC and Blockstream Services USA Inc."
+  },
+  "48373": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Polk",
+   "note": "The Texas Comptroller lists 5 active deals Polk County made with companies or groups as of December 11, 2026: 5 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Lone Spur Solar Energy LLC; Corrigan OSB, LLC and Umbriel Solar, LLC."
+  },
+  "48375": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Potter",
+   "note": "The Texas Comptroller lists 14 active deals Potter County made with companies or groups as of December 11, 2026: 11 property tax breaks (Chapter 312 tax abatements) and 3 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include TYSON FRESH MEATS, INC.; Amarillo Economic Dev Corp and Coast Packing Company South LLC."
+  },
+  "48377": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Presidio",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48379": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Rains",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48381": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Randall",
+   "note": "The Texas Comptroller lists 7 active deals Randall County made with companies or groups as of December 11, 2026: 7 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include A-5 Realty LLC; Cacique Food LLC and Caviness Beef Packers Ltd."
+  },
+  "48383": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Reagan",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48385": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Real",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48387": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Red%20River",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48389": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Reeves",
+   "note": "The Texas Comptroller lists 2 active deals Reeves County made with companies or groups as of December 11, 2026: 2 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Pecos Appartments LLC and Stateline Processing, LLC."
+  },
+  "48391": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Refugio",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48393": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Roberts",
+   "note": "The Texas Comptroller lists 1 active deal Roberts County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with IP MEITNER LLC."
+  },
+  "48395": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Robertson",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48397": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Rockwall",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48399": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Runnels",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48401": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Rusk",
+   "note": "The Texas Comptroller lists 2 active deals Rusk County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with West Fraser Wood Products Inc."
+  },
+  "48403": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Sabine",
+   "note": "The Texas Comptroller lists 1 active deal Sabine County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays."
+  },
+  "48405": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=San%20Augustine",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48407": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=San%20Jacinto",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48409": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=San%20Patricio",
+   "note": "The Texas Comptroller lists 2 active deals San Patricio County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Ingleside Ethylene LLC & Occidental Chemical Corp."
+  },
+  "48411": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=San%20Saba",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48413": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Schleicher",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48415": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Scurry",
+   "note": "The Texas Comptroller lists 3 active deals Scurry County made with companies or groups as of December 11, 2026: 3 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Dermott Wind LLC/Lincoln Clean Energy; Fluvanna Wind Energy LLC/Terna Energy USA and Midwest Solar Power LLC."
+  },
+  "48417": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Shackelford",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48419": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Shelby",
+   "note": "The Texas Comptroller lists 1 active deal Shelby County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Tydon Farms QOZB LLC."
+  },
+  "48421": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Sherman",
+   "note": "The Texas Comptroller lists 5 active deals Sherman County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements) and 4 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include J.D. Heiskell Holdings, LLC; Great Prairie Wind, LLC and Great Prairie Wind II, LLC."
+  },
+  "48423": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Smith",
+   "note": "The Texas Comptroller lists 7 active deals Smith County made with companies or groups as of December 11, 2026: 6 property tax breaks (Chapter 312 tax abatements) and 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Averitt Express; Tyler Economic Development Council, Inc. and Industrial Wood Technology."
+  },
+  "48425": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Somervell",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48427": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Starr",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48429": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Stephens",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48431": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Sterling",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 2 older tax abatements for the county that have ended."
+  },
+  "48433": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Stonewall",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48435": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Sutton",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48437": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Swisher",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48439": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Tarrant",
+   "note": "The Texas Comptroller lists 6 active deals Tarrant County made with companies or groups as of December 11, 2026: 5 property tax breaks (Chapter 312 tax abatements) and 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Carter Park East BTS 2 LLC; Carter Park East Phase 1 LLC and Arlington Commons Lands LLC."
+  },
+  "48441": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Taylor",
+   "note": "The Texas Comptroller lists 2 active deals Taylor County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Lancium Abilene LLC."
+  },
+  "48443": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Terrell",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48445": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Terry",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48447": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Throckmorton",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48449": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Titus",
+   "note": "The Texas Comptroller lists 5 active deals Titus County made with companies or groups as of December 11, 2026: 4 property tax breaks (Chapter 312 tax abatements) and 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Best Fender Products IMFAB Inc; Priefert Manufacturing & PMCI Property and PMCI II & Priefert Manufacturing County."
+  },
+  "48451": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Tom%20Green",
+   "note": "The Texas Comptroller lists 20 active deals Tom Green County made with companies or groups as of December 11, 2026: 4 property tax breaks (Chapter 312 tax abatements) and 16 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Fort Concho Bess LLC; Cold Creek Solar, LLC and Zeppelin Energy Storage, LLC c/o Peregrine Energy Solutions, LLC."
+  },
+  "48453": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Travis",
+   "note": "The Texas Comptroller lists 7 active deals Travis County made with companies or groups as of December 11, 2026: 7 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Colorado River Project, LLC; Charles Schwab & Co., Inc. and Apple, Inc."
+  },
+  "48455": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Trinity",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48457": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Tyler",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48459": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Upshur",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48461": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Upton",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 1 older tax abatement for the county that has ended."
+  },
+  "48463": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Uvalde",
+   "note": "The Texas Comptroller lists 1 active deal Uvalde County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with CED Alamo 5 LLC."
+  },
+  "48465": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Val%20Verde",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48467": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Van%20Zandt",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48469": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Victoria",
+   "note": "The Texas Comptroller lists 3 active deals Victoria County made with companies or groups as of December 11, 2026: 3 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Centerline Technologies."
+  },
+  "48471": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Walker",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state. It shows 2 older tax abatements for the county that have ended."
+  },
+  "48473": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Waller",
+   "note": "The Texas Comptroller lists 51 active deals Waller County made with companies or groups as of December 11, 2026: 43 property tax breaks (Chapter 312 tax abatements) and 8 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include GRUNDFOS CBS INC; CLAY PARTNERS-TWINWOOD DIRSTRBUTION  #4LP and CLAY PARTNERS-TWINWOOD DISTRIBUTION #5 LP."
+  },
+  "48475": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Ward",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48477": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Washington",
+   "note": "The Texas Comptroller lists 7 active deals Washington County made with companies or groups as of December 11, 2026: 5 property tax breaks (Chapter 312 tax abatements) and 2 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Stanpac USA LLC; 209 S Market LLC and Academy, Ltd."
+  },
+  "48479": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Webb",
+   "note": "The Texas Comptroller lists 1 active deal Webb County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with Javeli Wind Energy II LLC."
+  },
+  "48481": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Wharton",
+   "note": "The Texas Comptroller lists 2 active deals Wharton County made with companies or groups as of December 11, 2026: 2 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Cascade Solar LLC and Colorado Bend II Power LLC."
+  },
+  "48483": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Wheeler",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48485": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Wichita",
+   "note": "The Texas Comptroller lists 19 active deals Wichita County made with companies or groups as of December 11, 2026: 11 property tax breaks (Chapter 312 tax abatements) and 8 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Cryovac Sealed Air Corporation; Nymphaea Solar LLC and Westlake Pipe and Fittings Corporation."
+  },
+  "48487": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Wilbarger",
+   "note": "The Texas Comptroller lists 10 active deals Wilbarger County made with companies or groups as of December 11, 2026: 10 property tax breaks (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest include Felix 1, LLC; Platon Investment LLC and Blue Summit Storage LLC."
+  },
+  "48489": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Willacy",
+   "note": "The Texas Comptroller lists 1 active deal Willacy County made with companies or groups as of December 11, 2026: 1 property tax break (Chapter 312 tax abatements). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays. The newest is with EC&R Development LLC."
+  },
+  "48491": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Williamson",
+   "note": "The Texas Comptroller lists 8 active deals Williamson County made with companies or groups as of December 11, 2026: 8 economic development agreements (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Samsung Austin Semiconductor, LLC; Property Reserve, Inc. and Upper Forty, LLC."
+  },
+  "48493": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Wilson",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48495": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Winkler",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48497": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Wise",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48499": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Wood",
+   "note": "The Texas Comptroller lists 7 active deals Wood County made with companies or groups as of December 11, 2026: 6 property tax breaks (Chapter 312 tax abatements) and 1 economic development agreement (Chapter 380 or 381). Each one names the company and its terms: how long it lasts and how much tax is cut or what the county pays, with the signed agreement attached. The newest include Douglas Home Construction, LLC and ETAS LLC."
+  },
+  "48501": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Yoakum",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48503": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Young",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48505": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Zapata",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  },
+  "48507": {
+   "v": "yes",
+   "source": "tx_comptroller",
+   "url": "https://comptroller.texas.gov/economy/development/search-tools/sb1340/results.php?govt_type=County&govt_name=Zavala",
+   "note": "The Texas Comptroller lists no active tax abatement agreements for this county as of December 11, 2026. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state."
+  }
+ }
+}
