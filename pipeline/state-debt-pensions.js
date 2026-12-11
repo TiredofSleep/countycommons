@@ -5,6 +5,20 @@
 // Usage:
 //   node pipeline/state-debt-pensions.js tx            Texas Bond Review Board (fetched live)
 //   node pipeline/state-debt-pensions.js ca            CalPERS public agency funded status (fetched live)
+//   Debt only, each fetched live from the state agency whose county finance data
+//   County Commons already uses (data/national/state-finance.json):
+//     wa       Washington State Auditor, Schedule 09 (each bond, loan, lease)     → yes
+//     ca-debt  California State Controller, Counties FTR debt and lease schedules → yes
+//     nc       NC Local Government Commission, LGC-129 annual debt notices (PDF;
+//              needs Python with pymupdf)                                        → yes
+//     ga       Georgia DCA, RLGF Part XI, each county's filed workbook (needs
+//              Python with xlrd)                                                  → yes, or partly when debts are lumped
+//     ny       NY State Comptroller debt data, by type                            → partly
+//     tn       Tennessee Comptroller TAG debt export, by type                     → partly
+//     mn       Minnesota State Auditor County Finances raw data, Debt sheet       → partly
+//     wi       Wisconsin DOR County and Municipal Revenues and Expenditures       → partly
+//     mi       Michigan Treasury F-65, Table 7 (data.michigan.gov ArcGIS Hub)     → partly
+//     va       Virginia APA Comparative Report, Exhibits E and G                  → partly
 //   node pipeline/state-debt-pensions.js il <files…>   Illinois Comptroller local government
 //                                                      databases (dataYYYY.accdb, newest first
 //                                                      wins per county; Windows only, reads
@@ -66,8 +80,8 @@ async function getBuf(url) {
   return b;
 }
 
-// Minimal .xlsx reader (stdlib only): first worksheet → array of rows (arrays of values).
-function readXlsx(buf) {
+// Minimal zip reader (stdlib only): { name: () => Buffer } for each file in the archive.
+function unzip(buf) {
   const zlib = require('zlib');
   let e = buf.length - 22;
   while (e >= 0 && buf.readUInt32LE(e) !== 0x06054b50) e--;
@@ -78,20 +92,33 @@ function readXlsx(buf) {
     const method = buf.readUInt16LE(p + 10), csize = buf.readUInt32LE(p + 20);
     const nl = buf.readUInt16LE(p + 28), xl = buf.readUInt16LE(p + 30), cl = buf.readUInt16LE(p + 32), off = buf.readUInt32LE(p + 42);
     const name = buf.toString('utf8', p + 46, p + 46 + nl);
-    files[name] = { method, csize, off };
+    files[name] = () => {
+      const start = off + 30 + buf.readUInt16LE(off + 26) + buf.readUInt16LE(off + 28);
+      const data = buf.subarray(start, start + csize);
+      return method === 8 ? zlib.inflateRawSync(data) : data;
+    };
     p += 46 + nl + xl + cl;
   }
-  const read = (name) => {
-    const z = files[name]; if (!z) return null;
-    const start = z.off + 30 + buf.readUInt16LE(z.off + 26) + buf.readUInt16LE(z.off + 28);
-    const data = buf.subarray(start, start + z.csize);
-    return (z.method === 8 ? zlib.inflateRawSync(data) : data).toString('utf8');
-  };
+  return files;
+}
+
+// Minimal .xlsx reader (stdlib only): a worksheet → array of rows (arrays of values).
+// sheet: omitted = first worksheet; a string = the sheet with that name; a number = that sheet's position.
+function readXlsx(buf, sheet) {
+  const files = unzip(buf);
+  const read = (name) => (files[name] ? files[name]().toString('utf8') : null);
   const unx = (t) => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
   const ss = [];
   const sst = read('xl/sharedStrings.xml');
   if (sst) for (const m of sst.matchAll(/<si>([\s\S]*?)<\/si>/g)) ss.push(unx([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map((x) => x[1]).join('')));
-  const sheetName = Object.keys(files).filter((k) => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort()[0];
+  let sheetName = Object.keys(files).filter((k) => /^xl\/worksheets\/sheet\d+\.xml$/.test(k)).sort()[0];
+  if (sheet !== undefined) {
+    const list = [...read('xl/workbook.xml').matchAll(/<sheet [^>]*?name="([^"]*)"[^>]*?r:id="([^"]*)"/g)].map((m) => ({ name: unx(m[1]), rid: m[2] }));
+    const s = typeof sheet === 'number' ? list[sheet] : list.find((x) => x.name === sheet);
+    if (!s) throw new Error(`no sheet "${sheet}" (sheets: ${list.map((x) => x.name).join(', ')})`);
+    const rel = read('xl/_rels/workbook.xml.rels').match(new RegExp(`<Relationship [^>]*Id="${s.rid}"[^>]*>`))[0];
+    sheetName = 'xl/' + rel.match(/Target="([^"]*)"/)[1].replace(/^\/?xl\//, '');
+  }
   const xml = read(sheetName);
   const col = (ref) => { let c = 0; for (const ch of ref.replace(/\d+/g, '')) c = c * 26 + ch.charCodeAt(0) - 64; return c - 1; };
   const rows = [];
@@ -116,6 +143,56 @@ function countyIndex(st) {
   const m = new Map();
   for (const c of COUNTIES) if (c.st === st) m.set(c.name.toLowerCase(), c);
   return m;
+}
+
+// Loose county name match: "St Clair" = "St. Clair County", "DEKALB" = "DeKalb County".
+const normName = (s) => String(s).toLowerCase().replace(/\bsaint\b/g, 'st').replace(/\bcounty\b/g, '').replace(/[^a-z]/g, '');
+function countyFinder(st) {
+  const m = new Map();
+  for (const c of COUNTIES) if (c.st === st) m.set(normName(c.name), c);
+  return (name) => m.get(normName(name)) || null;
+}
+
+const andList = (a) => (a.length > 1 ? a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1] : a[0] || '');
+const num0 = (v) => (v == null || v === '' || v === 'NULL' || Number.isNaN(Number(v)) ? 0 : Number(v));
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+
+// Simple CSV line parser (quoted fields, doubled quotes).
+function csvRow(l) {
+  const o = []; let c = '', q = false;
+  for (let i = 0; i < l.length; i++) {
+    const ch = l[i];
+    if (q) { if (ch === '"') { if (l[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { o.push(c); c = ''; } else c += ch;
+  }
+  o.push(c);
+  return o;
+}
+
+// Run a Python helper (isolated mode) on a downloaded file; returns parsed JSON from stdout.
+function python(script, ...argv) {
+  const s = execFileSync('python', ['-I', '-c', script, ...argv], { maxBuffer: 1 << 28, encoding: 'utf8' });
+  return JSON.parse(s);
+}
+
+// Cached binary download to a file path (for files a Python helper reads).
+async function getFile(url, ext) {
+  const b = await getBuf(url);
+  const f = path.join(CACHE, url.replace(/^https?:\/\//, '').replace(/[^a-z0-9._-]+/gi, '_').slice(0, 150) + ext);
+  if (!fs.existsSync(f)) fs.writeFileSync(f, b);
+  return f;
+}
+
+// "The biggest" when some are left out, else "It is" / "They are".
+const lead = (n, max = 4) => (n > max ? 'The biggest' : n === 1 ? 'It is' : 'They are');
+
+// "A ($1), B ($2) and 3 more."
+function biggest(items, label, max = 4) {
+  const top = [...items].sort((a, b) => b.amt - a.amt).slice(0, max);
+  const rest = items.length - top.length;
+  const parts = top.map(label);
+  if (rest > 0) parts.push(`${rest} more`);
+  return andList(parts);
 }
 
 // ───────────────────────── Texas Bond Review Board ─────────────────────────
@@ -415,14 +492,650 @@ async function california() {
   };
 }
 
+// ─────────────────── Washington State Auditor (FIT, Schedule 09) ───────────────────
+// Every county's annual report includes Schedule 09, its schedule of liabilities:
+// one line per bond, loan or lease, with the balance at the start and end of the
+// year, what was added, what was paid down, and (often) the final maturity date.
+// Pensions, OPEB, compensated absences and claims are on it too; they are left out.
+async function washington() {
+  const SRC = 'wa_sao';
+  const API = 'https://portal.sao.wa.gov/FIT/api';
+  const snaps = (await get(`${API}/Snapshots?$select=id,code,type,barsYearUsed&$orderby=id desc&$top=10`, { json: true })).value;
+  const snap = snaps.find((s) => s.type === 'Milestone') || snaps[0];
+  const yr = snap.barsYearUsed;
+  const govs = (await get(`${API}/Snapshots(${snap.id})/localGovernments?$filter=govTypeCode eq '06'&$select=mcag,commonName,fiscalYearEnd`, { json: true })).value;
+  const rows = (await get(`${API}/Snapshots(${snap.id})/schedule9s?$filter=govTypeCode eq '06' and year ge ${yr - 2}`, { json: true })).value;
+  const LEASE = new Set([26351, 26352, 26356, 76415]); // leases, installment purchases, subscription IT
+  const CLAIMS = new Set([76417]); // self-insurance claims, filed among revenue debt
+  const find = countyFinder('WA');
+  const out = {}; const unmatched = []; const warnings = []; const missing = [];
+  let yes = 0, zero = 0;
+  for (const g of govs) {
+    const c = find(g.commonName);
+    if (!c) { unmatched.push(g.commonName); continue; }
+    const mine = rows.filter((r) => r.mcag === g.mcag);
+    const y = Math.max(0, ...mine.map((r) => r.year));
+    if (!y) { missing.push(c.name); continue; }
+    const cur = mine.filter((r) => r.year === y);
+    const debt = cur.filter((r) => r.bonanzaCategoryId === 1 && !CLAIMS.has(r.debtCategoryItemId));
+    const leases = cur.filter((r) => LEASE.has(r.debtCategoryItemId) && num0(r.ending) > 0);
+    const owed = debt.filter((r) => num0(r.ending) > 0);
+    const total = owed.reduce((a, r) => a + num0(r.ending), 0);
+    const paid = debt.reduce((a, r) => a + num0(r.reductions), 0);
+    const leaseTotal = leases.reduce((a, r) => a + num0(r.ending), 0);
+    const url = `https://portal.sao.wa.gov/FIT/explore/government/${g.mcag}/finances`;
+    const asOf = `December 31, ${y}`;
+    const leaseText = leaseTotal > 0 ? ` It also lists ${money(leaseTotal)} owed on ${plural(leases.length, 'lease or installment purchase', 'leases and installment purchases')}, line by line.` : '';
+    if (!owed.length) {
+      zero++;
+      out[c.geoid] = { debt: { v: 'yes', source: SRC, url,
+        note: `${c.name}'s ${y} annual report to the Washington State Auditor lists no bonds or loans owed as of ${asOf}` + (paid > 0 ? `, after paying off the last ${money(paid)} that year.` : '.') + leaseText } };
+      continue;
+    }
+    const last = owed.reduce((a, r) => Math.max(a, r.maturityDate ? Number(r.maturityDate.slice(0, 4)) : 0), 0);
+    const kinds = [];
+    const go = owed.filter((r) => r.bonanzaTypeId === 1).reduce((a, r) => a + num0(r.ending), 0);
+    const rev = total - go;
+    if (go && rev) kinds.push(`${money(go)} is backed by county taxes and ${money(rev)} by money from county services such as utilities.`);
+    const parts = [
+      `${c.name}'s ${y} annual report to the Washington State Auditor lists ${money(total)} in bonds and loans owed as of ${asOf}, across ${plural(owed.length, 'debt')}, ${owed.length === 1 ? 'with what is still owed and what was paid on it' : 'each with what is still owed and what was paid on it'} that year.`,
+      `${lead(owed.length)}: ${biggest(owed.map((r) => ({ amt: num0(r.ending), d: r.description })), (x) => `${String(x.d || 'unnamed').trim()} (${money(x.amt)})`)}.`,
+      ...kinds,
+      `The county paid down ${money(paid)} of what it owed in ${y}` + (last ? `, and the last payment is due in ${last}.` : '.'),
+      'Bonds are owed to the investors who bought them; loans are owed to the lender named on each line.'
+    ];
+    out[c.geoid] = { debt: { v: 'yes', source: SRC, url, note: parts.join(' ') + leaseText + ' The schedule does not show interest or the payments due in later years.' } };
+    if (y < yr) warnings.push(`${c.name}: latest filing is ${y}`);
+    yes++;
+  }
+  return {
+    key: SRC,
+    source: {
+      agency: 'Washington State Auditor’s Office',
+      title: `Schedule 09 (schedule of liabilities) in county annual reports, ${yr} and earlier, from the Financial Intelligence Tool`,
+      as_of: `${yr}-12-31`, source_page: 'https://portal.sao.wa.gov/FIT/', data: `${API}/Snapshots(${snap.id})/schedule9s`,
+      scope: 'Each bond, loan and lease a county lists on its Schedule 09, with the year’s payments. Pensions, retiree health, unused leave and claims are left out. Counties that have not filed the latest year use their last filed year.'
+    },
+    kind: 'debt', out, unmatched, warnings, missing, summary: { yes, zero, counties: Object.keys(out).length }
+  };
+}
+
+// ─────────────── California State Controller (Counties FTR raw data) ───────────────
+// The Counties Financial Transactions Report has one row per debt: bonds and COPs,
+// other long-term debt (loans, notes, equipment financing), construction financing
+// and leases, each with its purpose, final year, principal paid and interest paid in
+// the year, what is left, and the part due in the next year.
+async function californiaDebt() {
+  const SRC = 'ca_sco';
+  const BTN = 'https://bythenumbers.sco.ca.gov';
+  const views = await get(`${BTN}/api/views.json?limit=500`, { json: true });
+  const pick = views.filter((v) => /^Counties Raw Data for Fiscal Year \d{4}-\d{2}$/.test(v.name)).sort((a, b) => b.name.localeCompare(a.name))[0];
+  if (!pick) throw new Error('no "Counties Raw Data for Fiscal Year" dataset found');
+  const meta = await get(`${BTN}/api/views/${pick.id}.json`, { json: true });
+  const fy = Number(pick.name.match(/(\d{4})-(\d{2})$/)[1]) + 1;
+  const buf = await getBuf(`${BTN}/api/views/${pick.id}/files/${meta.blobId}?download=true&filename=${encodeURIComponent(meta.blobFilename)}`);
+  const sheet = (name) => { const r = readXlsx(buf, name); const h = r[0]; return r.slice(1).filter((x) => x && x[0]).map((x) => Object.fromEntries(h.map((k, i) => [k, x[i]]))); };
+  const ents = sheet('1 ENTITIES');
+  const debts = [];
+  for (const r of sheet('30 CIX_LT_DEBT')) debts.push({ ent: r['Entity Name'], kind: 'bond', type: r['Debt Type'], purpose: r['Purpose of Debt'], end: num0(r['Principal Payable, End of Fiscal Year']), paid: num0(r['Principal Paid in Current Fiscal Year']), int: num0(r['Interest Paid in Current Fiscal Year']), next: num0(r['Principal Payable, Current Portion']), last: num0(r['Ending Maturity Year']) });
+  for (const r of sheet('31 CIX_OTHER_LT_DEBT')) debts.push({ ent: r['Entity Name'], kind: 'other', type: r['Debt Type'], purpose: r['Purpose of Debt'], end: num0(r['Principal Outstanding, End of Fiscal Year']), paid: num0(r['Principal Paid in Current Fiscal Year']), int: num0(r['Interest Paid in Current Fiscal Year']), next: num0(r['Principal Outstanding, Current Portion']), last: num0(r['Ending Maturity Year']) });
+  for (const r of sheet('32 CIX_CONST_FIN')) debts.push({ ent: r['Entity Name'], kind: 'other', type: r['Debt Type'], purpose: r['Purpose of Debt '] || r['Purpose of Debt'], end: num0(r['Principal Outstanding, End of Fiscal Year']), paid: num0(r['Principal Paid in Current Fiscal Year']), int: num0(r['Interest Paid in Current Fiscal Year']), next: num0(r['Principal Outstanding, Current Portion']), last: num0(r['Ending Maturity Year']) });
+  for (const r of sheet('33 CIX_LEASE_OBLIG')) debts.push({ ent: r['Entity Name'], kind: 'lease', type: r['Debt Type'], purpose: r['Purpose of Debt'], lessor: r['Name of Lessor'], end: num0(r['Ending Balances of Current Fiscal Year_Principal']), paid: num0(r['Principal Paid in Current Fiscal Year_Principal']), int: num0(r['Interest Paid in Current Fiscal Year_Interest']), next: num0(r['Ending Balances, Current Portion_Principal']), last: num0(r['Ending Maturity Year']) });
+  const recon = new Map(sheet('34 CIX_DEBT_SERV_RECON').map((r) => [r['Entity Name'], r]));
+  const find = countyFinder('CA');
+  const out = {}; const unmatched = []; const warnings = [];
+  let yes = 0, zero = 0;
+  const seen = new Set();
+  const typeWord = (t) => ({ 'General Obligation Bonds': 'voter-approved bonds', 'Revenue Bonds': 'revenue bonds', 'Certificates of Participation': 'certificates of participation', 'Pension Obligation Bonds': 'pension bonds', 'Other Agency Debt': 'other agency debt', Loans: 'loan', Notes: 'note', Lease: 'lease', 'Other Contract': 'contract', Other: 'other debt' }[t] || String(t || 'debt').toLowerCase());
+  const asOf = `June 30, ${fy}`;
+  const url = `${BTN}/d/${pick.id}`;
+  for (const e of ents) {
+    const c = find(e['Entity Name']);
+    if (!c) { unmatched.push(e['Entity Name']); continue; }
+    seen.add(c.geoid);
+    const mine = debts.filter((d) => d.ent === e['Entity Name']);
+    const owed = mine.filter((d) => d.end > 0);
+    const paid = mine.reduce((a, d) => a + d.paid, 0), int = mine.reduce((a, d) => a + d.int, 0);
+    if (!owed.length) {
+      const rc = recon.get(e['Entity Name']);
+      const pay = rc ? num0(rc['Total Debt Payments from Debt Forms_Governmental Funds_Debt Payments from Debt Forms']) + num0(rc['Total Debt Payments from Debt Forms_Enterprise Funds_Debt Payments from Debt Forms']) + num0(rc['Total Debt Payments from Debt Forms_Internal Service Fund_Debt Payments from Debt Forms']) : 0;
+      zero++;
+      out[c.geoid] = { debt: { v: 'yes', source: SRC, url,
+        note: `${c.name}'s fiscal ${fy} report to the California State Controller lists no bonds, loans or leases still owed as of ${asOf}` + (pay > 0 || paid > 0 ? `, after paying off the last of its debt that year.` : '.') } };
+      continue;
+    }
+    const total = owed.reduce((a, d) => a + d.end, 0), next = owed.reduce((a, d) => a + d.next, 0);
+    const byKind = (k) => owed.filter((d) => d.kind === k).reduce((a, d) => a + d.end, 0);
+    const split = [[byKind('bond'), 'bonds and certificates of participation'], [byKind('other'), 'loans, notes and equipment financing'], [byKind('lease'), 'leases']].filter((x) => x[0] > 0).map(([v, l]) => `${money(v)} in ${l}`);
+    const last = owed.reduce((a, d) => Math.max(a, d.last), 0);
+    const lessors = [...new Set(owed.filter((d) => d.kind === 'lease' && d.lessor && d.lessor !== 'NULL').map((d) => String(d.lessor).trim()))];
+    const parts = [
+      `${c.name}'s fiscal ${fy} report to the California State Controller lists ${money(total)} still owed as of ${asOf}, across ${plural(owed.length, 'debt')}, ${owed.length === 1 ? 'with its' : 'each with its'} purpose, payments and final year` + (split.length > 1 ? `: ${andList(split)}.` : '.'),
+      `${lead(owed.length)}: ${biggest(owed.map((d) => ({ ...d, amt: d.end })), (d) => `${String(d.purpose || 'unnamed').trim()} (${typeWord(d.type)}, ${money(d.amt)}${d.last ? `, paid off by ${d.last}` : ''})`)}.`,
+      `That year the county paid ${money(paid)} in principal and ${money(int)} in interest` + (next > 0 ? `, and about ${money(next)} in principal is due in the next year` : '') + (last ? `. The last payment is due in ${last}.` : '.'),
+      'Bonds and certificates are owed to the investors who bought them' + (lessors.length ? `; leases are owed to the lessor named in the report, such as ${andList(lessors.slice(0, 2))}.` : '.')
+    ];
+    out[c.geoid] = { debt: { v: 'yes', source: SRC, url, note: parts.join(' ') } };
+    yes++;
+  }
+  const missing = COUNTIES.filter((c) => c.st === 'CA' && !seen.has(c.geoid)).map((c) => c.name);
+  return {
+    key: SRC,
+    source: {
+      agency: 'California State Controller’s Office',
+      title: `${pick.name} (Counties Financial Transactions Report: long-term debt, other long-term debt, construction financing and lease schedules)`,
+      as_of: `${fy}-06-30`, source_page: url, data: url,
+      scope: 'Each debt a county reports to the State Controller, with its purpose, final year, principal and interest paid that year, and principal due the next year. Conduit debt issued for others is left out.'
+    },
+    kind: 'debt', out, unmatched, warnings, missing, summary: { yes, zero, counties: Object.keys(out).length }
+  };
+}
+
+// ─────────────── New York State Comptroller (debt data, by type) ───────────────
+// Every county's annual financial report includes a schedule of debt by type
+// (bonds, bond anticipation notes, installment purchase contracts…): balance at
+// the start and end of the year, debt issued, and debt paid. Totals by type only.
+async function newYork() {
+  const SRC = 'ny_osc';
+  const BASE = 'https://wwe1.osc.state.ny.us/localgov/findata';
+  const PAGE = `${BASE}/financial-data-for-local-governments.cfm`;
+  const page = await get(PAGE);
+  const years = [...page.matchAll(/name="selSingYear"[\s\S]*?<\/select>/g)].flatMap((m) => [...m[0].matchAll(/value="(\d{4})"/g)].map((x) => Number(x[1]))).sort((a, b) => b - a);
+  const y1 = years[0], y0 = years[1];
+  const parse = (txt) => { const L = txt.split(/\r?\n/).filter(Boolean); const h = csvRow(L[0]); return L.slice(1).map((l) => Object.fromEntries(csvRow(l).map((v, i) => [h[i], v]))).filter((r) => r.SUB_GOVT_TYPE === 'County'); };
+  const debt = { [y1]: parse(await get(`${BASE}/level3zip/${y1}_debtdetail.csv`)), [y0]: parse(await get(`${BASE}/level3zip/${y0}_debtdetail.csv`)) };
+  // Which counties filed each year, and any lease liability they carry (from the full county data).
+  const zip = unzip(await getBuf(`${BASE}/level3zip/county_all_years.zip`));
+  const filed = {}; const leases = {};
+  for (const y of [y1, y0]) {
+    filed[y] = new Set(); leases[y] = {};
+    const f = zip[`${y}_County.csv`]; if (!f) continue;
+    const L = f().toString('utf8').split(/\r?\n/); const h = csvRow(L[0]);
+    const iN = h.indexOf('ENTITY_NAME'), iS = h.indexOf('ACCOUNT_CODE_SECTION'), iD = h.indexOf('ACCOUNT_CODE_NARRATIVE'), iA = h.indexOf('AMOUNT');
+    for (const l of L.slice(1)) {
+      if (!l) continue; const r = csvRow(l); const nm = normName(r[iN].replace(/^County of /, ''));
+      filed[y].add(nm);
+      if (r[iS] === 'GL' && /lease liabilit|subscription.*liabilit/i.test(r[iD])) leases[y][nm] = (leases[y][nm] || 0) + num0(r[iA]);
+    }
+  }
+  const label = { Bond: 'bonds', 'Bond Anticipation Note': 'bond anticipation notes (short-term loans until bonds are sold)', 'Capital Note': 'capital notes', 'Installment Purchase Contract': 'installment purchase contracts', 'Tax Anticipation Note': 'tax anticipation notes (short-term loans until taxes come in)', 'Revenue Anticipation Note': 'revenue anticipation notes (short-term loans until state or federal aid comes in)', 'Budget Note': 'budget notes', Other: 'other debt' };
+  const find = countyFinder('NY');
+  const out = {}; const warnings = []; const missing = [];
+  const counts = { partly: 0, yes: 0 };
+  for (const c of COUNTIES.filter((x) => x.st === 'NY')) {
+    const nm = normName(c.name);
+    const y = filed[y1].has(nm) ? y1 : filed[y0].has(nm) ? y0 : null;
+    if (!y) { missing.push(c.name); continue; }
+    const rows = debt[y].filter((r) => find(r.ENTITY_NAME) === c);
+    const end = rows.map((r) => ({ t: r.DEBT_TYPE_DESC, v: num0(r.ENDING_YEAR_BALANCE_SUM), paid: num0(r.DEBT_PAID_FOR_FISCAL_PERIOD) }));
+    const total = end.reduce((a, r) => a + r.v, 0), paid = end.reduce((a, r) => a + r.paid, 0);
+    const lease = leases[y][nm] || 0;
+    if (total <= 0) {
+      if (lease > 0) {
+        out[c.geoid] = { debt: { v: 'partly', source: SRC, url: PAGE, note: `${c.name}'s ${y} annual financial report to the New York State Comptroller lists no bonds or notes owed at the end of ${y}. It does report ${money(lease)} owed on leases and software subscriptions, as one total, without each one or the yearly payments.` } };
+        counts.partly++;
+      } else {
+        out[c.geoid] = { debt: { v: 'yes', source: SRC, url: PAGE, note: `${c.name}'s ${y} annual financial report to the New York State Comptroller lists no bonds, notes or other debt owed at the end of ${y} (December 31, ${y}).` } };
+        counts.yes++;
+      }
+      continue;
+    }
+    const list = end.filter((r) => r.v > 0).sort((a, b) => b.v - a.v).map((r) => `${money(r.v)} in ${label[r.t] || r.t.toLowerCase()}`);
+    out[c.geoid] = { debt: { v: 'partly', source: SRC, url: PAGE,
+      note: `${c.name} reported ${money(total)} in debt to the New York State Comptroller at the end of ${y}` + (list.length > 1 ? `: ${andList(list)}.` : `, all of it in ${list[0].replace(/^\$[\d,]+ in /, '')}.`) +
+        ` It paid off ${money(paid)} that year.` + (lease > 0 ? ` It also reports ${money(lease)} owed on leases and software subscriptions.` : '') + ' The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead.' } };
+    counts.partly++;
+    if (y !== y1) warnings.push(`${c.name}: latest filing is ${y}`);
+  }
+  return {
+    key: SRC,
+    source: {
+      agency: 'New York State Comptroller',
+      title: `Financial Data for Local Governments: debt data, ${y1} and ${y0} (counties)`,
+      as_of: String(y1), source_page: PAGE, data: `${BASE}/level3zip/${y1}_debtdetail.csv`,
+      scope: 'Debt each county reports in its annual financial report, by type: balance at the end of the year and debt paid that year. New York City’s five boroughs are not in it.'
+    },
+    kind: 'debt', out, unmatched: [], warnings, missing, summary: counts
+  };
+}
+
+// ─────────────── Tennessee Comptroller (TAG debt export) ───────────────
+// The Comptroller audits every county and exports each one's debt at year end by
+// type (bonds, notes, other loans, capital leases) and by part of government
+// (the county itself, its school department, other units). Totals only.
+async function tennessee() {
+  const SRC = 'tn_comptroller';
+  const PAGE = 'https://comptroller.tn.gov/office-functions/la/e-services/tag-tableau/tag-exports.html';
+  const page = await get(PAGE);
+  const href = (page.match(/href="([^"]*D\d{4}-\d{4}%20All%20Debt\.xlsx)"/) || [])[1];
+  if (!href) throw new Error('no debt export link on the TAG exports page');
+  const DATA = new URL(href, PAGE).href;
+  const rows = readXlsx(await getBuf(DATA)).slice(1).filter((r) => r && r[0]);
+  const find = countyFinder('TN');
+  const by = new Map();
+  for (const r of rows) { const k = r[0]; if (!by.has(k)) by.set(k, []); by.get(k).push({ fy: Number(r[2]), part: r[4], partName: r[5], type: r[6], amt: num0(r[7]) }); }
+  const word = { 'Bonds Payable': 'bonds', 'Notes Payable': 'notes', 'Other Loans Payable': 'other loans', 'Other Loans': 'other loans', 'Capital Leases Payable': 'capital leases', 'Long-Term Liabilities': 'long-term debt' };
+  const out = {}; const unmatched = []; const warnings = [];
+  const counts = { partly: 0, yes: 0 };
+  let maxFy = 0;
+  for (const [nm, list] of by) {
+    const c = find(nm);
+    if (!c) { unmatched.push(nm); continue; }
+    const fy = Math.max(...list.map((x) => x.fy)); maxFy = Math.max(maxFy, fy);
+    const cur = list.filter((x) => x.fy === fy);
+    const main = cur.filter((x) => (x.part === 'PRI' || x.part === 'SCH') && word[x.type]);
+    const types = {};
+    for (const x of main) types[word[x.type]] = (types[word[x.type]] || 0) + x.amt;
+    const total = Object.values(types).reduce((a, b) => a + b, 0);
+    const school = main.filter((x) => x.part === 'SCH').reduce((a, x) => a + x.amt, 0);
+    const others = cur.filter((x) => x.part !== 'PRI' && x.part !== 'SCH' && x.amt > 0);
+    const guar = cur.filter((x) => /guarantee/i.test(x.type) && x.amt > 0).reduce((a, x) => a + x.amt, 0);
+    const asOf = `fiscal ${fy} (June 30, ${fy})`;
+    const extra = [];
+    if (others.length) extra.push(`Separate county units also owe ${andList(others.map((x) => `${money(x.amt)} (${x.partName})`))}.`);
+    if (guar) extra.push(`The county has also guaranteed ${money(guar)} of another group’s debt.`);
+    if (total <= 0) {
+      out[c.geoid] = { debt: { v: 'yes', source: SRC, url: PAGE, note: `The Tennessee Comptroller’s audit data lists no bonds, notes or loans owed by ${c.name} or its school department at the end of ${asOf}.` + (extra.length ? ' ' + extra.join(' ') : '') } };
+      counts.yes++; continue;
+    }
+    const tl = Object.entries(types).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${money(v)} in ${k}`);
+    out[c.geoid] = { debt: { v: 'partly', source: SRC, url: PAGE,
+      note: `The Tennessee Comptroller’s audit data lists ${money(total)} owed by ${c.name}` + (school > 0 ? ' and its school department' : '') + ` at the end of ${asOf}` + (tl.length > 1 ? `: ${andList(tl)}.` : `, all of it in ${tl[0].replace(/^\$[\d,]+ in /, '')}.`) +
+        (school > 0 && school < total ? ` Of that, ${money(school)} is owed by the school department.` : '') + (extra.length ? ' ' + extra.join(' ') : '') +
+        ' It gives totals by type, not each bond issue, who holds it or the yearly payments.' } };
+    counts.partly++;
+  }
+  for (const [nm, list] of by) { const fy = Math.max(...list.map((x) => x.fy)); if (fy < maxFy) warnings.push(`${nm}: latest audit year is ${fy}`); }
+  return {
+    key: SRC,
+    source: {
+      agency: 'Tennessee Comptroller of the Treasury',
+      title: `TAG data exports: debt by county, fiscal 2007–${maxFy}`,
+      as_of: `${maxFy}-06-30`, source_page: PAGE, data: DATA,
+      scope: 'Debt owed at the end of each audited fiscal year, by type and by part of county government. Totals only.'
+    },
+    kind: 'debt', out, unmatched, warnings, summary: counts
+  };
+}
+
+// ─────────────── Minnesota State Auditor (County Finances raw data) ───────────────
+async function minnesota() {
+  const SRC = 'mn_osa';
+  const PAGE = 'https://www.osa.state.mn.us/reports-data-analysis/reports/all-county-reports/';
+  const SF = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'national', 'state-finance.json'), 'utf8')).states.MN;
+  const DATA = SF.download_url;
+  const r = readXlsx(await getBuf(DATA), 'Debt');
+  const h = r[0]; const rows = r.slice(1).filter((x) => x && x[1]).map((x) => Object.fromEntries(h.map((k, i) => [k, x[i]])));
+  const find = countyFinder('MN');
+  const out = {}; const unmatched = []; const counts = { partly: 0, yes: 0 }; let fyMax = 0;
+  const bondCols = [['GenObligation', 'general obligation bonds'], ['GenObTaxIncr', 'tax increment bonds'], ['RevenueTaxIncr', 'tax increment revenue bonds'], ['SpecAssessment', 'special assessment bonds'], ['GenObRevenue', 'general obligation revenue bonds'], ['Revenue', 'revenue bonds'], ['Other', 'other bonds']];
+  for (const x of rows) {
+    const c = find(x.GovEntityName);
+    if (!c) { unmatched.push(x.GovEntityName); continue; }
+    const fy = Number(x.FinancialYear); fyMax = Math.max(fyMax, fy);
+    const parts = bondCols.map(([k, l]) => [num0(x[k]), l]);
+    const olt = num0(x.OLTBegin) + num0(x.OLTAdjustment) + num0(x.OLTIssued) - num0(x.OLTPaid);
+    const st = num0(x.ShortTermBegin) + num0(x.ShortTermIssued) - num0(x.ShortTermPaid);
+    parts.push([olt, 'other long-term debt (such as loans and leases)'], [st, 'short-term debt']);
+    const list = parts.filter(([v]) => v > 0).sort((a, b) => b[0] - a[0]);
+    const total = list.reduce((a, [v]) => a + v, 0);
+    const paid = num0(x.BondPaidYr) + num0(x.OLTPaid) + num0(x.ShortTermPaid);
+    if (total <= 0) {
+      out[c.geoid] = { debt: { v: 'yes', source: SRC, url: PAGE, note: `${c.name} reported no bonds or other debt to the Minnesota State Auditor at the end of ${fy} (December 31, ${fy}).` } };
+      counts.yes++; continue;
+    }
+    const tl = list.map(([v, l]) => `${money(v)} in ${l}`);
+    out[c.geoid] = { debt: { v: 'partly', source: SRC, url: PAGE,
+      note: `${c.name} reported ${money(total)} in debt to the Minnesota State Auditor at the end of ${fy}` + (tl.length > 1 ? `: ${andList(tl)}.` : `, all of it in ${list[0][1]}.`) +
+        ` It paid off ${money(paid)} that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead.` } };
+    counts.partly++;
+  }
+  return {
+    key: SRC,
+    source: { agency: 'Minnesota Office of the State Auditor', title: `${fyMax} Minnesota County Finances Report, raw data (Debt sheet)`, as_of: `${fyMax}-12-31`, source_page: PAGE, data: DATA,
+      scope: 'Bonds outstanding by type, other long-term debt and short-term debt each county reports to the State Auditor, with what was paid that year. Totals only.' },
+    kind: 'debt', out, unmatched, warnings: [], summary: counts
+  };
+}
+
+// ─────────────── Wisconsin Department of Revenue (County and Municipal Revenues and Expenditures) ───────────────
+async function wisconsin() {
+  const SRC = 'wi_dor';
+  const SF = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'national', 'state-finance.json'), 'utf8')).states.WI;
+  const PAGE = SF.source_page, DATA = SF.download_url, fy = SF.fy;
+  const r = readXlsx(await getBuf(DATA), 'Counties');
+  const h = r[0]; const rows = r.slice(1).filter((x) => x && x[3]).map((x) => Object.fromEntries(h.map((k, i) => [k, x[i]])));
+  const find = countyFinder('WI');
+  const out = {}; const unmatched = []; const counts = { partly: 0, yes: 0 };
+  for (const x of rows) {
+    const c = find(x.CountyName);
+    if (!c) { unmatched.push(x.CountyName); continue; }
+    const go = num0(x['Total General Obligation Debt']), ds = num0(x['Total Debt Service']);
+    if (go <= 0 && ds <= 0) {
+      out[c.geoid] = { debt: { v: 'yes', source: SRC, url: PAGE, note: `${c.name} reported no general obligation debt and no debt payments to the Wisconsin Department of Revenue for ${fy}.` } };
+      counts.yes++; continue;
+    }
+    out[c.geoid] = { debt: { v: 'partly', source: SRC, url: PAGE,
+      note: `${c.name} reported ${money(go)} in general obligation debt (debt backed by county taxes) to the Wisconsin Department of Revenue for ${fy}, and ${money(ds)} in debt payments (principal and interest) that year.` +
+        ' The report gives one total, not each bond issue, who holds it or the payments ahead. Debt paid only from a county service’s own income (revenue bonds) is not in this total.' } };
+    counts.partly++;
+  }
+  return {
+    key: SRC,
+    source: { agency: 'Wisconsin Department of Revenue', title: `County and Municipal Revenues and Expenditures, ${fy} (Counties sheet: total general obligation debt and debt service)`, as_of: String(fy), source_page: PAGE, data: DATA,
+      scope: 'Each county’s total general obligation debt and its debt payments for the year. Totals only; revenue bonds are not included.' },
+    kind: 'debt', out, unmatched, warnings: [], summary: counts
+  };
+}
+
+// ─────────────── Michigan Department of Treasury (F-65, Table 7 indebtedness) ───────────────
+// The F-65 county files moved from Socrata to data.michigan.gov's ArcGIS Hub. Only
+// non-zero fields are stored, so a county that filed with no debt has no Table 7 rows.
+async function michigan() {
+  const SRC = 'mi_treasury';
+  const HUB = 'https://data.michigan.gov';
+  const items = (await get(`${HUB}/api/search/v1/collections/all/items?q=F65%20County&limit=50`, { json: true })).features
+    .map((f) => ({ id: f.id, title: f.properties.title, m: f.properties.title.match(/^FY(\d{4}) F65 County$/) })).filter((x) => x.m).sort((a, b) => b.m[1] - a.m[1]);
+  const layers = [];
+  for (const it of items.slice(0, 2)) {
+    const info = await get(`https://www.arcgis.com/sharing/rest/content/items/${it.id}?f=json`, { json: true });
+    layers.push({ fy: Number(it.m[1]), id: it.id, url: info.url + '/0/query' });
+  }
+  const q = async (L, where, fields, distinct) => {
+    const all = []; let off = 0;
+    for (;;) {
+      const j = await get(`${L.url}?where=${encodeURIComponent(where)}&outFields=${fields}&returnGeometry=false&f=json&resultOffset=${off}&resultRecordCount=2000${distinct ? '&returnDistinctValues=true' : ''}`, { json: true });
+      if (j.error) throw new Error(`ArcGIS error: ${JSON.stringify(j.error)}`);
+      all.push(...j.features.map((f) => f.attributes)); if (!j.exceededTransferLimit) break; off += j.features.length;
+    }
+    return all;
+  };
+  const find = countyFinder('MI');
+  const data = new Map(); // geoid → { fy, layer, f: { field: value } }
+  const unmatched = new Set();
+  for (const L of layers) {
+    const filers = await q(L, '1=1', 'LU_NAME', true);
+    const t7 = await q(L, "FIELD_NAME like 'T7R%'", 'LU_NAME,FIELD_NAME,FIELD_DATA');
+    for (const f of filers) {
+      const c = find(f.LU_NAME); if (!c) { unmatched.add(f.LU_NAME); continue; }
+      if (!data.has(c.geoid)) data.set(c.geoid, { c, L, f: {}, nm: f.LU_NAME });
+    }
+    for (const r of t7) { const c = find(r.LU_NAME); const d = c && data.get(c.geoid); if (d && d.L === L) d.f[r.FIELD_NAME] = num0(r.FIELD_DATA); }
+  }
+  const out = {}; const counts = { partly: 0, yes: 0 }; const warnings = [];
+  for (const { c, L, f } of data.values()) {
+    const v = (k) => f[k] || 0;
+    const total = v('T7R9C4'), st = v('T7R13C4'), paid = v('T7R9C3') + v('T7R13C3');
+    const interest = ['T7R14C1', 'T7R15C1', 'T7R16C1', 'T7R17C1', 'T7R18C1'].reduce((a, k) => a + v(k), 0);
+    const url = `${HUB}/datasets/${L.id}`;
+    if (total <= 0 && st <= 0) {
+      out[c.geoid] = { debt: { v: 'yes', source: SRC, url, note: `${c.name}'s fiscal ${L.fy} F-65 report to the Michigan Department of Treasury lists no long-term or short-term debt at the end of the year.` } };
+      counts.yes++; continue;
+    }
+    const types = [['T7R3C4', 'general obligation bonds'], ['T7R4C4', 'revenue bonds'], ['T7R5C4', 'unlimited tax bonds'], ['T7R6C4', 'limited tax bonds'], ['T7R7C4', 'notes'], ['T7R8C4', 'other debt']].map(([k, l]) => [v(k), l]);
+    const sum = types.reduce((a, [x]) => a + x, 0);
+    const tl = Math.abs(sum - total) <= 1 ? types.filter(([x]) => x > 0).map(([x, l]) => `${money(x)} in ${l}`) : [];
+    if (!tl.length && total > 0) warnings.push(`${c.name}: debt types add to ${money(sum)}, total ${money(total)}`);
+    out[c.geoid] = { debt: { v: 'partly', source: SRC, url,
+      note: `${c.name} reported ${money(total)} in long-term debt to the Michigan Department of Treasury at the end of fiscal ${L.fy}, on its F-65 report` + (tl.length > 1 ? `: ${andList(tl)}.` : '.') +
+        (st > 0 ? ` It also owed ${money(st)} in short-term debt.` : '') + ` It paid off ${money(paid)} and paid ${money(interest)} in interest that year.` +
+        ' The report gives totals by type, not each bond issue, who holds it or the payments ahead.' } };
+    counts.partly++;
+    if (L.fy !== layers[0].fy) warnings.push(`${c.name}: latest F-65 is fiscal ${L.fy}`);
+  }
+  const missing = COUNTIES.filter((c) => c.st === 'MI' && !data.has(c.geoid)).map((c) => c.name);
+  return {
+    key: SRC,
+    source: { agency: 'Michigan Department of Treasury', title: `F-65 annual local unit fiscal report, counties, fiscal ${layers.map((l) => l.fy).join(' and ')} (Table 7, indebtedness)`, as_of: `fiscal ${layers[0].fy}`,
+      source_page: `${HUB}/datasets/${layers[0].id}`, data: layers.map((l) => l.url.replace(/\/query$/, '')).join(' '),
+      scope: 'Long-term debt by type (start, added, paid, end of year), short-term debt and interest each county reports on its F-65. Totals only.' },
+    kind: 'debt', out, unmatched: [...unmatched], warnings, missing, summary: counts
+  };
+}
+
+// ─────────────── Virginia Auditor of Public Accounts (Comparative Report, Exhibits E and G) ───────────────
+async function virginia() {
+  const SRC = 'va_apa';
+  const SF = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'national', 'state-finance.json'), 'utf8')).states.VA;
+  const PAGE = SF.source_page, DATA = SF.download_url, fy = SF.fy;
+  const buf = await getBuf(DATA);
+  // Rows in the City and County sections (towns come last and have no county geoid).
+  const rowsOf = (name) => {
+    const m = new Map(); let sec = null;
+    for (const x of readXlsx(buf, name)) {
+      if (!x) continue;
+      const h = String(x[1] || '').match(/(City|County|Town) of:/); if (h) { sec = h[1]; continue; }
+      if (sec && sec !== 'Town' && /^\d+$/.test(String(x[0])) && x[2] != null) m.set('51' + String(x[2]).padStart(3, '0'), x);
+    }
+    return m;
+  };
+  const G = rowsOf('Exhibit G'), E = rowsOf('Exhibit E');
+  const geo = new Map(COUNTIES.filter((c) => c.st === 'VA').map((c) => [c.geoid, c]));
+  const out = {}; const unmatched = []; const counts = { partly: 0, yes: 0 }; const missing = [];
+  for (const [g, x] of G) {
+    const c = geo.get(g);
+    if (!c) { unmatched.push(`${x[1]} (${g})`); continue; }
+    const pop = num0(x[17]);
+    if (!(pop > 0)) { missing.push(c.name + ' (no data in this edition)'); continue; }
+    const bonds = num0(x[3]), lit = num0(x[4]), other = num0(x[5]), temp = num0(x[6]), total = num0(x[7]);
+    const e = E.get(g) || [];
+    const red = num0(e[10]), int = num0(e[14]);
+    const asOf = `June 30, ${fy}`;
+    if (total <= 0) {
+      out[c.geoid] = { debt: { v: 'yes', source: SRC, url: PAGE, note: `${c.name} reported no outstanding debt as of ${asOf}, in the Virginia Auditor of Public Accounts’ Comparative Report for fiscal ${fy}.` } };
+      counts.yes++; continue;
+    }
+    const tl = [[bonds, 'bonds and bond anticipation loans'], [lit, 'state Literary Fund loans for school buildings'], [other, 'other long-term obligations'], [temp, 'temporary loans']].filter(([v]) => v > 0).map(([v, l]) => `${money(v)} in ${l}`);
+    out[c.geoid] = { debt: { v: 'partly', source: SRC, url: PAGE,
+      note: `${c.name} reported ${money(total)} in debt as of ${asOf}, in the Virginia Auditor of Public Accounts’ Comparative Report for fiscal ${fy}` + (tl.length > 1 ? `: ${andList(tl)}.` : '.') +
+        (red || int ? ` Its general government paid ${money(red)} in principal and ${money(int)} in interest that year.` : '') +
+        ' The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead.' } };
+    counts.partly++;
+  }
+  return {
+    key: SRC,
+    source: { agency: 'Virginia Auditor of Public Accounts', title: `Comparative Report of Local Government Revenues and Expenditures, fiscal ${fy} (Exhibit G: Summary of Outstanding Debt; Exhibit E: Debt Service)`, as_of: `${fy}-06-30`, source_page: PAGE, data: DATA,
+      scope: 'Gross debt by type for each county and independent city, and principal and interest paid by general government. Totals only.' },
+    kind: 'debt', out, unmatched, warnings: [], missing, summary: counts
+  };
+}
+
+// ─────────────── Georgia Department of Community Affairs (RLGF Part XI) ───────────────
+// Each county's Report of Local Government Finances lists its debts in Part XI, one
+// line per debt issue chosen by purpose (revenue bonds, general obligation bonds,
+// other long-term loans such as GEFA or USDA, capital leases), each with the year's
+// beginning and ending balance, amount retired and interest paid. Short-term and
+// special assessment debt are one line each, and extra issues go on an "OTHER" line.
+const GA_PY = `
+import sys, json, xlrd
+b = xlrd.open_workbook(sys.argv[1])
+def sheet(n):
+    for s in b.sheets():
+        if s.name.strip().lower() == n: return s
+out = {'rows': []}
+for pg in ('page 5', 'page 6'):
+    s = sheet(pg)
+    if s is None: continue
+    sec = None
+    for r in range(s.nrows):
+        v = s.row_values(r)
+        t = str(v[0]).strip()
+        if t.lower().startswith('part'):
+            sec = None; continue
+        if t.lower().startswith('section') or t.lower().startswith('  section') or 'Section ' in t[:12]:
+            sec = t; continue
+        if sec and len(v) >= 6 and all(isinstance(x, (int, float)) for x in v[1:6]) and not t.lower().startswith('total'):
+            out['rows'].append({'sec': sec, 'what': t, 'beg': v[1], 'new': v[2], 'ret': v[3], 'end': v[4], 'int': v[5]})
+print(json.dumps(out))
+`;
+async function georgia() {
+  const SRC = 'ga_dca';
+  const SF = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'national', 'state-finance.json'), 'utf8'));
+  const PAGE = SF.states.GA.source_page;
+  const list = Object.entries(SF.counties).filter(([, r]) => r.st === 'GA' && /\.xlsx?$/i.test(r.url || ''));
+  const geo = new Map(COUNTIES.filter((c) => c.st === 'GA').map((c) => [c.geoid, c]));
+  const secWord = (s) => /revenue bond/i.test(s) ? 'revenue bonds' : /general obligation/i.test(s) ? 'general obligation bonds' : /other long-term/i.test(s) ? 'loans' : /capital lease/i.test(s) ? 'capital leases' : /short term/i.test(s) ? 'short-term notes' : /special assessment/i.test(s) ? 'special assessment debt' : 'debt';
+  const out = {}; const warnings = []; const counts = { yes: 0, partly: 0, zero: 0 };
+  for (const [g, r] of list) {
+    const c = geo.get(g); if (!c) continue;
+    let rows;
+    try { rows = python(GA_PY, await getFile(r.url, path.extname(r.url))).rows; } catch (e) { warnings.push(`${c.name}: ${e.message.split('\n')[0]}`); continue; }
+    rows = rows.filter((x) => /debt|lease|notes|assessment/i.test(x.sec) && !/other debt costs|cash|equity/i.test(x.sec + x.what));
+    const fyLabel = r.fy_label || SF.states.GA.fy_label;
+    const lines = rows.filter((x) => x.end > 0 || x.ret > 0 || x.int > 0);
+    const owed = rows.filter((x) => x.end > 0);
+    const total = owed.reduce((a, x) => a + x.end, 0), ret = rows.reduce((a, x) => a + x.ret, 0), int = rows.reduce((a, x) => a + x.int, 0);
+    const lumped = owed.filter((x) => /^other|^all short|^special assess/i.test(x.what) || /short term|special assessment/i.test(x.sec));
+    const head = `${c.name}'s Report of Local Government Finances to the Georgia Department of Community Affairs, for ${fyLabel}`;
+    if (!lines.length) {
+      out[g] = { debt: { v: 'yes', source: SRC, url: r.url, note: `${head}, lists no debt: no bonds, loans, capital leases or short-term notes at the end of the year.` } };
+      counts.zero++; continue;
+    }
+    if (total <= 0) {
+      out[g] = { debt: { v: 'yes', source: SRC, url: r.url, note: `${head}, lists no debt left at the end of the year. It paid off its last ${money(ret)} and paid ${money(int)} in interest that year.` } };
+      counts.zero++; continue;
+    }
+    const what = (x) => {
+      const w = secWord(x.sec);
+      if (/short term|special assessment/i.test(x.sec)) return w;
+      if (/^other/i.test(x.what)) return `${w} for other purposes`;
+      if (/^none$/i.test(x.what)) return `${w} with no purpose given`;
+      if (/^(GEFA|WIFIA|USDA|EPA|FHA|FmHA|SRF)$/.test(x.what)) return `${w} from ${x.what}`;
+      return `${w} for ${/[a-z]/.test(x.what) ? x.what.toLowerCase() : x.what}`;
+    };
+    const items = owed.map((x) => ({ amt: x.end, d: what(x) }));
+    const full = !lumped.length;
+    out[g] = { debt: { v: full ? 'yes' : 'partly', source: SRC, url: r.url,
+      note: `${head}, lists ${money(total)} in debt at the end of the year, one line per debt with its purpose, the amount paid off and the interest paid. ${lead(items.length, 5)}: ` +
+        `${biggest(items, (x) => `${x.d} (${money(x.amt)})`, 5)}. That year it paid off ${money(ret)} and paid ${money(int)} in interest.` +
+        ' Bonds are owed to the investors who bought them, and loans and leases to the lender; the report gives the purpose of each debt, and names the lender only for some loans.' +
+        (full ? ' It does not show the payments due in later years.' : ` Some of it (${money(lumped.reduce((a, x) => a + x.end, 0))}) is reported as one combined line, so not every debt is shown on its own, and it does not show the payments due in later years.`) } };
+    counts[full ? 'yes' : 'partly']++;
+  }
+  const done = new Set(Object.keys(out));
+  const missing = COUNTIES.filter((c) => c.st === 'GA' && !done.has(c.geoid)).map((c) => c.name);
+  return {
+    key: SRC,
+    source: { agency: 'Georgia Department of Community Affairs', title: 'Report of Local Government Finances (RLGF), Part XI: debt outstanding, issued and retired, each county’s latest filed year', as_of: `fiscal ${SF.states.GA.fy}`, source_page: PAGE, data: PAGE,
+      scope: 'Each debt issue a county lists by purpose (revenue bonds, general obligation bonds, other long-term loans, capital leases), with the year’s payments and interest. The numbers are as the county filed them.' },
+    kind: 'debt', out, unmatched: [], warnings, missing, summary: counts
+  };
+}
+
+// ─────────────── North Carolina Local Government Commission (LGC-129 notices) ───────────────
+// Each spring the LGC sends every unit with debt it approved a notice of the
+// principal and interest due on each debt in the coming fiscal year (form LGC-129),
+// with what is still owed on each. The PDF has two text layers; the Helvetica layer
+// is clean, so only it is read.
+const NC_PY = `
+import sys, json, pymupdf
+doc = pymupdf.open(sys.argv[1])
+pages = []
+for p in doc:
+    spans = []
+    for b in p.get_text('dict')['blocks']:
+        for l in b.get('lines', []):
+            for s in l['spans']:
+                t = s['text'].strip()
+                if t and s['font'].startswith('Helvetica'):
+                    x0, y0, x1, y1 = s['bbox']; spans.append(((y0 + y1) / 2, x0, t))
+    spans.sort()
+    lines = []
+    for y, x, t in spans:
+        if lines and abs(lines[-1][0] - y) <= 2.5: lines[-1][1].append([round(x), t])
+        else: lines.append([y, [[round(x), t]]])
+    pages.append([sorted(l[1]) for l in lines])
+print(json.dumps(pages))
+`;
+async function northCarolina() {
+  const SRC = 'nc_lgc';
+  const PAGE = 'https://www.nctreasurer.gov/divisions/state-and-local-government-finance/lgc/local-debt-management/debt-reports-and-notices';
+  const page = await get(PAGE);
+  const href = (page.match(/href="([^"]*annual-debt-payment-notices[^"]*)"/) || [])[1];
+  if (!href) throw new Error('no annual debt payment notices link');
+  const DATA = new URL(href.replace(/&amp;/g, '&'), PAGE).href;
+  const pages = python(NC_PY, await getFile(DATA, '.pdf'));
+  const amt = (s) => num0(String(s).replace(/[$,\s]/g, ''));
+  const units = new Map(); let fyLabel = null, cur = null;
+  for (const lines of pages) {
+    for (const l of lines) {
+      let first = l[0][1];
+      const glued = first.match(/^(.*\S)\s+(\d{4}-\d{2})$/); // name and year sometimes come as one piece
+      const yr = l[0][0] < 20 && (glued ? glued[2] : (l.find((x) => /^\d{4}-\d{2}$/.test(x[1])) || [])[1]);
+      if (yr) { // a unit's header line: its name and the fiscal year
+        fyLabel = yr;
+        if (glued) first = glued[1];
+        const hm = first.match(/^(.+?) COUNTY (NON )?GENERAL OBLIGATION$/);
+        if (!hm) { cur = null; continue; }
+        const key = hm[1] + '|' + (hm[2] ? 'non' : 'go');
+        if (!units.has(key)) units.set(key, { county: hm[1], go: !hm[2], issues: [], totals: null });
+        cur = units.get(key); continue;
+      }
+      if (!cur) continue;
+      if (/^\d{2}\/\d{2}\/\d{4}$/.test(first) && l[1] && l[1][0] < 120) {
+        const o = l.find((x) => x[0] >= 380 && x[0] < 460 && /\d/.test(x[1]));
+        const k = first + '|' + l[1][1], a = o ? amt(o[1]) : 0;
+        // An issue carried onto the next page repeats without its balance; two issues can share a date and name.
+        if (a > 0 || !cur.issues.some((x) => x.k === k)) cur.issues.push({ k, date: first, d: l[1][1], amt: a });
+      } else if (first === 'Totals' && l.length > 1) { // a unit that runs onto another page has an empty Totals line first
+        const v = l.slice(1).map((x) => amt(x[1]));
+        cur.totals = { owed: v[0] || 0, prin: v[1] || 0, int: v[2] || 0 };
+      }
+    }
+  }
+  const find = countyFinder('NC');
+  const by = new Map(); const unmatched = [];
+  for (const u of units.values()) {
+    const c = find(u.county); if (!c) { unmatched.push(u.county); continue; }
+    if (!by.has(c.geoid)) by.set(c.geoid, { c, units: [] });
+    by.get(c.geoid).units.push(u);
+  }
+  const [y0, y1] = fyLabel ? [Number(fyLabel.slice(0, 4)), Number(fyLabel.slice(0, 2) + fyLabel.slice(5))] : [null, null];
+  const out = {}; const warnings = []; let yes = 0;
+  for (const { c, units: us } of by.values()) {
+    const issues = us.flatMap((u) => u.issues);
+    const t = us.reduce((a, u) => (u.totals ? { owed: a.owed + u.totals.owed, prin: a.prin + u.totals.prin, int: a.int + u.totals.int } : a), { owed: 0, prin: 0, int: 0 });
+    const sumIssues = issues.reduce((a, x) => a + x.amt, 0);
+    if (us.some((u) => !u.totals)) { warnings.push(`${c.name}: a unit has no totals line`); continue; }
+    if (Math.abs(sumIssues - t.owed) > 2) warnings.push(`${c.name}: issues add to ${money(sumIssues)}, totals say ${money(t.owed)}`);
+    const shown = issues.filter((x) => x.amt > 0);
+    const note = [
+      `The North Carolina Local Government Commission lists ${money(t.owed)} that ${c.name} owed on July 1, ${y0} on ${plural(issues.length, 'debt')} the Commission approved, ${issues.length === 1 ? 'with' : 'each with'} the principal and interest due in the year ending June 30, ${y1}.`,
+      shown.length ? `${lead(shown.length)}: ${biggest(shown, (x) => `${x.d.replace(/\s+/g, ' ')} (${money(x.amt)}, from ${x.date.slice(-4)})`)}.` : '',
+      `Due that year: ${money(t.prin)} in principal and ${money(t.int)} in interest, ${money(t.prin + t.int)} in all.`,
+      'Bonds are owed to the investors who bought them; loans and installment deals are owed to the lender.',
+      'Debt that does not need the Commission’s approval, such as some leases, is not on this list.'
+    ].filter(Boolean).join(' ');
+    out[c.geoid] = { debt: { v: 'yes', source: SRC, url: PAGE, note } };
+    yes++;
+  }
+  const missing = COUNTIES.filter((c) => c.st === 'NC' && !by.has(c.geoid)).map((c) => c.name);
+  return {
+    key: SRC,
+    source: { agency: 'North Carolina Department of State Treasurer, Local Government Commission', title: `Annual Debt Payment Notices (form LGC-129), fiscal ${fyLabel}`, as_of: y0 ? `${y0}-07-01` : null, source_page: PAGE, data: DATA,
+      scope: 'Each debt the Local Government Commission approved for a county, with what is still owed and the principal and interest due in the coming fiscal year. Debt that does not need LGC approval is not included. A county with no LGC-approved debt is not listed, so it is not counted here.' },
+    kind: 'debt', out, unmatched, warnings, missing, summary: { yes, counties: Object.keys(out).length }
+  };
+}
+
 // ───────────────────────────────── run ─────────────────────────────────
 async function main() {
   const which = (args.shift() || '').toLowerCase();
   let res;
   if (which === 'tx') res = await texas();
   else if (which === 'ca') res = await california();
+  else if (which === 'ca-debt') res = await californiaDebt();
+  else if (which === 'wa') res = await washington();
+  else if (which === 'ny') res = await newYork();
+  else if (which === 'tn') res = await tennessee();
+  else if (which === 'mn') res = await minnesota();
+  else if (which === 'wi') res = await wisconsin();
+  else if (which === 'mi') res = await michigan();
+  else if (which === 'va') res = await virginia();
+  else if (which === 'ga') res = await georgia();
+  else if (which === 'nc') res = await northCarolina();
   else if (which === 'il') { if (!args.length) throw new Error('il needs one or more dataYYYY.accdb files, newest first'); res = illinois(args); }
-  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
+  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
 
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { sources: {}, counties: {} };
   // Drop this source's old entries.
@@ -430,6 +1143,11 @@ async function main() {
     for (const k of ['debt', 'pensions']) if (e[k] && e[k].source === res.key) delete e[k];
     if (!Object.keys(e).length) delete prev.counties[g];
   }
+  // 'Yes' for debt needs the yearly payments ahead (as Texas and North Carolina show).
+  // These sources list each debt but not future payments, so they are 'partly' unless the county owes nothing.
+  const NOSCHED = ['wa_sao', 'ca_sco', 'ga_dca'];
+  const ZERO = /\b(lists|reported|shows) no\b|no debt left|no bonds or loans|owed nothing/i;
+  if (NOSCHED.includes(res.key)) for (const e of Object.values(res.out)) { const d = e.debt; if (d && d.v === 'yes' && !ZERO.test(d.note)) { d.v = 'partly'; if (!/later years/.test(d.note)) d.note += ' It does not show the payments due in later years.'; } }
   const rank = { yes: 2, partly: 1 };
   for (const [g, e] of Object.entries(res.out)) {
     const cur = prev.counties[g] || (prev.counties[g] = {});
@@ -460,6 +1178,16 @@ main().catch((e) => { console.error(e.message); process.exit(1); });
 // - Missouri LAGERS (molagers.org): per-employer valuations are only in the
 //   employer login (ECLIPSE); the public consolidated report has no
 //   per-employer figures. Not used.
-// - North Carolina LGC (nctreasurer.gov): no downloadable per-unit debt data
-//   on its debt reports page. California CDIAC DebtWatch: a JavaScript app
-//   with no plain download found yet. Not used.
+// - North Carolina LGC: the LGC-129 annual debt payment notices PDF is used
+//   (nc). Its Bond Link Information workbook links per-unit ledgers but the
+//   links do not survive outside Excel; not used. California CDIAC DebtWatch:
+//   a JavaScript app with no plain download found yet; the State Controller's
+//   FTR debt schedules are used instead (ca-debt).
+// - Florida: neither EDR's county pages nor DFS publish a county debt download;
+//   the Division of Bond Finance collects bond filings but posts no bulk file.
+//   Not used.
+// - Pennsylvania DCED county AFR: the statewide report is an ASP.NET report
+//   viewer with no plain download; not used yet.
+// - San Francisco files with the cities, not in the Counties FTR, so ca-debt
+//   leaves it out. NC counties with no LGC-approved debt are not in the notices
+//   and are left unchecked rather than marked zero.
