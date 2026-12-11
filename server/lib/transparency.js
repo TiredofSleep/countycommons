@@ -237,7 +237,7 @@ function fromDisclosureState(c, it) {
 
 // Other statewide sources, one file per batch (data/national/extra-*.json,
 // built by pipeline/state-extra-*.js and pipeline/state-incentives.js).
-const EXTRA = ['extra-ky-sd.json', 'extra-weak.json', 'incentives.json'];
+const EXTRA = ['extra-ky-sd.json', 'extra-weak.json', 'incentives.json', 'extra-audits.json'];
 function fromExtra(c, it) {
   for (const f of EXTRA) {
     const D = read(f); const d = D && D.counties && D.counties[c.geoid];
