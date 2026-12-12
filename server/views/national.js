@@ -589,6 +589,7 @@ ${require('./printcount').trail({ mine, to, how: deliverHow(p, home), write: hom
 <h2>Why it matters</h2><p style="white-space:pre-line">${esc(p.why)}</p>
 ${meterFound(p)}
 ${require('./petitions').sourcesLine(p)}
+${require('./petitions').solutionBox(p)}
 </section>
 ${require('./requests').forPetition(p)}
 <section id="share">

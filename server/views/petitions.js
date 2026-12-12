@@ -221,7 +221,7 @@ ${sharedStrip(p)}
 <h2 style="margin-top:16px">Why it matters</h2>
 <p style="white-space:pre-line">${esc(p.why)}</p>
 ${sourcesLine(p)}
-${p.solution ? `<div class="issue" style="display:block;border-left:3px solid var(--sourced)"><h3 style="margin-top:0">A way forward</h3><p style="white-space:pre-line">${esc(p.solution.text)}</p>${p.solution.src && p.solution.src.length ? `<p class="src" style="max-width:none">Sources: ${p.solution.src.map(x => `<a href="${esc(x.url)}" rel="noopener">${esc(x.label || x.url)}</a>`).join(' · ')}</p>` : ''}${p.solution.by ? `<p class="src" style="max-width:none">Written by ${esc(p.solution.by)}${p.solution.at ? ', ' + esc(p.solution.at) : ''}.</p>` : ''}</div>` : ''}
+${solutionBox(p)}
 ${p.reasons.length ? `<h3>What signers added</h3>${p.reasons.slice(-6).reverse().map(r => `<p class="src" style="max-width:none;border-left:2px solid var(--rule);padding-left:10px">“${esc(r)}”</p>`).join('')}` : ''}
 </section>
 ${require('./requests').forPetition(p, { abs: true })}
@@ -329,4 +329,7 @@ function widerStrip(data, stateItems, nationalItems) {
 </div>`;
 }
 
-module.exports = { sourcesLine, placeName, sharedPage, widerStrip, listPage, petitionPage, flyerPage, packetPage, addressee, levelOf, honest };
+// "A way forward": a cited answer to the petition (priorities.setSolution).
+function solutionBox(p) { return p.solution ? `<div class="issue" style="display:block;border-left:3px solid var(--sourced)"><h3 style="margin-top:0">A way forward</h3><p style="white-space:pre-line">${esc(p.solution.text)}</p>${p.solution.src && p.solution.src.length ? `<p class="src" style="max-width:none">Sources: ${p.solution.src.map(x => `<a href="${esc(x.url)}" rel="noopener">${esc(x.label || x.url)}</a>`).join(' · ')}</p>` : ''}${p.solution.by ? `<p class="src" style="max-width:none">Written by ${esc(p.solution.by)}${p.solution.at ? ', ' + esc(p.solution.at) : ''}.</p>` : ''}</div>` : ''; }
+
+module.exports = { solutionBox, sourcesLine, placeName, sharedPage, widerStrip, listPage, petitionPage, flyerPage, packetPage, addressee, levelOf, honest };
