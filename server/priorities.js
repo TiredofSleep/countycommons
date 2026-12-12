@@ -216,7 +216,7 @@ function enrich(p) {
   return {
     id: p.id, kind: p.kind, title: p.title, why: p.why, node_ref: p.node_ref,
     level: levelOf(p), target: p.target || levelOf(p), state: p.state || null,
-    tenant: p.tenant, created_at: p.created_at, by: p.by || null, campaign: p.campaign || null, goal: p.goal || null, to: p.to || null, src: p.src || null,
+    tenant: p.tenant, created_at: p.created_at, by: p.by || null, campaign: p.campaign || null, goal: p.goal || null, to: p.to || null, src: p.src || null, solution: p.solution || null,
     support: Object.keys(p.supporters || {}).length,
     reasons: Object.values(p.supporters || {}).filter(x => x.why).map(x => x.why),
     towns: townCounts(p),
@@ -305,6 +305,37 @@ function bulkPropose(items) {
   return { posted, blocked };
 }
 
+// A way forward: a cited answer to a petition, written by its starter or by
+// County Commons, shown on the petition page under "Why it matters".
+// sol: { text, src: [{ label, url }], by }. Pass null to clear it.
+function setSolution(id, sol) {
+  const s = load(); const p = s.priorities[id]; if (!p) return false;
+  if (sol) p.solution = { text: String(sol.text || '').trim().slice(0, 2000), src: (sol.src || []).filter(x => x && /^https:\/\//.test(x.url)).slice(0, 8), by: String(sol.by || '').slice(0, 120), at: new Date().toISOString().slice(0, 10) };
+  else delete p.solution;
+  chain.append('priority-solution', { id, set: !!sol });
+  save(s); return true;
+}
+
+// One signer on many open petitions at once (the founder signing every petition
+// he started). Same entry as support(), one write and one log entry.
+function bulkSupport(participant, ids, sig) {
+  if (!participant) return 0;
+  const s = load(); const at = new Date().toISOString(); let n = 0;
+  for (const id of ids) {
+    const p = s.priorities[id]; if (!p || p.status !== 'open') continue;
+    p.supporters = p.supporters || {};
+    if (p.supporters[participant]) continue;
+    const e = { at, signed: true };
+    if (sig.town) e.town = String(sig.town).slice(0, 60);
+    if (sig.deliver) e.deliver = true;
+    if (sig.show) e.show = String(sig.show).slice(0, 40);
+    e.site = String(p.tenant || '').slice(0, 40);
+    p.supporters[participant] = e; n++;
+  }
+  if (n) { chain.append('priority-support-bulk', { by: 'founder', n }); save(s); }
+  return n;
+}
+
 // Link an existing petition into a shared campaign (e.g. one a resident started first).
 function tagCampaign(id, campaign) { const s = load(); if (!s.priorities[id]) return false; s.priorities[id].campaign = campaign; save(s); return true; }
 
@@ -341,4 +372,4 @@ function searchPublic(q, opts = {}) {
 
 function getPublic(id) { const p = get(id); return p && p.status === 'open' && real(p) ? enrich(p) : null; }
 
-module.exports = { shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };
+module.exports = { setSolution, bulkSupport, shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };

@@ -49,6 +49,18 @@ ${k.names.length ? `<table><thead><tr><th>Name</th><th>Town</th></tr></thead><tb
 } else if (cmd === 'remove') {
   need(P.get(id)); P.remove(id); try { require('../server/lib/chain').append('owner-action', { by: 'operator', what: `removed petition ${id}` }); } catch (e) { /* log optional */ }
   console.log('Removed.');
+} else if (cmd === 'solution') {
+  // node pipeline/petition.js solution <id> <file.json>   ({ text, src:[{label,url}], by })  or  solution <id> clear
+  need(P.get(id)); const sol = rest[0] === 'clear' ? null : JSON.parse(require('fs').readFileSync(rest[0], 'utf8'));
+  P.setSolution(id, sol); console.log(sol ? 'Solution posted.' : 'Solution cleared.');
+} else if (cmd === 'founder-sign') {
+  // node pipeline/petition.js founder-sign   — signs Brayden Sanders on every open petition he started (by field names him)
+  const FOUNDER = 'founder-brayden-sanders';
+  try { require('../server/identity').register(FOUNDER, { name: 'Brayden Sanders', city: 'Arkadelphia, Arkansas' }); } catch (e) { console.log('identity note:', e.message); }
+  const all = Object.values(JSON.parse(require('fs').readFileSync(require('path').join(__dirname, '..', 'data', 'priorities.json'), 'utf8')).priorities);
+  const ids = all.filter(p => /Brayden Sanders/.test(p.by || '')).map(p => p.id);
+  const n = P.bulkSupport(FOUNDER, ids, { town: 'Arkadelphia, Arkansas', deliver: true, show: P.shownName('Brayden Sanders') });
+  console.log(`Signed ${n} of ${ids.length} petitions he started.`);
 } else {
   console.log(require('fs').readFileSync(__filename, 'utf8').split('\n').slice(1, 13).join('\n'));
 }
