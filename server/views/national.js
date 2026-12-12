@@ -559,6 +559,7 @@ function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver, 
   const pct = Math.min(100, Math.round(p.support / goal * 100));
   const f = 'font-size:16px;padding:8px;width:100%;box-sizing:border-box';
   const btn = 'font-family:var(--mono);font-size:14px;font-weight:600;padding:8px 14px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none';
+  const sols = require('../solutions').listForPetition(p.id);
   const err = { name: 'Please add your name — like signing a paper petition.', town: 'Please add your town.', county: 'We couldn’t find that county in that state — check the spelling, like “Pulaski County”.', junk: 'That didn’t look like a real signature.' }[error] || '';
   const body = `
 <header class="page"><div class="eyebrow">County Commons · ${isCounty && home ? esc(home.name + ', ' + home.state) + ' petition' : p.level === 'national' ? 'national petition' : esc(p.state) + ' petition'}</div>
@@ -584,12 +585,13 @@ ${fromName ? `<form method="post" action="${esc(action || '/us/petitions/' + p.i
   <p class="src" style="margin:0">Your email is never shown. Your name and town are shown only if you check the box above, and only as first name, last initial and town. Nothing is sold or shared.</p>
 </form>` : countyChooser(p, f)}`}
 </section>
-${require('./printcount').trail({ mine, to, how: deliverHow(p, home), write: home && isCounty ? `${home.path}/write?p=${encodeURIComponent(p.id)}` : null, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + link + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(link + '?via=email')}">Email</a>`, print: p.campaign && home && require('../lib/asks').byId(p.campaign) ? `${home.path}/ask/${p.campaign}/print` : `/us/petitions/${p.id}/print` })}
+${require('./printcount').trail({ mine, to, how: deliverHow(p, home), write: home && isCounty ? `${home.path}/write?p=${encodeURIComponent(p.id)}` : null, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + link + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(link + '?via=email')}">Email</a>`, print: p.campaign && home && require('../lib/asks').byId(p.campaign) ? `${home.path}/ask/${p.campaign}/print` : `/us/petitions/${p.id}/print`, solutions: { href: `/us/petitions/${p.id}/solutions`, count: sols.length } })}
 <section>
 <h2>Why it matters</h2><p style="white-space:pre-line">${esc(p.why)}</p>
 ${meterFound(p)}
 ${require('./petitions').sourcesLine(p)}
 ${require('./petitions').solutionBox(p)}
+${require('./petition-solutions').strip(`/us/petitions/${p.id}`, sols)}
 </section>
 ${require('./requests').forPetition(p)}
 <section id="share">

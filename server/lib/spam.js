@@ -19,10 +19,25 @@ function petitionProblem(title, why) {
   return null;
 }
 
+// A petition solution: an optional short title, a real description, optional next steps.
+function solutionTitleProblem(title) {
+  const t = String(title || '').trim();
+  if (!t) return null;
+  if (isProbe(t) || words(t) < 1 || t.length < 3) return 'title-junk';
+  return null;
+}
+function solutionProblem(title, desc, next) {
+  const t = solutionTitleProblem(title); if (t) return t;
+  if (isProbe(desc)) return 'junk';
+  if (words(desc) < 5 || String(desc || '').trim().length < 25) return 'description-too-short';
+  if (String(next || '').trim() && (isProbe(next) || words(next) < 2)) return 'next-steps-junk';
+  return null;
+}
+
 // A signer's name and town: letters, spaces and ordinary punctuation only.
 function plainName(s) { s = String(s || '').trim(); return /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ .,'’-]{1,59}$/.test(s) && !isProbe(s); }
 
 // Old posts from before this filter: shown only if they'd pass it today.
 function looksReal(p) { return !!p && !petitionProblem(p.title, p.why); }
 
-module.exports = { isProbe, petitionProblem, plainName, looksReal };
+module.exports = { isProbe, petitionProblem, solutionTitleProblem, solutionProblem, plainName, looksReal };

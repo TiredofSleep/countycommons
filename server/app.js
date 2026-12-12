@@ -90,6 +90,25 @@ app.use((req, res, next) => {
       const html = require('./views/national').sharedRollupPage(usShared[1], st);
       if (html) return res.send(html);
     }
+    // A national petition's solutions repository (same rules as the petition page below).
+    const usSol = p.match(/^\/us\/petitions\/([a-z0-9-]{3,80})(\/solutions(?:\/.*)?)$/);
+    if (usSol) {
+      const nv = require('./views/national');
+      const pet = priorities.getPublic(usSol[1]);
+      const usCounty = pet && (pet.level === 'county' || /^(city|school)-/.test(pet.level)) && String(pet.tenant).startsWith('us:');
+      if (!pet || !(['national', 'state'].includes(pet.level) || usCounty)) return res.status(404).send(gatePage('No petition at that address.', '/us'));
+      const home = usCounty ? nv.countyByGeoid(String(pet.tenant).slice(3)) : null;
+      const here = '/us/petitions/' + pet.id;
+      res.set({ 'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'", 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin' });
+      if (req.method === 'GET') traffic.note('__network__', req);
+      return petitionSolutions(req, res, next, {
+        pet, base: here, rest: usSol[2], county: null,
+        place: home ? home.name + ', ' + home.state : pet.level === 'national' ? 'Nationwide' : pet.state,
+        canonical: 'https://countycommons.us' + here,
+        notFound: () => res.status(404).send(gatePage('No solution at that address.', here)),
+        wrap: (o) => nv.page({ ...o, canonical: o.canonical || 'https://countycommons.us' + req.path })
+      });
+    }
     // State and national petitions, signable from every national county page.
     const usPet =p.match(/^\/us\/petitions\/([a-z0-9-]{3,80})(\/sign|\/print)?$/);
     if (usPet) {
@@ -1494,6 +1513,168 @@ app.get('/petitions/:id/flyer', async (req, res, next) => {
   if (!p || p.tenant !== req.tenantKey && !['national', 'state'].includes(p.level)) return next();
   const qr = await require('qrcode').toString(require('./lib/reqctx').url(`/petitions/${p.id}`) + '?via=qr', { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
   res.send(PT.flyerPage(load(req.tenantKey), p, qr, { places: places.placesFor(req.tenantKey) }));
+});
+
+// ---- petition solutions: the repository under each petition ----
+// Anyone can post a detailed solution (a three-step wizard: title, description
+// and files, next steps) or build on someone else's; everyone clicks Approve or
+// No. Drafts and files live on this box (server/solutions.js); counts are public,
+// who clicked what is not. The same handler serves county sites and /us pages.
+const SOL = require('./solutions');
+const PSV = require('./views/petition-solutions');
+const solUpload = require('multer')({
+  storage: require('multer').diskStorage({
+    destination: (req, file, cb) => cb(null, SOL.filesDir()),
+    filename: (req, file, cb) => cb(null, 'up-' + crypto.randomBytes(9).toString('hex') + '.part')
+  }),
+  // A few past the 3-file limit, so extras are dropped with a note instead of failing the whole step.
+  limits: { fileSize: SOL.LIMITS.fileBytes, files: SOL.LIMITS.files + 3, fields: 12, fieldSize: 64 * 1024 },
+  // A first pass on the name; the real check is the file's own first bytes (SOL.keepUpload).
+  fileFilter: (req, file, cb) => {
+    const ok = /\.(pdf|png|jpe?g)$/i.test(file.originalname || '') || /^(application\/pdf|image\/png|image\/jpeg)$/.test(file.mimetype);
+    if (!ok) req.solRejected = true;
+    cb(null, ok);
+  }
+});
+// Half-finished uploads (a dropped connection) don't linger.
+function sweepUploads() {
+  try {
+    const dir = SOL.filesDir(), cut = Date.now() - 3600e3;
+    for (const f of fs.readdirSync(dir)) if (/^up-[a-f0-9]+\.part$/.test(f)) { const fp = path.join(dir, f); if (fs.statSync(fp).mtimeMs < cut) fs.unlinkSync(fp); }
+  } catch (e) { /* nothing to sweep */ }
+}
+const solErrors = (q) => [...new Set(String(q || '').split(',').map(x => x.trim()).filter(x => /^[a-z-]{2,30}$/.test(x)))].slice(0, 4);
+
+// ctx: { pet, base, rest, county, place, canonical, notFound(), wrap({ title, description, body, canonical }) }
+function petitionSolutions(req, res, next, ctx) {
+  const { pet, base, county } = ctx;
+  const m = /^\/solutions(?:\/(new)(?:\/([123]))?|\/([a-z0-9-]{3,80})(?:\/(vote)|\/files\/([a-f0-9]{24}))?)?\/?$/.exec(ctx.rest);
+  if (!m) return ctx.notFound();
+  const here = base + '/solutions';
+  const view = { base, pet, place: ctx.place, wrap: ctx.wrap, canonical: ctx.canonical };
+  const isGet = req.method === 'GET' || req.method === 'HEAD';
+  const nope = () => res.status(405).set('Allow', isGet ? 'POST' : 'GET').send('Method not allowed');
+
+  // The repository: most approved first, then newest.
+  if (!m[1] && !m[3]) return isGet ? res.send(PSV.repoPage(view, SOL.listForPetition(pet.id))) : nope();
+
+  // The wizard: three steps, the draft kept on this box between them.
+  if (m[1]) {
+    const step = Number(m[2] || 1);
+    if (isGet) {
+      const participant = ensureParticipant(req, res);
+      let d = SOL.getDraft(participant, pet.id);
+      if (step === 1 && (req.query.from || req.query.fresh)) { d = SOL.previewDraft(pet.id, req.query.from ? String(req.query.from).slice(0, 80) : null); d._start = true; }
+      if (!d) { d = SOL.previewDraft(pet.id, null); d._start = true; }
+      if (step === 3 && !d.description) return res.redirect(here + '/new/2?error=description-missing');
+      const nm = String(d.name || '').trim();
+      res.set('X-Robots-Tag', 'noindex, nofollow');
+      return res.send(PSV.wizardPage(view, step, d, {
+        error: solErrors(req.query.error), blocked: String(req.query.blocked || '').slice(0, 200) || null,
+        parent: d.based_on ? SOL.getPetitionSolution(d.based_on) : null,
+        shownName: nm && spam.plainName(nm) ? priorities.shownName(nm) : null
+      }));
+    }
+    if (req.method !== 'POST') return nope();
+    return writeLimit(req, res, () => {
+      const participant = ensureParticipant(req, res);
+      const go = (n, errs, extra) => res.redirect(`${here}/new/${n}${errs && errs.length ? '?error=' + encodeURIComponent([...new Set(errs)].join(',')) : ''}${extra || ''}`);
+      if (step === 2) {
+        sweepUploads();
+        return solUpload.array('files', SOL.LIMITS.files + 3)(req, res, (err) => {
+          const b = req.body || {};
+          const tmp = req.files || [];
+          if (b.website) { for (const f of tmp) { try { fs.unlinkSync(f.path); } catch (e) { /* gone */ } } return res.redirect(here); }
+          const errs = [];
+          if (err) errs.push(err.code === 'LIMIT_FILE_SIZE' ? 'file-big' : /LIMIT_(FILE_COUNT|UNEXPECTED_FILE)/.test(err.code || '') ? 'file-count' : 'file-failed');
+          if (req.solRejected) errs.push('file-type');
+          const add = [];
+          // After an upload error multer has already deleted the files; otherwise check each one's bytes.
+          if (!err) for (const f of tmp) { const k = SOL.keepUpload(f.path, f.originalname); if (k) add.push(k); else errs.push('file-type'); }
+          const patch = { add, drop: [].concat(b.drop || []).map(String) };
+          if (typeof b.description === 'string') patch.description = b.description;
+          const r = SOL.saveDraft(participant, pet.id, patch);
+          if (r.overflow) errs.push('file-count');
+          const bad = SOL.screenSolution(r.draft, county, 2);
+          if (bad && bad.error === 'bright-line') return go(2, errs, (errs.length ? '&' : '?') + 'blocked=' + encodeURIComponent(bad.flags.join(', ')));
+          if (bad) errs.push(bad.error);
+          if (!r.draft.description && !errs.length) errs.push('description-missing');
+          return errs.length ? go(2, errs) : go(3);
+        });
+      }
+      return express.urlencoded({ extended: false, limit: '32kb' })(req, res, () => {
+        const b = req.body || {};
+        if (b.website) return res.redirect(here);
+        if (step === 1) {
+          if (b.start === '1') SOL.startDraft(participant, pet.id, b.from ? String(b.from).slice(0, 80) : null);
+          const { draft } = SOL.saveDraft(participant, pet.id, { title: b.skip ? '' : b.title });
+          const bad = SOL.screenSolution(draft, county, 1);
+          return bad ? go(1, [bad.error]) : go(2);
+        }
+        // Step 3: next steps, the optional name, then post.
+        const name = String(b.name || '').trim();
+        const { draft: d } = SOL.saveDraft(participant, pet.id, { next_steps: b.next_steps, name });
+        if (name && !spam.plainName(name)) return go(3, ['name']);
+        if (b.go !== 'post') return go(3);
+        if (!d.description) return go(2, ['description-missing']);
+        const r = SOL.postForPetition({ petition_id: pet.id, title: d.title, description: d.description, next_steps: d.next_steps, files: d.files, based_on: d.based_on, shown_name: name ? priorities.shownName(name) : null }, county);
+        if (r.error === 'bright-line') return go(3, [], '?blocked=' + encodeURIComponent((r.flags || []).join(', ')));
+        if (r.error === 'title-junk') return go(1, [r.error]);
+        if (r.error === 'next-steps-junk') return go(3, [r.error]);
+        if (r.error) return go(2, [r.error]);
+        SOL.clearDraft(participant, pet.id, true); // its files now belong to the posted solution
+        traffic.step('solution', req);
+        res.redirect(`${here}/${encodeURIComponent(r.id)}?posted=1`);
+      });
+    });
+  }
+
+  // One solution, its Approve/No, and its files.
+  const sol = SOL.getPetitionSolution(m[3]);
+  if (!sol || sol.petition_id !== pet.id) return ctx.notFound();
+  if (m[4]) {
+    if (req.method !== 'POST') return nope();
+    return writeLimit(req, res, () => express.urlencoded({ extended: false, limit: '2kb' })(req, res, () => {
+      SOL.approve(ensureParticipant(req, res), sol.id, String((req.body || {}).value || ''));
+      res.redirect(`${here}/${encodeURIComponent(sol.id)}#vote`);
+    }));
+  }
+  if (!isGet) return nope();
+  if (m[5]) {
+    const f = sol.files.find(x => x.fid === m[5]);
+    const fp = f && SOL.filePath(f);
+    if (!fp || !fs.existsSync(fp)) return ctx.notFound();
+    // The type comes from the file's checked first bytes, never from the uploader.
+    res.set({
+      'Content-Type': f.type,
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Disposition': `${f.kind === 'pdf' ? 'attachment' : 'inline'}; filename="${String(f.name).replace(/[^A-Za-z0-9 ._()-]/g, '')}"`,
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      'Cross-Origin-Resource-Policy': 'same-origin',
+      'Cache-Control': 'public, max-age=86400'
+    });
+    return res.sendFile(fp);
+  }
+  const participant = participantOf(req);
+  res.send(PSV.detailPage(view, sol, {
+    mine: SOL.myApproval(participant, sol.id), posted: req.query.posted === '1',
+    parent: sol.based_on ? SOL.getPetitionSolution(sol.based_on) : null, children: SOL.childrenOf(sol.id)
+  }));
+}
+
+app.all(/^\/petitions\/([a-z0-9-]{3,80})(\/solutions(?:\/.*)?)$/, (req, res, next) => {
+  const p = priorities.getPublic(req.params[0]);
+  if (!p || p.tenant !== req.tenantKey && !['national', 'state'].includes(p.level)) return next();
+  const data = load(req.tenantKey);
+  const shared = ['national', 'state'].includes(p.level);
+  petitionSolutions(req, res, next, {
+    pet: p, base: '/petitions/' + p.id, rest: req.params[1], county: data.county,
+    place: `${data.county.name}, ${data.county.state}`,
+    // State and national petitions have one official address, on the national pages.
+    canonical: shared ? 'https://countycommons.us/us/petitions/' + p.id : null,
+    notFound: () => next(),
+    wrap: ({ title, description, body, canonical }) => require('./views/layout').layout({ title, description, body, county: data.county, current: '/petitions', canonical: canonical || undefined })
+  });
 });
 
 // The copy handed to officials — names appear here only, for signers who asked.

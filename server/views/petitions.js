@@ -188,6 +188,7 @@ function petitionPage(data, p, opts) {
   const goal = PV.levelThreshold(lvl, county);
   const towns = (o.places && o.places.places || []).map(x => x.name);
   const err = { name: 'Please add your name — like signing a paper petition.', town: 'Please add the town you live in.', junk: 'That didn’t look like a real signature.' }[o.error] || '';
+  const sols = require('../solutions').listForPetition(p.id);
   const body = `
 <header class="page">
   <div class="eyebrow">${esc(county.name)}, ${esc(county.state)} · petition</div>
@@ -214,7 +215,7 @@ ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
   <p class="src" style="margin:0">Your email is never shown. Your name and town are shown only if you check the box above, and only as first name, last initial and town. Nothing is sold or shared. One signature per person.</p>
 </form>`}
 </section>
-${require('./printcount').trail({ mine: !!o.mine, to, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + reqctx.url(`/petitions/${p.id}`) + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=email')}">Email</a>`, print: `/petitions/${p.id}/print` })}
+${require('./printcount').trail({ mine: !!o.mine, to, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + reqctx.url(`/petitions/${p.id}`) + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=email')}">Email</a>`, print: `/petitions/${p.id}/print`, solutions: { href: `/petitions/${p.id}/solutions`, count: sols.length } })}
 ${o.signed || o.mine ? shareBlock(data, p, goal) : ''}
 <section>
 ${sharedStrip(p)}
@@ -222,6 +223,7 @@ ${sharedStrip(p)}
 <p style="white-space:pre-line">${esc(p.why)}</p>
 ${sourcesLine(p)}
 ${solutionBox(p)}
+${require('./petition-solutions').strip(`/petitions/${p.id}`, sols)}
 ${p.reasons.length ? `<h3>What signers added</h3>${p.reasons.slice(-6).reverse().map(r => `<p class="src" style="max-width:none;border-left:2px solid var(--rule);padding-left:10px">“${esc(r)}”</p>`).join('')}` : ''}
 </section>
 ${require('./requests').forPetition(p, { abs: true })}

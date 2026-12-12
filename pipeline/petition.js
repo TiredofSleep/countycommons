@@ -10,6 +10,8 @@
 //   node pipeline/petition.js outcome <id> <delivered|answered|acted> <YYYY-MM-DD> "<what happened>" [source-url] ["source label"]
 //   node pipeline/petition.js undo <id>                  # remove the most recent outcome (a mis-entry)
 //   node pipeline/petition.js remove <id>                # take a petition down (spam, a bright-line problem)
+//   node pipeline/petition.js seed-solution <id>         # copy its curated "A way forward" into its solutions repository
+//   node pipeline/petition.js solution-remove <sid>      # take a posted solution down (spam, a bright-line problem)
 const P = require('../server/priorities');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const [cmd, id, ...rest] = process.argv.slice(2);
@@ -61,6 +63,21 @@ ${k.names.length ? `<table><thead><tr><th>Name</th><th>Town</th></tr></thead><tb
   const ids = all.filter(p => /Brayden Sanders/.test(p.by || '')).map(p => p.id);
   const n = P.bulkSupport(FOUNDER, ids, { town: 'Arkadelphia, Arkansas', deliver: true, show: P.shownName('Brayden Sanders') });
   console.log(`Signed ${n} of ${ids.length} petitions he started.`);
+} else if (cmd === 'seed-solution') {
+  // The curated answer (set with `solution`) becomes the first entry in the
+  // petition's solutions repository, posted by County Commons, sources listed.
+  const p = need(P.get(id));
+  if (!p.solution || !p.solution.text) { console.error('That petition has no curated solution. Set one first: node pipeline/petition.js solution <id> <file.json>'); process.exit(1); }
+  const S = require('../server/solutions');
+  const src = (p.solution.src || []).map(x => `${x.label || x.url} (${x.url})`).join(' · ');
+  const r = S.postForPetition({ petition_id: id, title: '', description: p.solution.text + (src ? '\n\nSources: ' + src : ''), shown_name: 'County Commons' });
+  console.log(r.id ? `Posted to the repository as ${r.id}.` : `Not posted: ${r.error}${r.flags ? ' (' + r.flags.join(', ') + ')' : ''}.`);
+} else if (cmd === 'solution-remove') {
+  const S = require('../server/solutions');
+  const sol = S.getPetitionSolution(id);
+  if (!sol) { console.error('No open solution with id ' + id); process.exit(1); }
+  S.removePetitionSolution(id, 'operator'); // logged to the public chain as an owner action
+  console.log(`Removed "${(sol.title || sol.description).slice(0, 60)}" from petition ${sol.petition_id}.`);
 } else {
-  console.log(require('fs').readFileSync(__filename, 'utf8').split('\n').slice(1, 13).join('\n'));
+  console.log(require('fs').readFileSync(__filename, 'utf8').split('\n').slice(1, 14).join('\n'));
 }
