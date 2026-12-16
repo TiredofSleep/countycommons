@@ -103,6 +103,7 @@ function homePage(data, opts = {}) {
   </div>
   ${(() => { try { return require('./termlimits').cfg() ? `<p class="src" style="max-width:none;margin:10px 0 0">Also, one ask for the whole country: <a href="https://countycommons.us/us/term-limits" style="font-weight:600">term limits for Congress →</a></p>` : ''; } catch (e) { return ''; } })()}
 </header>
+${opts.now || ''}
 ${petitionStrip(data, opts.petitions || [])}
 ${opts.common || ''}
 

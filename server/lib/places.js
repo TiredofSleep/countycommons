@@ -24,4 +24,11 @@ function cityBudget(tenantKey, slug) {
   catch (e) { return null; }
 }
 
-module.exports = { placesFor, cityBudget };
+// What's happening now: dated, sourced items about the county and its towns.
+// { as_of, items: [{ date, place, topic, text, source: { label, url } }], ballot: [...] }
+function nowFor(tenantKey) {
+  try { return JSON.parse(fs.readFileSync(path.join(corpusDir(tenantKey), 'now.json'), 'utf8')); }
+  catch (e) { return null; }
+}
+
+module.exports = { placesFor, cityBudget, nowFor };

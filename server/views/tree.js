@@ -76,7 +76,7 @@ function treePage(data, opts) {
 </header>
 
 ${o.hasPlaces ? `<div class="issue" style="display:block;border-left:3px solid var(--accent)">
-  <b>City, town and school budgets.</b> <span class="src">With no county government here, schools, police, roads and trash are funded through city, town and school budgets. <a href="/places">Browse every city and town →</a></span>
+  <b>City, town and school budgets.</b> <span class="src">${budget.meta.grand_total > 0 ? 'Cities set their own budgets and taxes, apart from the county. See what they’re spending and what’s happening now.' : 'With no county government here, schools, police, roads and trash are funded through city, town and school budgets.'} <a href="/places">Browse every city and town →</a></span>
 </div>` : ''}
 ${budget.meta.grand_total > 0 ? `<div class="issue" style="display:block;border-left:3px solid var(--accent)">
   <b>Petitions about this budget.</b> <span class="src">Residents can post a petition to the officials who set this budget: <a href="/petitions">petitions →</a></span>

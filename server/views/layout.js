@@ -33,6 +33,7 @@ function siteMap(county, current) {
   // The six pillars every county is built on, then the network and the rules.
   const groups = [
     ['The votes', [
+      county && county.has_now ? ['/now', 'What’s happening now'] : null,
       ['/issues', 'Open questions'],
       ['/elections', 'Elections — when, where, how'],
       ['/turnout', 'Voter turnout'],
@@ -131,6 +132,7 @@ function layout({ title, current, body, county, description, jsonld, canonical: 
     const i = navItems.findIndex(([h]) => h === '/budget');
     navItems.splice(i + 1, 0, ['/mybill', 'My bill']);
   }
+  if (county && county.has_now) navItems.splice(1, 0, ['/now', 'Now']);
   if (county && county.has_municipalities) {
     const i = navItems.findIndex(([h]) => h === '/budget');
     navItems.splice(i + 1, 0, ['/places', 'Cities & towns']);

@@ -870,11 +870,18 @@ app.get('/', (req, res) => {
     justRegistered: req.query.registered === '1',
     announceChecked: !!(participant && open.length && require('./signatures').mySignature(participant, open[0].id)),
     petitions: require('./priorities').listByLevel({ tenant: req.tenantKey, state: data.county.state, level: 'county' }).slice(0, 3),
-    common: require('./lib/common').blockForSite(req.tenantKey)
+    common: require('./lib/common').blockForSite(req.tenantKey),
+    now: require('./views/now').nowCard(require('./lib/places').nowFor(req.tenantKey))
   }));
 });
 const places = require('./lib/places');
 const { placesPage, cityBudgetPage } = require('./views/places');
+app.get('/now', (req, res) => {
+  const data = load(req.tenantKey);
+  const now = places.nowFor(req.tenantKey);
+  if (!now) return res.redirect('/budget');
+  res.send(require('./views/now').nowPage(data, now));
+});
 // Research downloads + the FAQ (search metadata lives in lib/seo.js).
 app.get('/budget.csv', (req, res) => {
   const d = load(req.tenantKey), seo = require('./lib/seo');
@@ -916,6 +923,8 @@ app.get('/places/:slug', (req, res) => {
   const data = load(req.tenantKey);
   const city = places.cityBudget(req.tenantKey, req.params.slug);
   if (!city) return res.status(404).send(notFound(data, 'No budget has been ingested for that city yet — see the index.'));
+  const now = places.nowFor(req.tenantKey);
+  if (now) { city.now = (city.now || []).concat((now.items || []).filter(i => i.place === city.meta.city)); city.now_as_of = city.now_as_of || now.as_of; if (!city.ballot) city.ballot = (now.ballot || []).find(b => b.place === city.meta.city) || null; }
   res.send(cityBudgetPage(data, city));
 });
 

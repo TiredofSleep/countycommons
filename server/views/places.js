@@ -6,18 +6,32 @@ const { layout } = require('./layout');
 // people lives. Same rules as the county money trail: every figure cited.
 
 const cap = v => '$' + Math.round(v).toLocaleString('en-US');
+// A dated, sourced line about what a government is doing now (news, votes, notices).
+const nowItem = (n) => `<li style="margin:6px 0"><span class="src" style="font-variant-numeric:tabular-nums">${esc(n.date || '')}</span> ${esc(n.text)}${n.source && n.source.url ? ` <a class="src" href="${esc(n.source.url)}" rel="noopener">${esc(n.source.label || 'source')} ↗</a>` : ''}</li>`;
+// A measure on the ballot: facts only. This site takes no side and opens no vote on it.
+function ballotBox(b) {
+  if (!b) return '';
+  return `<section><div class="issue" style="display:block;border:2px solid var(--ink)">
+<div class="eyebrow">On the ballot${b.election_date ? ' · ' + esc(b.election_date) : ''}</div>
+<h2 style="margin:4px 0 8px;text-transform:none;letter-spacing:0;font-family:var(--sans)">${esc(b.title)}</h2>
+${b.lead ? `<p>${esc(b.lead)}</p>` : ''}
+${(b.points || []).length ? `<ul style="max-width:70ch;padding-left:22px">${b.points.map(x => `<li style="margin:5px 0">${esc(x)}</li>`).join('')}</ul>` : ''}
+${(b.sources || []).length ? `<p class="src">Sources: ${b.sources.map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(' · ')}</p>` : ''}
+<p class="src" style="margin:8px 0 0"><b>This site takes no side on ballot measures.</b> It shows what the measure is, from the government's own papers and the news, and opens no vote on it. Voters decide.</p>
+</div></section>`;
+}
 const pctOf = (part, whole) => whole ? Math.round((part / whole) * 1000) / 10 : 0;
 
 function placesPage(data, index) {
   const { county } = data;
-  const places = (index.places || []).slice().sort((a, b) => (b.pop || 0) - (a.pop || 0));
+  const places = (index.places || []).slice().sort((a, b) => (b.pop || 0) - (a.pop || 0)); // no populations: keep the listed order
   const ingested = places.filter(p => p.ingested);
 
   const row = (p) => `
 <tr>
   <td>${p.ingested ? `<a href="/places/${esc(p.slug)}"><b>${esc(p.name)}</b></a> <span class="chip c-ok">✓ walk it here</span>` : `<b>${esc(p.name)}</b>`}</td>
   <td class="src">${esc(p.kind)}</td>
-  <td class="num">${(p.pop || 0).toLocaleString('en-US')}</td>
+  <td class="num">${p.pop ? p.pop.toLocaleString('en-US') : '—'}</td>
   <td class="src">${p.budget_url ? `<a href="${esc(p.budget_url)}" rel="noopener">its budget →</a>` : (p.website ? `<a href="${esc(p.website)}" rel="noopener">official site</a>` : '')}</td>
 </tr>`;
 
@@ -28,9 +42,13 @@ function placesPage(data, index) {
   <div class="src">${esc(index.note || '')}</div>
 </header>
 
+${(index.now && index.now.length) ? `<section>
+<h2>What’s happening now <span class="sub">— as of ${esc(index.now_as_of || '')}</span></h2>
+<ul style="max-width:75ch;padding-left:22px;list-style:none">${index.now.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(nowItem).join('')}</ul>
+</section>` : ''}
 ${ingested.length ? `<section>
 <h2>Walk a budget here <span class="sub">— ingested and re-added to the dollar</span></h2>
-${ingested.map(p => `<a class="issue" style="display:block;text-decoration:none;border-left:3px solid var(--accent)" href="/places/${esc(p.slug)}"><b style="font-size:16px">${esc(p.name)}</b> <span class="src">· ${esc(p.kind)} · ${(p.pop || 0).toLocaleString('en-US')} residents · walk the budget →</span></a>`).join('')}
+${ingested.map(p => `<a class="issue" style="display:block;text-decoration:none;border-left:3px solid var(--accent)" href="/places/${esc(p.slug)}"><b style="font-size:16px">${esc(p.name)}</b> <span class="src">· ${esc(p.kind)} ${p.pop ? '· ' + p.pop.toLocaleString('en-US') + ' residents ' : ''}· walk the budget →</span></a>`).join('')}
 </section>` : ''}
 
 <section>
@@ -108,6 +126,13 @@ function cityBudgetPage(data, city) {
   ${m.population ? `<span class="src">· ${m.population.toLocaleString('en-US')} residents (${esc(m.pop_year || '2020')})</span>` : ''}
 </div>
 
+${ballotBox(city.ballot)}
+${(city.now && city.now.length) ? `<section>
+<h2>What’s happening now <span class="sub">— as of ${esc(city.now_as_of || '')}</span></h2>
+<ul style="max-width:75ch;padding-left:22px;list-style:none">${city.now.slice().sort((a, b) => String(b.date).localeCompare(String(a.date))).map(nowItem).join('')}</ul>
+<p class="src">News and public records, newest first. Facts only, each linked to where it came from.</p>
+</section>` : ''}
+
 <section>
 <h2>Where the money goes <span class="sub">— ${esc(m.fiscal_year)}, ${esc(totalLabel)}</span></h2>
 ${depts.map(bar).join('')}
@@ -120,7 +145,7 @@ ${(m.facts && m.facts.length) ? `<section>
 
 <section>
 <h2>Where these numbers come from</h2>
-<p class="src">Every figure is from the <a href="${esc(m.source.url)}" rel="noopener">${esc(m.source.title)}</a>${m.source.page ? ` (${esc(m.source.page)})` : ''}${m.adopted ? `, adopted ${esc(m.adopted)}` : ''}. ${m.source.portal ? `${esc(m.city)} also runs an <a href="${esc(m.source.portal)}" rel="noopener">interactive open-budget portal</a>. ` : ''}This is ${esc(m.city)}'s own budget — set by ${esc(m.governing_body || 'the city')}, not by the county (which no longer governs).${hasOther ? ' The "Other" line is the total minus the pieces shown, so the tree still adds up to the dollar.' : ''}</p>
+<p class="src">Every figure is from the <a href="${esc(m.source.url)}" rel="noopener">${esc(m.source.title)}</a>${m.source.page ? ` (${esc(m.source.page)})` : ''}${m.adopted ? `, adopted ${esc(m.adopted)}` : ''}. ${m.source.portal ? `${esc(m.city)} also runs an <a href="${esc(m.source.portal)}" rel="noopener">interactive open-budget portal</a>. ` : ''}This is ${esc(m.city)}'s own budget — set by ${esc(m.governing_body || 'the city')}, not by the county${m.county_abolished ? ' (which no longer governs)' : ''}.${hasOther ? ' The "Other" line is the total minus the pieces shown, so the tree still adds up to the dollar.' : ''}</p>
 </section>`;
 
   return layout({
@@ -129,4 +154,4 @@ ${(m.facts && m.facts.length) ? `<section>
   });
 }
 
-module.exports = { placesPage, cityBudgetPage };
+module.exports = { placesPage, cityBudgetPage, nowItem, ballotBox };
