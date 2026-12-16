@@ -168,4 +168,17 @@ ${ST.block(c, campId, qrSvg)}</div>`;
   return nv.page({ title: `Delivery packet for ${c.name}: ${title} · County Commons`, description: `Everything to hand in at a ${c.name} meeting, printed together: checklist, petition count, sponsor letter and draft, and agenda request.`, canonical: `https://countycommons.us${base}/paperwork/packet/${campId}`, body: html });
 }
 
-module.exports = { hub, ordinance, agenda, packet };
+// "Make it official" for a county petition: its delivery packet when the ask
+// has a draft ordinance, otherwise the county's paperwork page. Null when the
+// petition isn't tied to one county.
+let TENANTS = null;
+function officialFor(p) {
+  if (!p || !/^(county|city-|school-)/.test(String(p.level || ''))) return null;
+  if (!TENANTS) { TENANTS = new Map(); for (const c of require('../../data/national/counties.json').counties) { TENANTS.set('us:' + c.geoid, c); if (c.site) TENANTS.set(A.tenantOf(c), c); } }
+  const c = TENANTS.get(String(p.tenant)); if (!c) return null;
+  const NET = require('../lib/network'); const base = NET.apex() + '/us/' + c.st.toLowerCase() + '/' + c.slug; // absolute: county sites link here too
+  const camp = p.campaign && withOrdinance().find(x => x.id === p.campaign);
+  return camp ? { href: base + '/paperwork/packet/' + camp.id, packet: true, county: c.name } : { href: base + '/paperwork', packet: false, county: c.name };
+}
+
+module.exports = { hub, ordinance, agenda, packet, officialFor };

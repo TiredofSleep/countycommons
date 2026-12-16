@@ -73,7 +73,7 @@ function commonGround(c, nv, qrSvg) {
 // The trail every petition page shows: what to do next, in order.
 // solutions: { href, count } — the petition's solutions repository, the way
 // forward after signing.
-function trail({ mine, share, print, to, write, how, solutions }) {
+function trail({ mine, share, print, to, write, how, solutions, official }) {
   const step = (n, done, h, inner) => `<li style="margin:0 0 10px"><b>${done ? '✓ ' : ''}${n}. ${h}</b>${inner ? `<br>${inner}` : ''}</li>`;
   const sol = solutions ? `${solutions.count ? `<a href="${esc(solutions.href)}" style="${btn}">See ${solutions.count.toLocaleString('en-US')} solution${solutions.count === 1 ? '' : 's'} →</a> ` : 'No solutions yet. '}<a href="${esc(solutions.href)}/new">Provide a solution</a> <span class="src">Detailed ways to get this done. Read them, approve the best, or post your own.</span>` : '';
   let n = 1;
@@ -83,6 +83,9 @@ ${step(n++, mine, mine ? 'You signed' : 'Sign it', mine ? '' : '<a href="#sign">
 ${solutions ? step(n++, false, 'See solutions', sol) : ''}
 ${step(n++, false, 'Share it', share)}
 ${step(n++, false, 'Print the current count, any time', `<a href="${esc(print)}" style="${btn}">Print the count to hand in →</a> <span class="src">It updates as people sign. No names are printed.</span>`)}
+${official ? step(n++, false, 'Make it official', official.packet
+  ? `<a href="${esc(official.href)}" style="${btn}">Print the delivery packet →</a> <span class="src">One print with everything to hand in: a checklist, the count, a draft for the county to adopt, a letter asking a member to sponsor it, and a request for time on the agenda.</span>`
+  : `<a href="${esc(official.href)}" style="${btn}">Paperwork for ${esc(official.county)} →</a> <span class="src">A request for time on the meeting agenda, a formal letter with the count, and records requests, with where each one goes.</span>`) : ''}
 ${step(n++, false, 'Deliver it', `Hand it to ${esc(to)} at a public meeting or the clerk’s office, and ask for a date stamp.${how ? ` <br><span class="src">${how}</span>` : ""}${write ? ` Or <a href="${esc(write)}">write your own letter with the count printed in</a>.` : ''}`)}
 ${step(n++, false, 'Tell us', '<a href="/us/feedback?kind=add">Tell us you delivered it</a>, and it’s noted on the petition for everyone.')}
 </ol></section>`;

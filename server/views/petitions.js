@@ -215,7 +215,7 @@ ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
   <p class="src" style="margin:0">Your email is never shown. Your name and town are shown only if you check the box above, and only as first name, last initial and town. Nothing is sold or shared. One signature per person.</p>
 </form>`}
 </section>
-${require('./printcount').trail({ mine: !!o.mine, to, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + reqctx.url(`/petitions/${p.id}`) + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=email')}">Email</a>`, print: `/petitions/${p.id}/print`, solutions: { href: `/petitions/${p.id}/solutions`, count: sols.length } })}
+${require('./printcount').trail({ official: require('./paperwork').officialFor(p), mine: !!o.mine, to, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + reqctx.url(`/petitions/${p.id}`) + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=email')}">Email</a>`, print: `/petitions/${p.id}/print`, solutions: { href: `/petitions/${p.id}/solutions`, count: sols.length } })}
 ${o.signed || o.mine ? shareBlock(data, p, goal) : ''}
 <section>
 ${sharedStrip(p)}
