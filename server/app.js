@@ -110,7 +110,7 @@ app.use((req, res, next) => {
       });
     }
     // State and national petitions, signable from every national county page.
-    const usPet =p.match(/^\/us\/petitions\/([a-z0-9-]{3,80})(\/sign|\/print)?$/);
+    const usPet =p.match(/^\/us\/petitions\/([a-z0-9-]{3,80})(\/sign|\/print|\/sheet)?$/);
     if (usPet) {
       const nv = require('./views/national');
       const pet = priorities.getPublic(usPet[1]);
@@ -118,6 +118,13 @@ app.use((req, res, next) => {
       if (!pet || !(['national', 'state'].includes(pet.level) || usCounty)) return res.status(404).send(gatePage('No petition at that address.', '/us'));
       const countyPath = (s) => { const m = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(String(s || '')); return m && nv.countyName(m[1], m[2]) ? m[0] : ''; };
       const here = '/us/petitions/' + pet.id;
+      if (usPet[2] === '/sheet' && req.method === 'GET') {
+        traffic.note('__network__', req); traffic.step('print', req);
+        const home = usCounty ? nv.countyByGeoid(String(pet.tenant).slice(3)) : null;
+        const to = usCounty ? (pet.to || 'the county’s governing body') : pet.level === 'national' ? 'Members of Congress' : `${pet.state} state legislators and the governor`;
+        const place = home ? home.name + ', ' + home.state : pet.level === 'national' ? 'the United States' : pet.state;
+        return res.send(require('./views/paperwork').inkSheetPage(nv, { title: pet.title, to, ask: pet.why.length > 300 ? pet.why.slice(0, 297).replace(/\s+\S*$/, '') + '…' : pet.why, place, link: 'countycommons.us' + here, back: here, canonical: 'https://countycommons.us' + here + '/sheet' }));
+      }
       if (usPet[2] === '/print' && req.method === 'GET') {
         traffic.note('__network__', req); traffic.step('print', req);
         const home = usCounty ? nv.countyByGeoid(String(pet.tenant).slice(3)) : null;

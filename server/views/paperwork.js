@@ -128,6 +128,30 @@ function agenda(c, nv) {
 // The delivery packet: everything to hand in at one meeting, printed together.
 // A checklist, the current count, the sponsor letter and draft, and the agenda
 // request, each starting on its own page.
+// A page for signatures in ink: some clerks and boards give more weight to
+// handwritten names and addresses than to an online count. Rows are blank.
+function inkSheet({ title, to, ask, place, link }) {
+  const rows = Array.from({ length: 15 }, (_, i) => `<tr><td style="width:22px;text-align:right">${i + 1}</td><td></td><td></td><td></td><td></td><td style="width:70px"></td></tr>`).join('');
+  return `<div class="letter pb" style="margin-top:18px">
+<p style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0">Petition · signatures in ink · ${esc(place)}</p>
+<h2 style="font-size:20px;margin:6px 0 8px;text-transform:none;letter-spacing:0;font-family:var(--sans)">${esc(title)}</h2>
+<p style="margin:0 0 4px"><b>To:</b> ${esc(to)}</p>
+${ask ? `<p style="margin:0 0 6px;font-size:14px">${esc(ask)}</p>` : ''}
+<p style="margin:0 0 8px;font-size:14px">We, the undersigned residents of ${esc(place)}, support this petition.</p>
+<table style="width:100%;border-collapse:collapse;font-size:13px" class="ink"><thead><tr><th>#</th><th>Printed name</th><th>Signature</th><th>Street address</th><th>Town and ZIP</th><th>Date</th></tr></thead><tbody>${rows}</tbody></table>
+<p style="font-size:11.5px;margin:6px 0 0">Sign once, on paper or online, not both. Papers handed to officials can become public records, so your name and address may be seen. This petition asks officials to act. It does not put anything on the ballot. Online: ${esc(link)}. Page ___ of ___.</p>
+<style>.ink th,.ink td{border:1px solid #333;padding:0 5px;height:30px;text-align:left}.ink th{height:auto;padding:3px 5px;font-size:12px}</style></div>`;
+}
+// The ink page on its own, for any petition (linked from "Make it official").
+function inkSheetPage(nv, o) {
+  return nv.page({ title: `Signatures in ink: ${o.title} · County Commons`, description: `A printable page for collecting signatures in ink for the petition “${o.title}”.`, canonical: o.canonical, body: `${RV.PRINT_CSS}<style>@media print{.letter{position:static}}</style>
+<header class="page"><div class="eyebrow">${esc(o.place)} · signatures in ink</div>
+<h1>A page for signatures in ink</h1>
+<div class="src" style="font-size:15px">Print as many pages as you need. Fill in the page numbers, then hand them in with the printed count. Use your browser’s Print command; only the page prints.</div>
+<p style="margin-top:10px"><button type="button" data-print hidden style="font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 18px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Print the page</button> <a href="${esc(o.back)}" style="${btn}">← Back to the petition</a></p></header>
+<section>${inkSheet(o).replace('class="letter pb" style="margin-top:18px"', 'class="letter"')}</section>` });
+}
+
 function packet(c, nv, campId, qrSvg) {
   const x = withOrdinance().find(y => y.id === campId); if (!x || !A.byId(x.id)) return null;
   const base = `/us/${c.st.toLowerCase()}/${c.slug}`, S = nv.stateName(c.st);
@@ -142,7 +166,7 @@ function packet(c, nv, campId, qrSvg) {
   const cover = `<div class="letter">
 <p style="font-size:13px;letter-spacing:.06em;text-transform:uppercase;margin:0">Delivery packet · ${esc(c.name)}, ${esc(S)} · printed ${today}</p>
 <h2 style="font-size:22px;margin:6px 0 10px;text-transform:none;letter-spacing:0;font-family:var(--sans)">${esc(title)}</h2>
-<p><b>What’s in this packet:</b> (1) this checklist, (2) the petition count, (3) a letter asking a ${esc(member(c.st))} to sponsor the draft, with the draft ${esc(require('../lib/civiclaw').acts(c.st))}, (4) a request for time on the agenda.</p>
+<p><b>What’s in this packet:</b> (1) this checklist, (2) the petition count, (3) a page for signatures in ink, (4) a letter asking a ${esc(member(c.st))} to sponsor the draft, with the draft ${esc(require('../lib/civiclaw').acts(c.st))}, (5) a request for time on the agenda.</p>
 <p><b>Before the meeting:</b> send or hand the agenda request to the ${esc(chair(c.st))} a week or more ahead. Give the sponsor letter and draft to a ${esc(member(c.st))} you know, or to each of them.</p>
 <p><b>At the meeting:</b> bring one copy of the count and the draft for each member and one for the clerk. Ask the clerk to date-stamp your copy. Keep it.</p>
 ${L && L.comment ? `<p><b>Speaking in ${esc(S)}:</b> ${esc(L.comment.text)}</p>` : ''}
@@ -162,9 +186,9 @@ ${ST.block(c, campId, qrSvg)}</div>`;
   const html = `${RV.PRINT_CSS}<style>@media print{.letter{position:static}.pb{page-break-before:always}}</style>
 <header class="page"><div class="eyebrow">${esc(c.name)} · delivery packet</div>
 <h1>Everything to hand in: ${esc(title)}</h1>
-<div class="src" style="font-size:15px">One print: a checklist, the current count, the sponsor letter and draft, and the agenda request, each on its own page. Use your browser’s Print command; only the pages print. The count updates every time you print.</div>
+<div class="src" style="font-size:15px">One print: a checklist, the current count, a page for signatures in ink, the sponsor letter and draft, and the agenda request, each on its own page. Use your browser’s Print command; only the pages print. The count updates every time you print.</div>
 <p style="margin-top:10px"><button type="button" data-print hidden style="font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 18px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Print the packet</button> <a href="${base}/paperwork" style="${btn}">← All paperwork for ${esc(c.name)}</a></p></header>
-<section>${cover}${count}${ord.replace('<div class="letter">', '<div class="letter pb" style="margin-top:18px">')}${ag.replace('<div class="letter">', '<div class="letter pb" style="margin-top:18px">')}</section>`;
+<section>${cover}${count}${inkSheet({ title, to: A.addressee(c).replace(/^the /, 'The '), ask: '', place: c.name + ', ' + S, link: 'countycommons.us' + base + '/ask/' + campId })}${ord.replace('<div class="letter">', '<div class="letter pb" style="margin-top:18px">')}${ag.replace('<div class="letter">', '<div class="letter pb" style="margin-top:18px">')}</section>`;
   return nv.page({ title: `Delivery packet for ${c.name}: ${title} · County Commons`, description: `Everything to hand in at a ${c.name} meeting, printed together: checklist, petition count, sponsor letter and draft, and agenda request.`, canonical: `https://countycommons.us${base}/paperwork/packet/${campId}`, body: html });
 }
 
@@ -178,7 +202,8 @@ function officialFor(p) {
   const c = TENANTS.get(String(p.tenant)); if (!c) return null;
   const NET = require('../lib/network'); const base = NET.apex() + '/us/' + c.st.toLowerCase() + '/' + c.slug; // absolute: county sites link here too
   const camp = p.campaign && withOrdinance().find(x => x.id === p.campaign);
-  return camp ? { href: base + '/paperwork/packet/' + camp.id, packet: true, county: c.name } : { href: base + '/paperwork', packet: false, county: c.name };
+  const sheet = String(p.tenant).startsWith('us:') ? NET.apex() + '/us/petitions/' + p.id + '/sheet' : null;
+  return camp ? { href: base + '/paperwork/packet/' + camp.id, packet: true, county: c.name, sheet } : { href: base + '/paperwork', packet: false, county: c.name, sheet };
 }
 
-module.exports = { hub, ordinance, agenda, packet, officialFor };
+module.exports = { hub, ordinance, agenda, packet, officialFor, inkSheet, inkSheetPage };
