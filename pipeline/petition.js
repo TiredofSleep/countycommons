@@ -12,6 +12,7 @@
 //   node pipeline/petition.js remove <id>                # take a petition down (spam, a bright-line problem)
 //   node pipeline/petition.js seed-solution <id>         # copy its curated "A way forward" into its solutions repository
 //   node pipeline/petition.js solution-remove <sid>      # take a posted solution down (spam, a bright-line problem)
+//   node pipeline/petition.js issue-solution-junk [--apply]  # list (then remove) issue solutions that fail the junk screen
 const P = require('../server/priorities');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const [cmd, id, ...rest] = process.argv.slice(2);
@@ -72,6 +73,14 @@ ${k.names.length ? `<table><thead><tr><th>Name</th><th>Town</th></tr></thead><tb
   const src = (p.solution.src || []).map(x => `${x.label || x.url} (${x.url})`).join(' · ');
   const r = S.postForPetition({ petition_id: id, title: '', description: p.solution.text + (src ? '\n\nSources: ' + src : ''), shown_name: 'County Commons' });
   console.log(r.id ? `Posted to the repository as ${r.id}.` : `Not posted: ${r.error}${r.flags ? ' (' + r.flags.join(', ') + ')' : ''}.`);
+} else if (cmd === 'issue-solution-junk') {
+  // Solutions filed under issue questions before they had a junk screen (Oct-Nov 2026 bots).
+  const S = require('../server/solutions'); const spam = require('../server/lib/spam');
+  const bad = S.listAll().map(x => S.get(x.id)).filter(x => x && !x.curated && x.status === 'open' && spam.issueSolutionProblem(x.title, x.summary));
+  for (const x of bad) console.log(x.id, '|', x.tenant, '|', JSON.stringify(x.title).slice(0, 40));
+  if (id !== '--apply') { console.log(bad.length + ' would be removed. Add --apply to remove them.'); process.exit(0); }
+  for (const x of bad) S.remove(x.id); // each logged to the public chain as solution-removed
+  console.log('Removed ' + bad.length + ' junk issue solutions.');
 } else if (cmd === 'solution-remove') {
   const S = require('../server/solutions');
   const sol = S.getPetitionSolution(id);

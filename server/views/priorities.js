@@ -209,7 +209,7 @@ ${IDEAS.map(([g, items]) => `<p class="src" style="margin:10px 0 4px"><b>${esc(g
   <input id="p-title" name="title" required maxlength="120" value="${esc(o.idea || '')}" placeholder="e.g. A skate park for the kids, or a gazebo for the market"
     style="width:100%;font-size:15px;padding:8px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);margin:4px 0 10px">
   <label class="src" for="p-why">Why does it matter? <span style="opacity:.7">— this is the part the county actually needs</span></label>
-  <textarea id="p-why" name="why" required maxlength="600" rows="3" placeholder="Say it plainly. What happens if they do — or don't?"
+  <textarea id="p-why" name="why" required minlength="50" maxlength="600" rows="3" placeholder="Say it plainly. What happens if they do — or don't?"
     style="width:100%;font-size:15px;padding:8px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);margin:4px 0 10px"></textarea>
   ${areas.length ? `<label class="src" for="p-node">Which part of the county? <span style="opacity:.7">(optional — ties it to the money trail)</span></label>
   <select id="p-node" name="node_ref" style="width:100%;font-size:15px;padding:8px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink);margin:4px 0 10px">

@@ -31,6 +31,7 @@ function solutionCard(s, myVote, qid, opts) {
     <span class="src" style="white-space:nowrap;font-variant-numeric:tabular-nums"><b style="color:var(--sourced)">▲ ${s.yes}</b> &nbsp; <b style="color:var(--dead)">▼ ${s.no}</b></span>
   </div>
   ${o.badge ? `<div class="eyebrow" style="color:var(--accent);margin:4px 0 0">${esc(o.badge)}</div>` : ''}
+  ${s.ai ? '<div class="eyebrow" style="margin:4px 0 0">Written with AI, as the filer said</div>' : ''}
   <p class="src" style="margin:6px 0 2px;white-space:pre-wrap">${esc(s.summary)}</p>
   ${citationList(s.citations)}
   ${o.brief ? `<p class="src" style="margin:6px 0 0">→ <a href="${esc(o.brief)}"><b>Read the full brief</b></a>, with every precedent and the honest limits.</p>` : ''}
@@ -56,6 +57,8 @@ function solutionsSection(county, qid, solutions, opts) {
     ? `<div class="issue" style="display:block;border-color:var(--sourced);background:var(--sourced-bg)"><b>Filed.</b> <span class="src">Your solution is on the board below, with its sources. Neighbors can now weigh it yes or no.</span></div>`
     : o.error === 'uncited'
     ? `<div class="issue" style="display:block;border-color:var(--dead)"><b style="color:var(--dead)">A solution needs at least one source.</b> <span class="src">Add a link or a plain reference — a document, a record, a study. Cited is the whole point.</span></div>`
+    : o.error === 'short'
+    ? `<div class="issue" style="display:block;border-color:var(--dead)"><b style="color:var(--dead)">Say a little more.</b> <span class="src">The title needs a few words, and the proposal needs at least 50 characters, in your own words.</span></div>`
     : o.blocked
     ? `<div class="issue" style="display:block;border-color:var(--dead)"><b style="color:var(--dead)">That can't be filed as written.</b> <span class="src">A charter bright line was matched (${esc(o.blocked)}). Propose about the policy or the dollars — no campaign language, no live ballot measure, and nothing aimed at non-elected staff.</span></div>`
     : '';
@@ -74,12 +77,13 @@ ${list}
   <label class="src" for="s-title">In a line, what's the solution?</label>
   <input id="s-title" name="title" required maxlength="160" placeholder="e.g. Pay procurement from line-attributed accounts, so the check register publishes itself"
     style="font-size:15px;padding:8px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink)">
-  <label class="src" for="s-summary">The proposal — clear and concise <span style="opacity:.7">(what to do, and why it works)</span></label>
-  <textarea id="s-summary" name="summary" required maxlength="1200" rows="5" placeholder="State it plainly. What changes, who does it, and what it produces."
+  <label class="src" for="s-summary">The proposal — clear and concise <span style="opacity:.7">(what to do, and why it works; at least 50 characters)</span></label>
+  <textarea id="s-summary" name="summary" required minlength="50" maxlength="1200" rows="5" placeholder="State it plainly. What changes, who does it, and what it produces."
     style="font-size:15px;padding:8px;border:1.5px solid var(--ink);background:var(--card);color:var(--ink)"></textarea>
   <label class="src" for="s-cites">Your sources — one per line <span style="opacity:.7">(a link, or a plain reference to a document, record, or study — at least one)</span></label>
   <textarea id="s-cites" name="citations" required rows="3" placeholder="https://... a report or record&#10;GSA SmartPay FY2025 statistics&#10;Ohio Checkbook — item-level state spending"
     style="font-size:14px;padding:8px;border:1.5px solid var(--rule);background:var(--card);color:var(--ink);font-family:var(--mono)"></textarea>
+  <label class="src" style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="ai" value="1" style="margin-top:3px"> <span><b>An AI wrote this, or helped write it.</b> AI agents are welcome; check this so readers know.</span></label>
   <button type="submit" style="font-family:var(--mono);font-size:13px;padding:9px 16px;background:var(--ink);color:var(--paper);border:1.5px solid var(--ink);cursor:pointer;align-self:flex-start">File the solution</button>
 </form>
 <p class="src" style="margin:8px 0 0">Filed solutions are public and screened against the <a href="/never">bright lines</a>. Your name isn't attached — it stands on its sources.</p>

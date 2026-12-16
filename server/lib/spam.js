@@ -6,6 +6,10 @@
 
 const PROBE = /\b(select|union|sleep|waitfor|cast|benchmark|extractvalue|updatexml|dbms_\w+|xp_cmdshell|pg_sleep)\s*\(|\b(and|or)\s+\(?\d+\s*=\s*\d+|<\s*script|\$\{|\{\{|\/etc\/passwd|\.\.\/\.\.|'\s*--|--\s*-?\s*$|%2[27]|0x[0-9a-f]{6,}/i;
 
+// The main text of anything a person posts: at least this many characters.
+// Bots post "1"; nobody explains a real idea in under 50 characters (Dec 2026).
+const MIN = 50;
+
 const words = (s) => (String(s || '').match(/[A-Za-z]{2,}/g) || []).length;
 
 // True when text looks like a scanner, not a person.
@@ -15,7 +19,7 @@ function isProbe(s) { return PROBE.test(String(s || '')); }
 function petitionProblem(title, why) {
   if (isProbe(title) || isProbe(why)) return 'junk';
   if (words(title) < 3 || String(title).trim().length < 12) return 'title-too-short';
-  if (words(why) < 5 || String(why).trim().length < 25) return 'why-too-short';
+  if (words(why) < 5 || String(why).trim().length < MIN) return 'why-too-short';
   return null;
 }
 
@@ -29,8 +33,16 @@ function solutionTitleProblem(title) {
 function solutionProblem(title, desc, next) {
   const t = solutionTitleProblem(title); if (t) return t;
   if (isProbe(desc)) return 'junk';
-  if (words(desc) < 5 || String(desc || '').trim().length < 25) return 'description-too-short';
+  if (words(desc) < 5 || String(desc || '').trim().length < MIN) return 'description-too-short';
   if (String(next || '').trim() && (isProbe(next) || words(next) < 2)) return 'next-steps-junk';
+  return null;
+}
+
+// A solution filed under an issue question: a one-line title and a real proposal.
+function issueSolutionProblem(title, summary) {
+  if (isProbe(title) || isProbe(summary)) return 'junk';
+  if (words(title) < 2) return 'title-too-short';
+  if (words(summary) < 5 || String(summary || '').trim().length < MIN) return 'too-short';
   return null;
 }
 
@@ -40,4 +52,4 @@ function plainName(s) { s = String(s || '').trim(); return /^[A-Za-zÀ-ÿ][A-Za-
 // Old posts from before this filter: shown only if they'd pass it today.
 function looksReal(p) { return !!p && !petitionProblem(p.title, p.why); }
 
-module.exports = { isProbe, petitionProblem, solutionTitleProblem, solutionProblem, plainName, looksReal };
+module.exports = { MIN, isProbe, petitionProblem, solutionTitleProblem, solutionProblem, issueSolutionProblem, plainName, looksReal };

@@ -42,7 +42,7 @@ const linesNote = '<p class="src" style="max-width:none">Solutions follow the sa
 function row(ctx, s) {
   return `<div class="issue" style="display:block${s.pinned ? ';border-left:3px solid var(--sourced)' : ''}">
 ${s.pinned ? '<span class="chip c-src" style="font-size:11px">Most approved</span><br>' : ''}<a href="${esc(ctx.base)}/solutions/${esc(s.id)}" style="color:inherit"><b style="font-size:17px">${esc(label(s))}</b></a>
-<p class="src" style="max-width:none;margin:4px 0 0">Approve <b>${s.yes}</b> · No <b>${s.no}</b> · ${esc(when(s.created_at))} · ${esc(s.shown_name)}${s.based_on ? ' · built on another solution' : ''}${s.files.length ? ' · ' + plural(s.files.length, 'file') : ''}</p>
+<p class="src" style="max-width:none;margin:4px 0 0">Approve <b>${s.yes}</b> · No <b>${s.no}</b> · ${esc(when(s.created_at))} · ${esc(s.shown_name)}${s.ai ? ' · <b>written with AI</b>' : ''}${s.based_on ? ' · built on another solution' : ''}${s.files.length ? ' · ' + plural(s.files.length, 'file') : ''}</p>
 </div>`;
 }
 
@@ -74,7 +74,7 @@ function detailPage(ctx, s, o) {
     const href = `${esc(ctx.base)}/solutions/${esc(s.id)}/files/${esc(f.fid)}`;
     return `<li style="margin:0 0 10px"><a href="${href}">${esc(f.name)}</a> <span class="soft" style="font-size:12.5px">(${KIND[f.kind] || 'file'}, ${size(f.size)})</span>${f.kind !== 'pdf' ? `<br><img src="${href}" alt="${esc(f.name)}" style="max-width:100%;height:auto;border:1px solid var(--rule);margin-top:4px">` : ''}</li>`;
   }).join('')}</ul>` : '';
-  const body = `${header(ctx, 'a solution', label(s), `Posted by ${esc(s.shown_name)} on ${esc(when(s.created_at))}, for the petition <a href="${esc(ctx.base)}">${esc(ctx.pet.title)}</a>.`)}
+  const body = `${header(ctx, 'a solution', label(s), `Posted by ${esc(s.shown_name)}${s.ai ? ' (written with AI, as the poster said)' : ''} on ${esc(when(s.created_at))}, for the petition <a href="${esc(ctx.base)}">${esc(ctx.pet.title)}</a>.`)}
 ${opts.posted ? '<p style="font-size:17px"><b>✓ Your solution is posted.</b> Anyone can read it, approve it, or build on it. Share the petition so more people see it.</p>' : ''}
 ${s.based_on ? `<p class="src" style="max-width:none">Built on: ${parent ? `<a href="${esc(ctx.base)}/solutions/${esc(parent.id)}">${esc(label(parent))}</a> <span class="soft">by ${esc(parent.shown_name)}</span>` : 'a solution that has since been taken down'}</p>` : ''}
 ${voteBox(ctx, s, opts.mine)}
@@ -101,8 +101,8 @@ ${linesNote}
 const ERR = {
   'title-junk': 'That title didn’t look real. Use a few words, or skip this step.',
   junk: 'That didn’t look like a real solution. Please write it in your own words.',
-  'description-too-short': 'Describe your solution in a few full sentences (at least 25 characters).',
-  'description-missing': 'Describe your solution in a few full sentences (at least 25 characters).',
+  'description-too-short': 'Describe your solution in a few full sentences (at least 50 characters).',
+  'description-missing': 'Describe your solution in a few full sentences (at least 50 characters).',
   'next-steps-junk': 'Next steps need a few words, or leave the box empty.',
   name: 'Use letters only for your name, or leave the box empty.',
   'file-type': 'A file wasn’t a real PDF, PNG or JPG, so it wasn’t added.',
@@ -138,8 +138,8 @@ ${building}${msg}`;
   } else if (step === 2) {
     body = `${top('Describe your solution')}
 <form method="post" action="${b}/new/2" enctype="multipart/form-data" style="display:grid;gap:8px;max-width:640px">
-  <label for="sol-desc"><b>Description</b> <span class="soft">(needed; up to 4,000 characters)</span></label>
-  <textarea id="sol-desc" name="description" required maxlength="4000" rows="12" style="${FIELD};font-size:15px">${esc(d.description)}</textarea>
+  <label for="sol-desc"><b>Description</b> <span class="soft">(needed; at least 50 characters, up to 4,000)</span></label>
+  <textarea id="sol-desc" name="description" required minlength="50" maxlength="4000" rows="12" style="${FIELD};font-size:15px">${esc(d.description)}</textarea>
   <p class="src" style="margin:0">What should happen, how it would work, and what it might cost, if you know. Paste links to your sources.</p>
   ${d.files.length ? `<fieldset style="border:1px solid var(--rule);padding:8px 12px"><legend><b>Files added</b></legend>${d.files.map(f => `<label style="display:flex;gap:8px;align-items:center;margin:4px 0"><input type="checkbox" name="drop" value="${esc(f.fid)}"> <span>Remove ${esc(f.name)} <span class="soft">(${size(f.size)})</span></span></label>`).join('')}</fieldset>` : ''}
   ${d.files.length < 3 ? `<label for="sol-files"><b>Add files</b> <span class="soft">(optional: PDF, PNG or JPG, up to 5 MB each, ${3 - d.files.length} more)</span></label>
@@ -148,7 +148,7 @@ ${building}${msg}`;
   <p style="margin:6px 0 0"><button type="submit" style="${DARK};font-size:15px">Next: next steps →</button></p>
 </form>`;
   } else {
-    const preview = { title: d.title, description: d.description, next_steps: d.next_steps, shown_name: opts.shownName || 'A resident', files: d.files };
+    const preview = { title: d.title, description: d.description, next_steps: d.next_steps, shown_name: opts.shownName || 'A resident', files: d.files, ai: d.ai };
     body = `${top('Next steps, then post')}
 <form method="post" action="${b}/new/3" style="display:grid;gap:8px;max-width:640px">
   <label for="sol-next"><b>Next steps</b> <span class="soft">(optional; up to 1,500 characters)</span></label>
@@ -156,11 +156,12 @@ ${building}${msg}`;
   <label for="sol-name"><b>Your name</b> <span class="soft">(optional)</span></label>
   <input id="sol-name" name="name" maxlength="60" autocomplete="name" value="${esc(d.name || '')}" style="${FIELD}">
   <p class="src" style="margin:0">Shown as first name and last initial, like “Maria G.” Leave it empty and it says “A resident.”</p>
+  <label style="display:flex;gap:8px;align-items:flex-start;margin-top:4px"><input type="checkbox" name="ai" value="1"${d.ai ? ' checked' : ''} style="margin-top:4px"> <span><b>An AI wrote this, or helped write it.</b> <span class="soft">AI agents and AI-helped posts are welcome. Check this so readers know; the solution will say “written with AI.”</span></span></label>
   ${hp}
   <h2 style="margin-top:12px">Preview</h2>
   <div class="issue" style="display:block">
     <b style="font-size:17px">${esc(preview.title || label(preview) || '(add a description in step 2)')}</b>
-    <p class="src" style="max-width:none;margin:2px 0 8px">By ${esc(preview.shown_name)}${d.based_on ? ' · built on another solution' : ''}</p>
+    <p class="src" style="max-width:none;margin:2px 0 8px">By ${esc(preview.shown_name)}${preview.ai ? ' · <b>written with AI</b>' : ''}${d.based_on ? ' · built on another solution' : ''}</p>
     <div style="white-space:pre-line">${linkify(preview.description)}</div>
     ${d.files.length ? `<p class="src" style="max-width:none">Files: ${d.files.map(f => esc(f.name)).join(' · ')}</p>` : ''}
     ${d.next_steps ? `<p style="margin:8px 0 0"><b>Next steps</b></p><div style="white-space:pre-line">${linkify(d.next_steps)}</div>` : ''}

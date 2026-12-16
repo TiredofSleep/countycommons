@@ -50,12 +50,14 @@ function parseCitations(raw) {
 
 // File a solution under a question. Returns { id } or { error, flags? }.
 // Publishes immediately (like priorities) — bright-line hit is a hard stop.
-function file({ tenant, question_id, title, summary, citations, participant, county }) {
+function file({ tenant, question_id, title, summary, citations, participant, county, ai }) {
   title = String(title || '').trim().slice(0, 160);
   summary = String(summary || '').trim().slice(0, 1200);
   const cites = parseCitations(citations);
   if (!title || !summary) return { error: 'missing' };
   if (!cites.length) return { error: 'uncited' };
+  const junk = require('./lib/spam').issueSolutionProblem(title, summary);
+  if (junk) return { error: junk };
 
   const text = title + ' ' + summary;
   const flags = require('./submissions').screen(text, county);
@@ -68,6 +70,7 @@ function file({ tenant, question_id, title, summary, citations, participant, cou
   s.solutions[id] = {
     id, tenant, question_id: String(question_id || '').slice(0, 80),
     title, summary, citations: cites,
+    ai: !!ai, // the filer said an AI wrote it or helped
     created_at: now,
     // Votes are a map of token -> 'yes' | 'no'. The filer is not auto-counted;
     // filing a proposal isn't the same as voting for it.
@@ -125,7 +128,7 @@ function listFor(tenant, question_id) {
       const t = tallyOf(s);
       return {
         id: s.id, title: s.title, summary: s.summary, citations: s.citations || [],
-        created_at: s.created_at, yes: t.yes, no: t.no, net: t.net, total: t.total
+        ai: !!s.ai, created_at: s.created_at, yes: t.yes, no: t.no, net: t.net, total: t.total
       };
     })
     .sort((a, b) => b.net - a.net || b.yes - a.yes || String(b.created_at).localeCompare(String(a.created_at)));
@@ -262,6 +265,7 @@ function postForPetition(d, county) {
     files: (d.files || []).filter(f => f && FID_RE.test(f.fid) && KINDS_OF_FILE[f.kind]).slice(0, LIMITS.files),
     based_on: parent,
     shown_name: String(d.shown_name || '').slice(0, 40) || null,
+    ai: !!d.ai, // the poster said an AI wrote it or helped
     created_at: new Date().toISOString(),
     status: 'open',
     // participant token -> 'yes' | 'no'. Private; only counts are shown.
@@ -282,7 +286,7 @@ function publicOf(sol) {
   return {
     id: sol.id, petition_id: sol.petition_id, title: sol.title, description: sol.description, next_steps: sol.next_steps,
     files: (sol.files || []).map(f => ({ fid: f.fid, name: f.name, type: f.type, kind: f.kind, size: f.size })),
-    based_on: sol.based_on || null, shown_name: sol.shown_name || 'A resident', created_at: sol.created_at, yes: t.yes, no: t.no
+    based_on: sol.based_on || null, shown_name: sol.shown_name || 'A resident', ai: !!sol.ai, created_at: sol.created_at, yes: t.yes, no: t.no
   };
 }
 function getPetitionSolution(sid) {
@@ -348,7 +352,7 @@ function getDraft(participant, pid) {
   if (!participant) return null;
   return readJson(DSTORE, () => ({ drafts: {} })).drafts[dKey(participant, pid)] || null;
 }
-function blankDraft(pid) { return { petition_id: pid, title: '', description: '', next_steps: '', name: '', files: [], based_on: null }; }
+function blankDraft(pid) { return { petition_id: pid, title: '', description: '', next_steps: '', name: '', ai: false, files: [], based_on: null }; }
 // Start fresh, or prefilled from another solution (its text, and copies of its files).
 // A draft to show on a GET, without saving anything: crawlers follow the
 // "Provide a solution" and "Modify" links, so a draft is only stored once a step is submitted.
@@ -380,6 +384,7 @@ function saveDraft(participant, pid, patch) {
   const c = clip({ ...x, ...patch });
   Object.assign(x, c);
   if (patch.name !== undefined) x.name = String(patch.name || '').trim().slice(0, 60);
+  if (patch.ai !== undefined) x.ai = !!patch.ai;
   if (patch.drop && patch.drop.length) { x.files = x.files.filter(f => { if (patch.drop.includes(f.fid)) { dropFile(f); return false; } return true; }); }
   const room = Math.max(0, LIMITS.files - x.files.length);
   const add = patch.add || [];

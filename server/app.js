@@ -1315,12 +1315,13 @@ app.post('/issues/:id/solutions', writeLimit, express.urlencoded({ extended: fal
   const b = req.body || {};
   const r = require('./solutions').file({
     tenant: req.tenantKey, question_id: draft.id,
-    title: b.title, summary: b.summary, citations: b.citations,
+    title: b.title, summary: b.summary, citations: b.citations, ai: b.ai === '1',
     participant, county: data.county
   });
   const back = `/issues/${encodeURIComponent(draft.id)}`;
   if (r.error === 'bright-line') return res.redirect(back + '?solblocked=' + encodeURIComponent((r.flags || []).join(', ')) + '#file');
   if (r.error === 'uncited') return res.redirect(back + '?solerr=uncited#file');
+  if (r.error && r.error !== 'missing') return res.redirect(back + '?solerr=short#file');
   if (r.error) return res.redirect(back + '#file');
   res.redirect(back + '?filed=1#solutions');
 });
@@ -1620,11 +1621,11 @@ function petitionSolutions(req, res, next, ctx) {
         }
         // Step 3: next steps, the optional name, then post.
         const name = String(b.name || '').trim();
-        const { draft: d } = SOL.saveDraft(participant, pet.id, { next_steps: b.next_steps, name });
+        const { draft: d } = SOL.saveDraft(participant, pet.id, { next_steps: b.next_steps, name, ai: b.ai === '1' });
         if (name && !spam.plainName(name)) return go(3, ['name']);
         if (b.go !== 'post') return go(3);
         if (!d.description) return go(2, ['description-missing']);
-        const r = SOL.postForPetition({ petition_id: pet.id, title: d.title, description: d.description, next_steps: d.next_steps, files: d.files, based_on: d.based_on, shown_name: name ? priorities.shownName(name) : null }, county);
+        const r = SOL.postForPetition({ petition_id: pet.id, title: d.title, description: d.description, next_steps: d.next_steps, files: d.files, based_on: d.based_on, ai: d.ai, shown_name: name ? priorities.shownName(name) : null }, county);
         if (r.error === 'bright-line') return go(3, [], '?blocked=' + encodeURIComponent((r.flags || []).join(', ')));
         if (r.error === 'title-junk') return go(1, [r.error]);
         if (r.error === 'next-steps-junk') return go(3, [r.error]);

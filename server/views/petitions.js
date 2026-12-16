@@ -109,7 +109,7 @@ function card(data, p, places, mine) {
 }
 
 function startForm(data, lvl, opts) {
-  const err = { 'title-too-short': 'Say what you’re asking for in a full sentence — at least a few words.', 'why-too-short': 'Add a sentence or two about why it matters to you.', junk: 'That didn’t look like a real petition.', missing: 'Both boxes are needed.' }[opts.error] || '';
+  const err = { 'title-too-short': 'Say what you’re asking for in a full sentence — at least a few words.', 'why-too-short': 'Add a sentence or two about why it matters to you (at least 50 characters).', junk: 'That didn’t look like a real petition.', missing: 'Both boxes are needed.' }[opts.error] || '';
   return `
 <section id="start">
 <h2>Start a petition</h2>
@@ -120,7 +120,7 @@ ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
   <label><b>We ask ${esc(addressee(data, lvl))} to:</b><br>
     <input name="title" required maxlength="120" value="${esc(opts.idea || '')}" placeholder="publish the check register online every month" style="width:100%;font-size:16px;padding:8px"></label>
   <label><b>Why it matters</b><br>
-    <textarea name="why" required maxlength="600" rows="4" placeholder="What it would change for your family, your street, or your town." style="width:100%;font-size:15px;padding:8px"></textarea></label>
+    <textarea name="why" required minlength="50" maxlength="600" rows="4" placeholder="What it would change for your family, your street, or your town." style="width:100%;font-size:15px;padding:8px"></textarea></label>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 18px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Start the petition</button>
   <p class="src" style="margin:0">You’ll be its first signer — next you add your name and town. Aim it at a decision these officials can actually make. Not sure which level? Pick it above: county, a city or town, the state, or the nation.</p>
