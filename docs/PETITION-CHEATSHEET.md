@@ -62,6 +62,7 @@ node pipeline/petition.js solution <id> <file.json|clear>
 node pipeline/petition.js seed-solution <id>             # copy the curated box into the repository
 node pipeline/petition.js solution-remove <sid>
 node pipeline/petition.js founder-sign                   # sign Brayden on every open petition he started
+node pipeline/petition.js issue-solution-junk [--apply]  # list, then remove, issue solutions that fail the junk screen
 ```
 
 There is no sign-in and no web admin. Every change goes in `data/activity-log.jsonl`, the public append-only log.
@@ -78,6 +79,8 @@ There is no sign-in and no web admin. Every change goes in `data/activity-log.js
 
 - **Opinions live only in petitions and solutions, attributed.** Everything else is a fact with a source.
 - **Charter screens run on every petition and solution:** no campaigning for or against candidates, no votes on races or live ballot measures, nothing naming non-elected staff.
+- **50-character minimum** on the main text of every post (petition reason, solution description, issue-solution proposal): `MIN` in `server/lib/spam.js`. Titles can be shorter.
+- **AI may post, honestly.** Both kinds of solution have an "An AI wrote this, or helped write it" box; checked, the solution says "written with AI". AI is welcome; hiding it isn't.
 - **Junk bots post "1" and SQL probes.** The screens in `server/lib/spam.js` reject them, and `remove` / `solution-remove` clean up anything that gets past.
 - **Real-people signal:** count phone views and `signed` steps in `/traffic`, not total hits. Most hits are crawlers.
 - **Messages:** Claude drafts and Brayden sends. No AI removes anything on its own.
