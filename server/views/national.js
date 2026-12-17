@@ -647,7 +647,7 @@ ${results}
 <section id="shared">
 <h2>Shared petitions</h2>
 ${table('national', 'To Congress')}
-${table('state', 'To state lawmakers — open in every state')}
+${table('state', 'To state lawmakers')}
 ${table('county', 'To county officials — open in every county with a site')}
 <p class="src">Find your county’s page at <a href="/us">countycommons.us/us</a> to sign one from there; signatures are counted by county.</p>
 </section>`;

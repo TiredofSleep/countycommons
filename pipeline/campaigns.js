@@ -93,6 +93,7 @@ for (const camp of C.campaigns) {
     let states = Object.keys(byState);
     try { states = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'national', 'counties.json'), 'utf8')).states).map(s => s.name); } catch (e) { /* sites only */ }
     for (const state of states) {
+      if (camp.only && !camp.only.includes(state)) continue; // opened state by state, after each is checked
       const x = byState[state] || { key: '__us__', county: { name: state, state } };
       make(camp, { tenant: x.key, county: x.county, level: 'state', state });
     }

@@ -975,6 +975,72 @@
           ]
         ]
       }
+    },
+    {
+      "id": "state-tax-refund-notice",
+      "level": "state",
+      "only": [
+        "Arkansas"
+      ],
+      "_note": "Arkansas only for now. Before opening it in other states, check each state: Nebraska, Georgia, Texas and Missouri already do part of this (see best), so the ask there would be different.",
+      "title": "Stop surprise sales tax clawbacks from counties and cities in {state}",
+      "why": "When a business claims Arkansas sales tax back, the state takes the local share out of the county or city’s next monthly payment. We found no Arkansas law that requires a warning first or limits how much can be taken at once. In July 2026 Clark County learned it owed the state about $1.3 million for a rebate a business had claimed; a later report put it at $1.6 million. That is a fifth or more of the county’s general fund, and the county gave no raises for 2027. Bentonville lost $4.5 million the same way in 2025. The Association of Arkansas Counties says counties paid about $40.7 million in these rebates in 2023, and that Arkansas is the only state where local governments alone pay for them. Nebraska and Georgia already warn local governments about large refunds, and Nebraska lets them repay over 12 months. We ask {state} lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years covered and the kind of tax break; (2) let it repay a large refund over at least 12 months; (3) have the state share the cost; and (4) let big buyers take the $2,500 local tax limit when they pay, through a direct pay permit, instead of claiming it back later.",
+      "src": [
+        {
+          "url": "https://arkadelphian.com/2026/07/14/1-3m-owed-to-state-nothing-to-fret-over-county-judge-tells-justices/",
+          "label": "Southern Standard, July 14, 2026: $1.3M owed to state"
+        },
+        {
+          "url": "https://arkadelphian.com/2026/11/11/tucker-reflects-on-decade-as-top-clark-county-official/",
+          "label": "Southern Standard, Nov. 11, 2026: $1.6M"
+        },
+        {
+          "url": "https://codes.findlaw.com/ar/title-26-taxation/ar-code-sect-26-52-523/",
+          "label": "Ark. Code § 26-52-523 ($2,500 local tax rebate)"
+        },
+        {
+          "url": "https://codes.findlaw.com/ar/title-26-taxation/ar-code-sect-26-74-409/",
+          "label": "Ark. Code § 26-74-409 (county tax distribution)"
+        },
+        {
+          "url": "https://www.dfa.arkansas.gov/office/taxes/excise-tax-administration/sales-use-tax/sales-and-use-tax-faqs/",
+          "label": "Arkansas DFA sales tax FAQ (direct pay permits)"
+        },
+        {
+          "url": "https://arcounties.org/media/articles/is-arkansas-fairly-administering-sales-tax-rebates/",
+          "label": "Association of Arkansas Counties: sales tax rebates"
+        },
+        {
+          "url": "https://talkbusiness.net/2025/05/bentonville-sales-tax-revenue-declines-other-cities-see-gains/",
+          "label": "Talk Business: Bentonville $4.5M rebate, 2025"
+        }
+      ],
+      "best": [
+        {
+          "name": "Nebraska",
+          "rule": "For refunds of $5,000 or more, the state must notify the city or county within 20 days of the claim, and the local government may repay in one sum or over 12 months.",
+          "url": "https://www.nebraskalegislature.gov/laws/statutes.php?statute=77-2708",
+          "label": "Neb. Rev. Stat. § 77-2708"
+        },
+        {
+          "name": "Georgia",
+          "rule": "A refund claim of 10% or more of a local government’s yearly average is a “claim of local significance”: the state must notify it within 30 business days of the claim being filed.",
+          "url": "https://codes.findlaw.com/ga/title-48-revenue-and-taxation/ga-code-sect-48-2-35/",
+          "label": "O.C.G.A. § 48-2-35"
+        },
+        {
+          "name": "Texas",
+          "rule": "When a large refund hits a city, the city may review the confidential returns behind it (up to five taxpayers), and must keep them confidential.",
+          "url": "https://codes.findlaw.com/tx/tax-code/tax-sect-321-510/",
+          "label": "Tex. Tax Code § 321.510"
+        },
+        {
+          "name": "Missouri",
+          "rule": "The state must notify each county of every amount refunded.",
+          "url": "https://revisor.mo.gov/main/OneSection.aspx?section=66.620",
+          "label": "RSMo 66.620"
+        }
+      ]
     }
   ]
 }

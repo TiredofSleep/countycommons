@@ -7,7 +7,7 @@ const { layout } = require('./layout');
 
 const cap = v => '$' + Math.round(v).toLocaleString('en-US');
 // A dated, sourced line about what a government is doing now (news, votes, notices).
-const nowItem = (n) => `<li style="margin:6px 0"><span class="src" style="font-variant-numeric:tabular-nums">${esc(n.date || '')}</span> ${esc(n.text)}${n.source && n.source.url ? ` <a class="src" href="${esc(n.source.url)}" rel="noopener">${esc(n.source.label || 'source')} ↗</a>` : ''}</li>`;
+const nowItem = (n) => `<li style="margin:6px 0"><span class="src" style="font-variant-numeric:tabular-nums">${esc(n.date || '')}</span> ${esc(n.text)}${n.source && n.source.url ? ` <a class="src" href="${esc(n.source.url)}" rel="noopener">${esc(n.source.label || 'source')} ↗</a>` : ''}${n.also && n.also.url ? ` <a class="src" href="${esc(n.also.url)}" rel="noopener">${esc(n.also.label || 'source')} ↗</a>` : ''}</li>`;
 // A measure on the ballot: facts only. This site takes no side and opens no vote on it.
 function ballotBox(b) {
   if (!b) return '';
