@@ -379,6 +379,8 @@ app.use((req, res, next) => {
       return res.status(405).send('Method not allowed');
     }
     // Petition at every level: city, county, state and Congress, from one county page.
+    // Research: sales tax refunds taken back out of county and city budgets.
+    if (/^\/us\/research\/sales-tax-clawbacks\/?$/.test(p) && req.method === 'GET') { traffic.note('__network__', req); traffic.step('research_clawbacks', req); return res.send(require('./views/clawbacks').page(require('./views/national'))); }
     // Research: towns that lost their government, and what they left behind.
     if (/^\/us\/research\/towns-without-government\/?$/.test(p) && req.method === 'GET') { traffic.note('__network__', req); traffic.step('research_towns', req); return res.send(require('./views/classtowns').page(require('./views/national'))); }
     // Connecticut's old counties: the Census now uses its 9 planning regions instead.

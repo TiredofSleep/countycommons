@@ -31,6 +31,8 @@ ${picker(nv, '/us/go', 'Open a county’s page')}
 <section><h2>Go deeper</h2>${list([
     item('/us/research#compare', 'Compare every budget line', 'Pick a county, then open “How it compares”: each budget line beside counties of the same size, its state, the nation and its neighbors. Or download every line: <a href="/us/compare/lines.csv">lines.csv</a>.'),
     item('/us/transparency', 'The transparency standard', '30 facts, from “is the budget online?” to “can you see the receipt behind each payment?”, with the best government we found for each.'),
+    item('/us/research/sales-tax-clawbacks', 'When a business gets its sales tax back, your county pays', 'Every Arkansas county’s rebates from the state’s monthly reports, and how each state warns, spreads out or shares the cost.'),
+    item('/us/research/towns-without-government', 'When a town stops working', 'Towns dissolved or left without a government, and what happened to their debts and water.'),
     item('/us/what-works', 'What has worked elsewhere', 'Approaches other places measured, rated by the strength of the evidence.'),
     item('/us', 'Every state', 'State government budgets and spending, and all the counties in each state.'),
     item('/', `${featured} full sites`, 'Counties and cities with their whole budget traced line by line to the page it came from. Each one offers its budget as a spreadsheet (budget.csv) and data (budget.json).'),
