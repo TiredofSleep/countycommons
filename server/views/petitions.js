@@ -85,7 +85,8 @@ function bestOf(p) {
   if (!p.campaign) return [];
   sourcesOf({ campaign: p.campaign }); // refreshes the campaigns cache
   const c = ((CAMP.d && CAMP.d.campaigns) || []).find(x => x.id === p.campaign);
-  return (c && c.best) || [];
+  // A state petition doesn't hold its own state up as the example.
+  return ((c && c.best) || []).filter(b => !(p.level === 'state' && p.state && b.name === p.state));
 }
 function sourcesLine(p) {
   const s = sourcesOf(p), b = bestOf(p);
@@ -297,6 +298,26 @@ function sharedPage(data, camp, r) {
     .sort((a, b) => b.c.support - a.c.support || a.site.state.localeCompare(b.site.state) || a.site.name.localeCompare(b.site.name));
   const states = {}; for (const x of rows) { const st = x.site.state || '—'; states[st] = states[st] || { n: 0, sig: 0 }; states[st].n++; states[st].sig += x.c.support; }
   const title = (camp.title || '').replace(/{county}/g, 'each county').replace(/{state}/g, 'each state');
+  if (camp.level === 'state') {
+    // One copy per state, each to that state's lawmakers.
+    const st = r.copies.map(c => ({ c, url: /^(us:|__us__)/.test(c.tenant) || !S[c.tenant] ? `https://countycommons.us/us/petitions/${c.id}` : null }))
+      .sort((a, b) => b.c.support - a.c.support || String(a.c.state).localeCompare(String(b.c.state)));
+    const sbody = `
+<header class="page">
+  <div class="eyebrow">County Commons · a shared petition</div>
+  <h1>${esc(title)}</h1>
+  <div class="src">The same ask, open in <b>${st.length}</b> states — <b>${r.total.toLocaleString('en-US')}</b> signature${r.total === 1 ? '' : 's'} in all. Each state’s petition goes to its own lawmakers and is written for its own laws. Started by ${esc(camp.by || 'County Commons')}.</div>
+</header>
+<section>
+<h2>Every state</h2>
+<div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>State</th><th class="num">Signed</th><th>Goes to</th></tr></thead><tbody>
+${st.map(x => `<tr><td><a href="${x.url || siteUrl(x.c.tenant, x.c.id)}">${esc(x.c.state)}</a></td><td class="num">${x.c.support}</td><td class="src">${esc(x.c.phase === 'raised' ? 'not yet delivered' : x.c.phase)}</td></tr>`).join('')}
+</tbody></table></div>
+<p class="src">${esc(honest(county))} Signatures are counted, not verified — one per browser. <a href="/petitions">Petitions in ${esc(county.name)}</a>.</p>
+</section>`;
+    return layout({ title: `Shared petition: ${title} · County Commons`, current: '/petitions', body: sbody, county,
+      canonical: `https://countycommons.us/us/petitions/shared/${camp.id}`, description: `The same ask in ${st.length} states.` });
+  }
   const body = `
 <header class="page">
   <div class="eyebrow">County Commons · a shared petition</div>

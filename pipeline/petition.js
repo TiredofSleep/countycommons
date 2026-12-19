@@ -13,6 +13,7 @@
 //   node pipeline/petition.js seed-solution <id>         # copy its curated "A way forward" into its solutions repository
 //   node pipeline/petition.js solution-remove <sid>      # take a posted solution down (spam, a bright-line problem)
 //   node pipeline/petition.js issue-solution-junk [--apply]  # list (then remove) issue solutions that fail the junk screen
+//   node pipeline/petition.js campaign-sync <campaign> [--apply]  # re-word a state campaign's copies from config/campaigns.json (only copies no one but the founder has signed)
 const P = require('../server/priorities');
 const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const [cmd, id, ...rest] = process.argv.slice(2);
@@ -56,6 +57,27 @@ ${k.names.length ? `<table><thead><tr><th>Name</th><th>Town</th></tr></thead><tb
   // node pipeline/petition.js solution <id> <file.json>   ({ text, src:[{label,url}], by })  or  solution <id> clear
   need(P.get(id)); const sol = rest[0] === 'clear' ? null : JSON.parse(require('fs').readFileSync(rest[0], 'utf8'));
   P.setSolution(id, sol); console.log(sol ? 'Solution posted.' : 'Solution cleared.');
+} else if (cmd === 'campaign-sync') {
+  // A petition someone else signed keeps the words they signed; only founder-only copies change.
+  const apply = rest.includes('--apply');
+  const camp = (require('../config/campaigns.json').campaigns || []).find(c => c.id === id);
+  if (!camp || !camp.states) { console.error('No campaign with per-state text: ' + id); process.exit(1); }
+  const fill = (s, st) => String(s).replace(/\{state\}/g, st);
+  const sub = require('../server/submissions'), spam = require('../server/lib/spam');
+  let n = 0;
+  for (const [state, own] of Object.entries(camp.states)) {
+    const hit = P.findCampaignCopy(camp.id, { level: 'state', state }); if (!hit) continue;
+    const p = P.get(hit.id || hit); if (!p) continue;
+    const title = fill(own.title || camp.title, state), why = fill(own.why || camp.why, state), src = own.src || camp.src;
+    if (p.title === title && p.why === why && JSON.stringify(p.src || null) === JSON.stringify(src || null)) continue;
+    const others = Object.keys(p.supporters || {}).filter(k => k !== 'founder-brayden-sanders');
+    if (others.length) { console.log(`kept ${p.id} (${state}): ${others.length} other signer(s)`); continue; }
+    const flags = spam.petitionProblem(title, why) ? [spam.petitionProblem(title, why)] : sub.screen(title + ' ' + why, { name: state, state });
+    if (flags.length) { console.log(`blocked ${p.id} (${state}): ${flags.join(', ')}`); continue; }
+    if (apply) P.reword(p.id, { title, why, src });
+    console.log(`${apply ? 'reworded' : 'would reword'} ${p.id} (${state})`); n++;
+  }
+  console.log(`${apply ? 'reworded' : 'would reword'} ${n}`);
 } else if (cmd === 'founder-sign') {
   // node pipeline/petition.js founder-sign   — signs Brayden Sanders on every open petition he started (by field names him)
   const FOUNDER = 'founder-brayden-sanders';

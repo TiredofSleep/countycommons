@@ -979,20 +979,17 @@
     {
       "id": "state-tax-refund-notice",
       "level": "state",
-      "only": [
-        "Arkansas"
-      ],
-      "_note": "Arkansas only for now. Before opening it in other states, check each state: Nebraska, Georgia, Texas and Missouri already do part of this (see best), so the ask there would be different.",
+      "_note": "Text per state is in `states` (from config/clawback-states.json, researched 2026-12-18); a state with no entry gets no copy. New Mexico is left out because it already does all four. Alabama is left out until checked (the state collects only some local taxes). States with no local sales tax for the state to take back are left out. Re-word copies only the founder has signed with: node pipeline/petition.js campaign-sync state-tax-refund-notice",
       "title": "Stop surprise sales tax clawbacks from counties and cities in {state}",
-      "why": "When a business claims Arkansas sales tax back, the state takes the local share out of the county or city’s next monthly payment. We found no Arkansas law that requires a warning first or limits how much can be taken at once. In July 2026 Clark County learned it owed the state about $1.3 million for a rebate a business had claimed; a later report put it at $1.6 million. That is a fifth or more of the county’s general fund, and the county gave no raises for 2027. Bentonville lost $4.5 million the same way in 2025. The Association of Arkansas Counties says counties paid about $40.7 million in these rebates in 2023, and that Arkansas is the only state where local governments alone pay for them. Nebraska and Georgia already warn local governments about large refunds, and Nebraska lets them repay over 12 months. We ask {state} lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years covered and the kind of tax break; (2) let it repay a large refund over at least 12 months; (3) have the state share the cost; and (4) let big buyers take the $2,500 local tax limit when they pay, through a direct pay permit, instead of claiming it back later.",
+      "why": "When a business claims Arkansas sales tax back, the state takes the local share out of the county or city’s next monthly payment. We found no Arkansas law that requires a warning first or limits how much can be taken at once. The state’s own monthly report shows one business’s rebate cost Clark County $1,347,753 in June 2026. The state put most of it back that month and is now taking it out at $75,000 a month into late 2027. In July the county told its justices of the peace it did not know which business it was. Bentonville lost $4.5 million the same way in 2025. By our count of the state’s monthly reports, rebates took $44.3 million, about 4.5%, of all Arkansas county sales and use tax in 2025. The Association of Arkansas Counties says that for the $2,500 rebate on business purchases, Arkansas is the only state where cities and counties pay the whole cost, with no share from the state. New Mexico gives written notice, waits 90 days and lets local governments repay over as long as 6 years with no interest; California warns before large audit refunds and spreads big ones over as long as 2 years. We ask {state} lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years covered and the kind of tax break; (2) let it repay a large refund over at least 12 months; (3) have the state share the cost; and (4) let big buyers take the $2,500 local tax limit when they pay, through a direct pay permit, instead of claiming it back later.",
       "src": [
         {
           "url": "https://arkadelphian.com/2026/07/14/1-3m-owed-to-state-nothing-to-fret-over-county-judge-tells-justices/",
-          "label": "Southern Standard, July 14, 2026: $1.3M owed to state"
+          "label": "Southern Standard, July 14, 2026: county doesn’t know which business"
         },
         {
-          "url": "https://arkadelphian.com/2026/11/11/tucker-reflects-on-decade-as-top-clark-county-official/",
-          "label": "Southern Standard, Nov. 11, 2026: $1.6M"
+          "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+          "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
         },
         {
           "url": "https://codes.findlaw.com/ar/title-26-taxation/ar-code-sect-26-52-523/",
@@ -1013,9 +1010,25 @@
         {
           "url": "https://talkbusiness.net/2025/05/bentonville-sales-tax-revenue-declines-other-cities-see-gains/",
           "label": "Talk Business: Bentonville $4.5M rebate, 2025"
+        },
+        {
+          "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+          "label": "County Commons: how every state handles sales tax take-backs"
         }
       ],
       "best": [
+        {
+          "name": "New Mexico",
+          "rule": "When a take-back is 20% or more of a local government’s average payment, the state sends written notice and waits 90 days. Repayment comes out of the next 6 payments, or up to 72 months by agreement, with no interest, and never more than half a payment at once. The state may waive the part above 50%.",
+          "url": "https://codes.findlaw.com/nm/chapter-7-taxation/nm-st-sect-7-1-6-15/",
+          "label": "NMSA § 7-1-6.15"
+        },
+        {
+          "name": "California",
+          "rule": "The state warns a city or county at least 10 days before an audit refund that would take $50,000 or more, and a big refund from one business can be repaid over 2 to 8 quarters.",
+          "url": "https://cdtfa.ca.gov/lawguides/vol1/ulsutl/7204-1.html",
+          "label": "Rev. & Tax. Code § 7204.1"
+        },
         {
           "name": "Nebraska",
           "rule": "For refunds of $5,000 or more, the state must notify the city or county within 20 days of the claim, and the local government may repay in one sum or over 12 months.",
@@ -1040,7 +1053,537 @@
           "url": "https://revisor.mo.gov/main/OneSection.aspx?section=66.620",
           "label": "RSMo 66.620"
         }
-      ]
+      ],
+      "states": {
+        "Arkansas": {},
+        "California": {
+          "why": "When a business gets California sales tax back, the local share of the refund comes out of what the state pays the county or city. What California law says now: For audit refunds that would take $50,000 or more in local tax, the state emails the city or county at least 10 days before the refund is approved. If one business’s refund is more than $50,000 or 20% of a local government’s quarterly tax, the local government can ask to repay that part over 2 to 8 quarters. A city council or county board can pass a resolution letting named staff see the confidential records behind its local tax. We found no California law that does this: have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask California lawmakers to: (1) give the same 10-day warning before every large refund, not only refunds that come from audits; (2) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "CDTFA Compliance Policy Manual § 907",
+              "url": "https://cdtfa.ca.gov/taxes-and-fees/manuals/cpm-09.pdf"
+            },
+            {
+              "label": "Rev. & Tax. Code § 7204.1",
+              "url": "https://cdtfa.ca.gov/lawguides/vol1/ulsutl/7204-1.html"
+            },
+            {
+              "label": "Rev. & Tax. Code § 7056",
+              "url": "https://california.public.law/codes/revenue_and_taxation_code_section_7056"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Georgia": {
+          "why": "When a business gets Georgia sales tax back, the local share of the refund comes out of what the state pays the county or city. What Georgia law says now: A refund claim equal to 10% or more of a local government’s yearly average sales tax is a “claim of local significance.” The state tells the local government the claim’s filing date and local amount, then the final amount it owes. For those claims, the local government’s designated official gets the confidential details. We found no Georgia law that does these: let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Georgia lawmakers to: (1) let a county or city repay a large refund over at least 12 months, with no interest; (2) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "O.C.G.A. § 48-2-35",
+              "url": "https://codes.findlaw.com/ga/title-48-revenue-and-taxation/ga-code-sect-48-2-35/"
+            },
+            {
+              "label": "Georgia DOR Policy Bulletin SUT-2016-02",
+              "url": "https://dor.georgia.gov/document/bulletin/sut-2016-02pdf/download"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Missouri": {
+          "why": "When a business gets Missouri sales tax back, the local share of the refund comes out of what the state pays the county or city. What Missouri law says now: The state must tell each county of every amount refunded. We found no Missouri law that does these: let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Missouri lawmakers to: (1) warn a county or city before a large refund comes out of its money, not only report it after; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "label": "RSMo 66.620",
+              "url": "https://codes.findlaw.com/mo/title-vi-county-township-and-political-subdivision-government/mo-rev-st-66-620/"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Nebraska": {
+          "why": "When a business gets Nebraska sales tax back, the local share of the refund comes out of what the state pays the county or city. What Nebraska law says now: For refunds of $5,000 or more, the state must tell the city or county within 20 days of the claim, and again when it’s allowed. The local government may repay in one sum or over 12 months. We found no Nebraska law that does these: have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Nebraska lawmakers to: (1) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (2) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "label": "Neb. Rev. Stat. § 77-2708",
+              "url": "https://www.nebraskalegislature.gov/laws/statutes.php?statute=77-2708"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "North Carolina": {
+          "why": "When a business gets North Carolina sales tax back, the local share of the refund comes out of what the state pays the county or city. What North Carolina law says now: On request, the state must send the county or city a list of everyone who got $1,000 or more of its tax back in the past year, and those claimants must send copies of their refund requests. The list isn’t a public record. Refunds to each nonprofit are capped each year, which limits what comes out of local tax. We found no North Carolina law that does these: warn a county or city before a large refund comes out of its money; let it repay over time. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask North Carolina lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest.",
+          "src": [
+            {
+              "label": "G.S. 105-164.29B",
+              "url": "https://ncleg.gov/EnactedLegislation/Statutes/HTML/BySection/Chapter_105/GS_105-164.29B.html"
+            },
+            {
+              "label": "NCDOR Directive 26-3",
+              "url": "https://www.ncdor.gov/sales-and-use-tax-directive-26-3"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Ohio": {
+          "why": "When a business gets Ohio sales tax back, the local share of the refund comes out of what the state pays the county or city. What Ohio law says now: If a local refund is more than 25% of the next payment, the state may spread it over up to 6 years (up from 3 years in 2026). We found no Ohio law that does these: warn a county or city before a large refund comes out of its money; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Ohio lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city choose to repay a large refund over at least 12 months, instead of leaving it to the state; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "label": "Ohio Rev. Code 5703.052",
+              "url": "https://codes.ohio.gov/ohio-revised-code/section-5703.052"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Virginia": {
+          "why": "When a business gets Virginia sales tax back, the local share of the refund comes out of what the state pays the county or city. What Virginia law says now: Refund and error adjustments are split in half across the next two monthly payments, and reach back no more than 3 years. Local finance officials can get dealer data on written request. We found no Virginia law that does these: warn a county or city before a large refund comes out of its money; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Virginia lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, instead of 2; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "Va. Code § 58.1-605",
+              "url": "https://law.lis.virginia.gov/vacode/title58.1/chapter6/section58.1-605/"
+            },
+            {
+              "label": "Va. Code § 58.1-3",
+              "url": "https://law.lis.virginia.gov/vacode/title58.1/chapter1/section58.1-3/"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "New York": {
+          "why": "When a business gets New York sales tax back, the local share of the refund comes out of what the state pays the county or city. What New York law says now: Corrections come out of as many later payments as the state considers reasonable. The state holds back what it expects to need for refunds before paying local governments. We found no New York law that does these: warn a county or city before a large refund comes out of its money; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask New York lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city choose to repay a large refund over at least 12 months, instead of leaving it to the state; (3) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "label": "N.Y. Tax Law § 1261",
+              "url": "https://www.nysenate.gov/legislation/laws/TAX/1261"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "North Dakota": {
+          "why": "When a business gets North Dakota sales tax back, the local share of the refund comes out of what the state pays the county or city. What North Dakota law says now: The state sets the amount and timing of a take-back after consulting the city or county. Up to 2 members of the governing body may see returns and audits, kept confidential. Some cities and counties cap their tax on a single purchase. The buyer normally pays it all and claims the extra back later, though a store may apply the cap at the register. We found no North Dakota law that does these: warn a county or city before a large refund comes out of its money; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask North Dakota lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city choose to repay a large refund over at least 12 months, instead of leaving it to the state; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let buyers take the city or county cap when they pay, instead of claiming the extra back later.",
+          "src": [
+            {
+              "label": "N.D.C.C. ch. 57-01",
+              "url": "https://ndlegis.gov/cencode/t57c01.pdf"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Utah": {
+          "why": "When a business gets Utah sales tax back, the local share of the refund comes out of what the state pays the county or city. What Utah law says now: When the state moves tax from one place to another, both get written notice within 15 days, and it reaches back only 90 days. (This covers moves between places, not refunds.) Local governments can get seller reports and copies of returns on written request. We found no Utah law that does these: let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Utah lawmakers to: (1) warn a county or city before a large refund comes out of its money, the way it already warns when it moves tax from one place to another; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "Utah Code 59-12-210.1",
+              "url": "https://codes.findlaw.com/ut/title-59-revenue-and-taxation/ut-code-sect-59-12-210-1/"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Tennessee": {
+          "why": "When a business gets Tennessee sales tax back, the local share of the refund comes out of what the state pays the county or city. What Tennessee law says now: Local tax applies only to the first $1,600 of any single item, collected that way at the register. We found no Tennessee law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Tennessee lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "label": "T.C.A. § 67-6-702",
+              "url": "https://codes.findlaw.com/tn/title-67-taxes-and-licenses/tn-code-sect-67-6-702/"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Florida": {
+          "why": "When a business gets Florida sales tax back, the local share of the refund comes out of what the state pays the county or city. What Florida law says now: County surtax applies only to the first $5,000 of a single item, at the register. We found no Florida law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Florida lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "label": "Fla. Stat. § 212.054",
+              "url": "https://m.flsenate.gov/Statutes/212.054"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Kansas": {
+          "why": "When a business gets Kansas sales tax back, the local share of the refund comes out of what the state pays the county or city. What Kansas law says now: The city or county clerk, treasurer or finance officer can get monthly reports of each retailer’s tax. We found no Kansas law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Kansas lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "K.S.A. 12-189",
+              "url": "https://www.ksrevisor.gov/statutes/chapters/ch12/012_001_0089.html"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Texas": {
+          "why": "When a business gets Texas sales tax back, the local share of the refund comes out of what the state pays the county or city. What Texas law says now: When a large refund or reallocation hits a city, it may review the confidential returns of up to five taxpayers behind it. We found no Texas law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Texas lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "Tex. Tax Code § 321.510",
+              "url": "https://codes.findlaw.com/tx/tax-code/tax-sect-321-510/"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Arizona": {
+          "why": "When a business gets Arizona sales tax back, the local share of the refund comes out of what the state pays the county or city. What Arizona law says now: The state may share tax information with any county, city or town tax official, under a written agreement. Many cities charge a lower rate on the part of a single item above a set amount (often $5,000 or $10,000), at the register. We found no Arizona law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Arizona lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "A.R.S. § 42-2003",
+              "url": "https://www.azleg.gov/ars/42/02003.htm"
+            },
+            {
+              "label": "ADOR rate table, single item",
+              "url": "https://azdor.gov/sites/default/files/document/TPT_RATETABLE_RSMP_11012026.pdf"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Colorado": {
+          "why": "When a business gets Colorado sales tax back, the local share of the refund comes out of what the state pays the county or city. What Colorado law says now: Local governments get a monthly list of returns filed, and, under a confidentiality agreement, each vendor’s tax paid. We found no Colorado law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Colorado lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "C.R.S. § 29-2-215",
+              "url": "https://codes.findlaw.com/co/title-29-government-local/co-rev-st-sect-29-2-215/"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Minnesota": {
+          "why": "When a business gets Minnesota sales tax back, the local share of the refund comes out of what the state pays the county or city. What Minnesota law says now: Local tax officials can see returns as needed to run the local tax, on written request. We found no Minnesota law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Minnesota lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "Minn. Stat. § 270B.12",
+              "url": "https://www.revisor.mn.gov/statutes/cite/270B.12"
+            },
+            {
+              "label": "Minn. Stat. § 297A.99",
+              "url": "https://www.revisor.mn.gov/statutes/cite/297A.99"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Oklahoma": {
+          "why": "When a business gets Oklahoma sales tax back, the local share of the refund comes out of what the state pays the county or city. What Oklahoma law says now: On request, cities get taxpayer lists, monthly collections by taxpayer, and certified returns. We found no Oklahoma law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Oklahoma lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "68 O.S. § 205.1 (2019 compilation)",
+              "url": "https://oksenate.gov/sites/default/files/2019-12/os68.pdf"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "South Carolina": {
+          "why": "When a business gets South Carolina sales tax back, the local share of the refund comes out of what the state pays the county or city. What South Carolina law says now: The state must give receiving counties and cities the data behind their payments, kept confidential. Items that hit the state’s $300 maximum tax are exempt from local option taxes, at the register. We found no South Carolina law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask South Carolina lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "S.C. Code § 4-10-90",
+              "url": "https://www.scstatehouse.gov/code/t04c010.php"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Washington": {
+          "why": "When a business gets Washington sales tax back, the local share of the refund comes out of what the state pays the county or city. What Washington law says now: City and county representatives who sign a secrecy agreement may see tax information for official purposes. We found no Washington law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Washington lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "RCW 82.32.330",
+              "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.32.330"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "West Virginia": {
+          "why": "When a business gets West Virginia sales tax back, the local share of the refund comes out of what the state pays the county or city. What West Virginia law says now: When a mayor or council asks in writing, the city’s agent may inspect returns of businesses in the city. We found no West Virginia law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask West Virginia lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "W. Va. Code § 11-10-5d",
+              "url": "https://code.wvlegislature.gov/11-10-5d/"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Wisconsin": {
+          "why": "When a business gets Wisconsin sales tax back, the local share of the refund comes out of what the state pays the county or city. What Wisconsin law says now: The state warns a county only when its refunds are more than the county tax it is owed; the county then repays the state. The county also pays the interest on its refunds. The state reports the tax each taxpayer paid; the county keeps it confidential. We found no Wisconsin law that does these: let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Wisconsin lawmakers to: (1) warn every county before a large refund comes out of its money, not only when refunds are more than the tax it is owed; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "Wis. Stat. § 77.76",
+              "url": "https://docs.legis.wisconsin.gov/statutes/statutes/77/v/76"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Nevada": {
+          "why": "When a business gets Nevada sales tax back, the local share of the refund comes out of what the state pays the county or city. What Nevada law says now: When a business appeals a refund decision, affected local governments get notice of the hearing and may take part. That does not cover ordinary refund claims. We found no Nevada law that does these: let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Nevada lawmakers to: (1) warn a county or city before any large refund comes out of its money, not only when a business appeals; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "label": "NRS 360.245",
+              "url": "https://www.leg.state.nv.us/division/legal/lawlibrary/NRS/NRS-360.html"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Illinois": {
+          "why": "When a business gets Illinois sales tax back, the local share of the refund comes out of what the state pays the county or city. What Illinois law says now: Under a written agreement, local governments get business names, addresses and the tax distributed, but not full returns. We found no Illinois law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Illinois lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget.",
+          "src": [
+            {
+              "label": "35 ILCS 120/11",
+              "url": "https://codes.findlaw.com/il/chapter-35-revenue/il-st-sect-35-120-11/"
+            },
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Hawaii": {
+          "why": "When a business gets Hawaii sales tax back, the local share of the refund comes out of what the state pays the county or city. We found no Hawaii law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Hawaii lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Iowa": {
+          "why": "When a business gets Iowa sales tax back, the local share of the refund comes out of what the state pays the county or city. We found no Iowa law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Iowa lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Mississippi": {
+          "why": "When a business gets Mississippi sales tax back, the local share of the refund comes out of what the state pays the county or city. We found no Mississippi law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Mississippi lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Pennsylvania": {
+          "why": "When a business gets Pennsylvania sales tax back, the local share of the refund comes out of what the state pays the county or city. We found no Pennsylvania law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Pennsylvania lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "South Dakota": {
+          "why": "When a business gets South Dakota sales tax back, the local share of the refund comes out of what the state pays the county or city. We found no South Dakota law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask South Dakota lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Vermont": {
+          "why": "When a business gets Vermont sales tax back, the local share of the refund comes out of what the state pays the county or city. We found no Vermont law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Vermont lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        },
+        "Wyoming": {
+          "why": "When a business gets Wyoming sales tax back, the local share of the refund comes out of what the state pays the county or city. We found no Wyoming law that does these: warn a county or city before a large refund comes out of its money; let it repay over time; have the state share the cost; let it see who got its tax back. Arkansas shows what can happen without these rules: in June 2026 one business’s rebate cost Clark County $1,347,753, and the state is now taking it out of the county’s payments at $75,000 a month into late 2027. New Mexico shows the fix: written notice, 90 days before anything is taken, repayment over up to 6 years with no interest, and a way for the state to waive part of very large ones. We ask Wyoming lawmakers to: (1) tell a county or city before a large refund comes out of its money, with the amount, the years it covers and the kind of tax break; (2) let a county or city repay a large refund over at least 12 months, with no interest; (3) have the state pay part of a very large refund, so one business’s claim can’t sink a small county’s or town’s budget; (4) let the county or city see, in confidence, which businesses got its tax back and how much.",
+          "src": [
+            {
+              "url": "https://d3n25fo6bf9892.cloudfront.net/dfa/localtaxes/ARP/Out/LOCNAC/LocalDistributionByNAICS.1000.20260630.csv",
+              "label": "Arkansas DFA, Clark County local tax by industry, June 2026"
+            },
+            {
+              "url": "https://countycommons.us/us/research/sales-tax-clawbacks",
+              "label": "County Commons: how every state handles sales tax take-backs"
+            }
+          ]
+        }
+      }
     }
   ]
 }

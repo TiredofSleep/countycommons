@@ -4,6 +4,7 @@
 // whenever a county site or a campaign is added.
 //   node pipeline/campaigns.js            dry run: what would be posted
 //   node pipeline/campaigns.js --post     post them
+//   node pipeline/campaigns.js --campaign <id> [--post]   just one campaign
 // Every copy goes through the same bright-line screen as a resident's petition.
 const fs = require('fs');
 const path = require('path');
@@ -66,14 +67,19 @@ const fill = (s, c) => String(s).replace(/\{county\}/g, c.name || '').replace(/\
 
 const report = { posted: 0, existing: 0, skipped: [], blocked: [], adopted: 0 };
 const queue = []; // posted together at the end — one screened write, not one per copy
+// A campaign may carry its own text per state (`states`): a state with no entry gets no copy.
+const forState = (camp, state) => (camp.states && state && camp.states[state]) || {};
 function make(camp, { tenant, county, level, state }) {
-  const title = fill(camp.title, county), why = fill(camp.why, county);
+  const own = forState(camp, state);
+  const title = fill(own.title || camp.title, county), why = fill(own.why || camp.why, county);
   if (P.findCampaignCopy(camp.id, { tenant, level, state })) { report.existing++; return; }
   if (!post) { report.posted++; return; }
-  queue.push({ tenant, title, why, level, state, county, by: C.started_by, campaign: camp.id });
+  queue.push({ tenant, title, why, level, state, county, by: C.started_by, campaign: camp.id, ...(own.src ? { src: own.src } : {}) });
 }
 
+const onlyIdx = process.argv.indexOf('--campaign'), onlyCamp = onlyIdx > -1 ? process.argv[onlyIdx + 1] : null;
 for (const camp of C.campaigns) {
+  if (onlyCamp && camp.id !== onlyCamp) continue;
   if (camp.hold) { report.skipped.push(`${camp.id}: on hold`); continue; }
   if (camp.level === 'county') {
     for (const { key, county } of counties) {
@@ -94,6 +100,7 @@ for (const camp of C.campaigns) {
     try { states = Object.values(JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'national', 'counties.json'), 'utf8')).states).map(s => s.name); } catch (e) { /* sites only */ }
     for (const state of states) {
       if (camp.only && !camp.only.includes(state)) continue; // opened state by state, after each is checked
+      if (camp.states && !camp.states[state]) continue;
       const x = byState[state] || { key: '__us__', county: { name: state, state } };
       make(camp, { tenant: x.key, county: x.county, level: 'state', state });
     }

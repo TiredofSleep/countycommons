@@ -316,6 +316,17 @@ function setSolution(id, sol) {
   save(s); return true;
 }
 
+// Re-word a petition (title, why, sources). Logged; callers decide who may.
+function reword(id, { title, why, src }) {
+  const s = load(); const p = s.priorities[id]; if (!p) return false;
+  if (title) p.title = String(title).slice(0, 200);
+  if (why) p.why = String(why);
+  if (src) p.src = src.filter(x => x && /^https:\/\//.test(x.url)).slice(0, 12);
+  p.reworded_at = new Date().toISOString().slice(0, 10);
+  chain.append('priority-reword', { id });
+  save(s); return true;
+}
+
 // One signer on many open petitions at once (the founder signing every petition
 // he started). Same entry as support(), one write and one log entry.
 function bulkSupport(participant, ids, sig) {
@@ -372,4 +383,4 @@ function searchPublic(q, opts = {}) {
 
 function getPublic(id) { const p = get(id); return p && p.status === 'open' && real(p) ? enrich(p) : null; }
 
-module.exports = { setSolution, bulkSupport, shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };
+module.exports = { reword, setSolution, bulkSupport, shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };

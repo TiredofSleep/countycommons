@@ -13,6 +13,7 @@ const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'Au
 const mon = (ym) => MON[Number(String(ym).slice(5, 7)) - 1] + ' ' + String(ym).slice(0, 4);
 const $ = (n) => '$' + Math.round(Math.abs(n)).toLocaleString('en-US');
 const PETITION = 'https://clarkar.countycommons.us/petitions/stop-surprise-sales-tax-clawbacks-from-c-524da5';
+const SHARED = 'https://countycommons.us/us/petitions/shared/state-tax-refund-notice';
 
 function page(nv) {
   const S = read('config/clawback-states.json') || { states: {} };
@@ -62,7 +63,7 @@ ${order.map(([k, s]) => `<tr id="${esc(k.toLowerCase())}"><td style="${td}"><b>$
 <section><h2>The case that started this</h2>${clarkBox}</section>
 <section><h2>Arkansas, county by county</h2>${arTable}</section>
 <section><h2>How the states compare</h2>${stateTable}</section>
-<section><h2>Want it changed?</h2><p>Opinions live in petitions, with a name on them. <a href="${PETITION}">A petition to Arkansas lawmakers</a> asks for a warning first, 12 months to repay, a state share of the cost, and the $2,500 limit taken when big buyers pay instead of claimed back later.</p></section>
+<section><h2>Want it changed?</h2><p>Opinions live in petitions, with a name on them. <a href="${PETITION}">A petition to Arkansas lawmakers</a> asks for a warning first, 12 months to repay, a state share of the cost, and the $2,500 limit taken when big buyers pay instead of claimed back later. <a href="${SHARED}">The same ask is open in every state where it applies</a>, each written for that state’s own law: it asks only for the protections that state doesn’t have yet. New Mexico has no copy because it already does nearly all of it.</p></section>
 <section><p class="src" style="max-width:none">Researched December 2026 from state laws and the Arkansas Department of Finance and Administration’s monthly reports. Some law copies are current only to early 2024. Know a state rule we missed? <a href="/us/feedback?kind=add&amp;from=%2Fus%2Fresearch%2Fsales-tax-clawbacks">Tell us</a>.</p></section>`;
   return nv.page({ title: 'When a business gets its sales tax back, your county pays · County Commons', description: 'How sales tax refunds and rebates come out of county and city budgets: Clark County’s $1.35 million rebate, every Arkansas county’s rebates from state reports, and how each state protects local budgets.', canonical: 'https://countycommons.us/us/research/sales-tax-clawbacks', body });
 }
