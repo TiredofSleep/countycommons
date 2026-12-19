@@ -380,6 +380,7 @@ app.use((req, res, next) => {
     }
     // Petition at every level: city, county, state and Congress, from one county page.
     // Research: sales tax refunds taken back out of county and city budgets.
+    if (/^\/us\/research\/arkansas-sales-tax-breaks\/?$/.test(p) && req.method === 'GET') { traffic.note('__network__', req); traffic.step('research_taxbreaks', req); return res.send(require('./views/taxbreaks').page(require('./views/national'))); }
     if (/^\/us\/research\/sales-tax-clawbacks\/?$/.test(p) && req.method === 'GET') { traffic.note('__network__', req); traffic.step('research_clawbacks', req); return res.send(require('./views/clawbacks').page(require('./views/national'))); }
     // Research: towns that lost their government, and what they left behind.
     if (/^\/us\/research\/towns-without-government\/?$/.test(p) && req.method === 'GET') { traffic.note('__network__', req); traffic.step('research_towns', req); return res.send(require('./views/classtowns').page(require('./views/national'))); }
