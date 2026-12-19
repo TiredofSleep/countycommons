@@ -30,7 +30,7 @@ function page(nv) {
     return { ...g, xs, sum: xs.reduce((a, x) => a + (val(x.fy25) || 0), 0), cbe: xs.filter(x => x.fy25 === 'cbe').length };
   });
 
-  const cards = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${byGroup.map(g => `<a href="#${g.id}" class="issue" style="display:block;text-decoration:none;color:inherit"><b>${esc(g.title)}</b><br><span style="font-size:24px;font-family:var(--mono)">${g.xs.length}</span> breaks<br><span class="src">about ${g.sum >= 1000 ? `${(g.sum / 1000).toFixed(1)} billion` : `${g.sum.toFixed(0)} million`} a year${g.cbe ? `, plus ${g.cbe} the state can’t estimate` : ''}</span></a>`).join('')}</div>
+  const cards = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px">${byGroup.map(g => `<a href="#${g.id}" class="issue" style="display:block;text-decoration:none;color:inherit"><b>${esc(g.title)}</b><br><span style="font-size:24px;font-family:var(--mono)">${g.xs.length}</span> breaks<br><span class="src">about ${g.sum >= 1000 ? `$${(g.sum / 1000).toFixed(1)} billion` : `$${g.sum.toFixed(0)} million`} a year${g.cbe ? `, plus ${g.cbe} the state can’t estimate` : ''}</span></a>`).join('')}</div>
 <p class="src" style="max-width:none">Dollar figures add up the state’s own estimates for the year that ended June 2025. The state doesn’t total them itself, because some overlap (food bought by a nonprofit counts under both), so treat the sums as rough.</p>`;
 
   const table = (g) => `<section id="${g.id}"><h2>${esc(g.title)} (${g.xs.length})</h2><p>${esc(g.test)}</p>
