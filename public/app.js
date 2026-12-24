@@ -113,3 +113,16 @@ document.querySelectorAll('[data-print]').forEach(function (b) {
   b.hidden = false;
   b.addEventListener('click', function () { window.print(); });
 });
+
+// When someone opens the print window, add one to today's count of printed
+// petitions, requests or letters. Only the kind of page is counted: no name, no
+// address, not which page (server/lib/traffic.js).
+(function () {
+  var told = false;
+  function tell() {
+    if (told) return; told = true;
+    var u = '/did-print?p=' + encodeURIComponent(location.pathname);
+    try { if (navigator.sendBeacon) navigator.sendBeacon(u); else { var x = new XMLHttpRequest(); x.open('POST', u); x.send(); } } catch (e) { /* counting is optional */ }
+  }
+  window.addEventListener('beforeprint', tell);
+})();

@@ -157,6 +157,19 @@ function step(name, req) {
   dirty = true;
 }
 
+// Someone opened the print window (public/app.js). Only the kind of page is
+// kept, as one of these fixed names; pages that aren't meant to be printed and
+// handed in are not counted.
+function printKind(p) {
+  p = String(p || '').replace(/\/+$/, '');
+  if (/\/flyer$/.test(p)) return 'printed_flyer';
+  if (/\/ask\/[^/]+\/request$/.test(p)) return 'printed_request';
+  if (/\/(write|letter)$/.test(p)) return 'printed_letter';
+  if (/\/paperwork(\/|$)/.test(p)) return 'printed_paperwork';
+  if (/\/(print|sheet)$/.test(p)) return 'printed_petition';
+  return null;
+}
+
 function flush() {
   if (!store || !dirty) return;
   try {
@@ -192,4 +205,4 @@ function start() {
   process.on('exit', flush);
 }
 
-module.exports = { start, note, step, flush, summary, agentFamily, isBot, person };
+module.exports = { start, note, step, printKind, flush, summary, agentFamily, isBot, person };

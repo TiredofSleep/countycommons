@@ -58,6 +58,13 @@ app.get('/tls-check', (req, res) =>
 const gate = require('./lib/gate');
 gate.start();
 app.use(gate.gate);
+
+// A page was printed: count the kind of page, nothing else (lib/traffic.js).
+app.post('/did-print', writeLimit, (req, res) => {
+  const kind = traffic.printKind(String(req.query.p || '').slice(0, 300));
+  if (kind) traffic.step(kind, req);
+  res.status(204).end();
+});
 // This county's address was garbled until December 2026; old links still work.
 app.use('/us/nm/doa-a-ana', (req, res) => res.redirect(308, '/us/nm/dona-ana' + (req.url === '/' ? '' : req.url)));
 
