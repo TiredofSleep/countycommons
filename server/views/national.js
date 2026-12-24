@@ -282,7 +282,7 @@ ${levels}
 </section>
 <section>
 <h2>Counties checked so far <span class="sub">— ${rows.length} with a website check</span></h2>
-<p>Most of the ${N.counties.length.toLocaleString('en-US')} counties haven’t had a website check yet, so their pages show many “not checked yet” boxes. These are the counties we’ve looked at, most items met first. Every number links to its county’s page, where each box has its proof.</p>
+<p>Most of the ${N.counties.length.toLocaleString('en-US')} counties haven’t had a website check yet, so their pages show many “not checked yet” boxes. These are the counties we’ve looked at, most items met first. Every number links to its county’s page, where each box has its proof.</p>${T.unreadCount() ? `<p>We couldn’t read all of the website for ${T.unreadCount()} counties. Some turned our checker away, some ask automated readers to stay out, and some didn’t load. Each of those pages says so and links to the county’s own site, so you can look for yourself.</p>` : ''}
 <div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>County</th><th class="num">Met</th><th class="num">Partly</th><th class="num">Not met</th><th class="num">Not checked</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="/us/${esc(r.c.st.toLowerCase())}/${esc(r.c.slug)}#transparency">${esc(r.c.name)}, ${esc(S(r.c.st))}</a></td><td class="num">${r.yes}</td><td class="num">${r.partly}</td><td class="num">${r.no}</td><td class="num">${T.ITEMS.length - r.done}</td></tr>`).join('')}</tbody></table></div>
 </section>`;
   return page({ title: 'Transparency meter: the standard, the bar for each item, and who meets it · County Commons',

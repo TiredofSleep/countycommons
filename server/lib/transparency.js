@@ -284,6 +284,30 @@ function get(c) {
   return { items: it, checked, state: stateRow(c.st) };
 }
 
+// County websites our checker couldn't read (data/national/unread-sites.json).
+// The page says so and gives the link, so people can look for themselves.
+const WHY = {
+  refused: 'turned our checker away',
+  partway: 'opened some pages for our checker, then turned it away',
+  files: 'opened for our checker, but the files we needed didn’t',
+  filesrules: 'opened for our checker, but its budget files and meeting papers sit on sites that ask automated readers like ours to stay out, so we did',
+  rules: 'asks automated readers like ours to stay out, so we did',
+  norules: 'didn’t give our checker clear rules for automated readers, so we stayed out',
+  error: 'didn’t load for our checker',
+  ours: 'is one our own safety check stopped us from reading in full'
+};
+function unread(c) {
+  const D = read('unread-sites.json'); const u = D && D.counties && D.counties[c.geoid];
+  return u && (u.sites || []).length ? u : null;
+}
+function unreadCount() { const D = read('unread-sites.json'); return D && D.counties ? Object.keys(D.counties).length : 0; }
+function unreadBox(c) {
+  const u = unread(c); if (!u) return '';
+  const host = (x) => String(x).replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+  const one = (s) => `Its ${esc(s.what)}, <a href="${esc(s.url)}" rel="noopener">${esc(host(s.url))}</a>, ${WHY[s.why] || WHY.error}.`;
+  return `<div class="issue" style="display:block;border-left:3px solid var(--partial)"><b>We couldn’t read all of ${esc(c.name)}’s website.</b> ${u.sites.map(one).join(' ')} It may open fine for you, so take a look yourself. A blank box below only means we couldn’t check it.</div>`;
+}
+
 const MARK = { yes: ['✓', 'Yes', 'var(--sourced)', 'var(--sourced-bg)'], partly: ['◐', 'Partly', 'var(--partial)', 'var(--partial-bg)'], no: ['✗', 'No', 'var(--dead)', 'var(--dead-bg)'] };
 
 function block(c) {
@@ -294,10 +318,11 @@ function block(c) {
   const seg = LEVELS.map(([lv, name]) => `<span style="display:flex;gap:2px;flex:${ITEMS.filter(i => i[3] === lv).length}" title="${esc(name)}">${ITEMS.filter(i => i[3] === lv).map(([k, label]) => cell(k, label)).join('')}</span>`).join('');
   const link = (o) => o.url ? ` <a href="${esc(o.page ? encOnce(o.url).split('#')[0] + '#page=' + o.page : o.url)}" rel="noopener" class="soft" style="font-size:12px">source</a>` : '';
   const A = require('./asks'); const canAsk = A.deliverable(c);
+  const blank = unread(c) ? 'Not checked: we couldn’t read all of the county’s website.' : 'Not checked yet.';
   const row = ([k, label, what, , best]) => {
     const o = items[k], m = o && MARK[o.v];
     const ask = canAsk && (!o || o.v !== 'yes') ? A.askFor(k) : null;
-    return `<tr><td style="white-space:nowrap;vertical-align:top"><span aria-hidden="true" style="display:inline-block;width:1.4em;color:${m ? m[2] : 'var(--ink-soft)'}">${m ? m[0] : '–'}</span><b>${esc(label)}</b></td><td style="vertical-align:top">${m ? `<b style="color:${m[2]}">${m[1]}.</b> ${esc(o.note || '')}${link(o)}` : `<span class="soft">Not checked yet.</span>`}<br><span class="soft" style="font-size:12.5px">The bar: ${esc(what)}${best ? ` Who meets it: <a href="${esc(best.url)}" rel="noopener">${esc(best.text)}</a>.` : ''}</span>${ask ? (() => { const s = require('./requests').status(c.geoid, ask.id); return s ? `<br><span style="font-size:12.5px">${s.answered_at ? '✓ Records request answered ' + esc(s.answered_at) : s.overdue ? 'Records request filed ' + esc(s.filed_at) + ', no answer reported here yet' : 'Records request filed ' + esc(s.filed_at) + ', due about ' + esc(s.due)} · <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/ask/${esc(ask.id)}/request">status</a></span>` : ''; })() : ''}${ask ? `<br><a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/ask/${esc(ask.id)}" style="font-size:13px;font-weight:600">Ask ${esc(c.name)} to post this — sign the petition →</a>` : ''}${!o || o.v !== 'yes' ? ` <a href="/us/feedback?kind=correction&from=${encodeURIComponent('/us/' + c.st.toLowerCase() + '/' + c.slug)}" class="soft" style="font-size:12px">Posted now? Show us</a>` : ''}</td></tr>`;
+    return `<tr><td style="white-space:nowrap;vertical-align:top"><span aria-hidden="true" style="display:inline-block;width:1.4em;color:${m ? m[2] : 'var(--ink-soft)'}">${m ? m[0] : '–'}</span><b>${esc(label)}</b></td><td style="vertical-align:top">${m ? `<b style="color:${m[2]}">${m[1]}.</b> ${esc(o.note || '')}${link(o)}` : `<span class="soft">${blank}</span>`}<br><span class="soft" style="font-size:12.5px">The bar: ${esc(what)}${best ? ` Who meets it: <a href="${esc(best.url)}" rel="noopener">${esc(best.text)}</a>.` : ''}</span>${ask ? (() => { const s = require('./requests').status(c.geoid, ask.id); return s ? `<br><span style="font-size:12.5px">${s.answered_at ? '✓ Records request answered ' + esc(s.answered_at) : s.overdue ? 'Records request filed ' + esc(s.filed_at) + ', no answer reported here yet' : 'Records request filed ' + esc(s.filed_at) + ', due about ' + esc(s.due)} · <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/ask/${esc(ask.id)}/request">status</a></span>` : ''; })() : ''}${ask ? `<br><a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/ask/${esc(ask.id)}" style="font-size:13px;font-weight:600">Ask ${esc(c.name)} to post this — sign the petition →</a>` : ''}${!o || o.v !== 'yes' ? ` <a href="/us/feedback?kind=correction&from=${encodeURIComponent('/us/' + c.st.toLowerCase() + '/' + c.slug)}" class="soft" style="font-size:12px">Posted now? Show us</a>` : ''}</td></tr>`;
   };
   const rows = LEVELS.map(([lv, name, sub], i) => `<tr><td colspan="2" style="padding-top:${i ? 12 : 4}px"><b>${i + 1}. ${esc(name)}</b> <span class="soft" style="font-size:12.5px">— ${esc(sub)}</span></td></tr>${ITEMS.filter(x => x[3] === lv).map(row).join('')}`).join('');
   const summary = done
@@ -310,6 +335,7 @@ function block(c) {
 <p><b>${esc(summary)}</b> <span class="soft">A perfect score is all ${ITEMS.length}: every dollar traced to its receipt, and every meeting and vote on the record.</span></p>
 <div role="img" aria-label="${esc(summary)}" style="display:flex;gap:8px;max-width:520px;margin:6px 0 2px">${seg}</div>
 <div aria-hidden="true" class="soft" style="display:flex;gap:8px;max-width:520px;font-size:11px;margin-bottom:12px">${LEVELS.map(([lv, name]) => `<span style="flex:${ITEMS.filter(i => i[3] === lv).length};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(name)}</span>`).join('')}</div>
+${unreadBox(c)}
 ${(() => { const t = timely(c, items); const camp = t && require('./asks').askFor('proposed'); return t && camp && require('./asks').deliverable(c) ? `<div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>Most timely right now:</b> ${esc(t)} <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/ask/${esc(camp.id)}">Ask ${esc(c.name)} to post it before the vote →</a></div>` : ''; })()}
 <p class="src" style="max-width:none">Work for ${esc(c.name)}? Most boxes turn green by posting documents the county already has. <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/officials">How to turn each box green →</a> · <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/flyer">Print a one-page flyer of this meter</a></p>
 <details><summary>See each item</summary>
@@ -320,4 +346,4 @@ ${state ? `<p style="margin-top:10px"><b>The state’s part:</b> ${sm ? `<span s
 </section>`;
 }
 
-module.exports = { get, block, ITEMS, LEVELS, HOW, inProgress };
+module.exports = { get, block, unread, unreadCount, ITEMS, LEVELS, HOW, inProgress };
