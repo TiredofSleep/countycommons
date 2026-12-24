@@ -1305,6 +1305,26 @@ function southCarolina() {
     source: { agency: 'South Carolina Revenue and Fiscal Affairs Office; South Carolina State Treasurer', title: 'Local Government Finance Report, fiscal 2025 (as of December 10, 2026); Local Government Debt Report, fiscal 2025', as_of: '2025-06-30', source_page: RFA, data: RFA, debt_data: TR, scope: 'Money in and out for each county government, by type, and total debt by type. Allendale and Williamsburg did not file their fiscal 2025 money report with the state.' } };
 }
 
+// Kansas, Iowa and Nevada: one state report lists what each county owes, by type (rows in data/national/state-debt-2026.json).
+const DEBT3 = {
+  ks: { key: 'ks_treasurer', asOf: '2026-06-30', on: 'June 30, 2026', who: 'The Kansas State Treasurer’s yearly report', url: 'https://www.kansasstatetreasurer.ks.gov/assets/files/BondInd2026.pdf', page: 'https://www.kansasstatetreasurer.ks.gov/bonds.html', agency: 'Kansas State Treasurer', title: 'Summary of Bonds, Temporary Notes, and No Fund Warrants of Kansas Municipalities by County, June 30, 2026',
+    names: { 'General obligation bonds': 'general obligation bonds', 'Road and bridge': 'road and bridge bonds' }, tail: 'It does not include revenue bonds, short-term notes or leases. It does not list each bond or the payments due in later years. County clerks sent in the numbers, and the state does not vouch for them.' },
+  ia: { key: 'ia_treasurer', asOf: '2025-06-30', on: 'June 30, 2025', who: 'The Iowa State Treasurer’s yearly report', url: 'https://www.iowatreasurer.gov/media/cms/2025_Outstanding_Obligations_Summar_D16BDB2CBF82C.pdf', page: 'https://www.iowatreasurer.gov/for-governments/outstanding-obligations-report/download-reports', agency: 'Iowa State Treasurer', title: '2025 Outstanding Obligations Detail',
+    names: { 'Short-term or anticipatory': 'short-term debt', 'All other issues': 'longer-term debt' }, tail: 'It counts bonds, notes and leases. It gives totals only, not each bond, who holds it or the payments due in later years.' },
+  nv: { key: 'nv_taxation', asOf: '2026-06-30', on: 'June 30, 2026', who: 'The Nevada Department of Taxation’s yearly report', url: 'https://tax.nv.gov/wp-content/uploads/2026/09/FY-2025-26-INDEBTEDNESS-REPORT.pdf', page: 'https://tax.nv.gov/news-publications/local-government-finance-publications/', agency: 'Nevada Department of Taxation', title: 'Annual Local Government Indebtedness, June 30, 2026',
+    names: { 'General obligation': 'general obligation debt', 'General obligation, revenue supported': 'general obligation debt paid from fees and other income', 'General obligation, special assessments': 'general obligation debt paid by special assessments', 'Medium-term financing': 'medium-term loans', 'Revenue bonds': 'revenue bonds', 'Special assessments': 'special assessment debt', 'Federal program loans': 'federal loans', 'Interim and other debt': 'other debt' }, tail: 'It gives totals by type, not each bond or who holds it. Districts with their own lines are not counted here.' },
+};
+function debt3(st) {
+  const S = DEBT3[st], A = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'state-debt-2026.json'), 'utf8')).counties; const out = {}, missing = [];
+  for (const c of COUNTIES.filter((x) => x.st === st.toUpperCase())) {
+    const r = A[c.geoid]; if (!r) { missing.push(c.name); continue; }
+    const p = Object.entries(r.parts).sort((a, b) => b[1] - a[1]).map(([k, v]) => [money(v), S.names[k]]);
+    const list = p.length === 1 ? `, all of it ${p[0][1]}` : ': ' + p.slice(0, -1).map((x) => `${x[0]} in ${x[1]}`).join(', ') + ` and ${p[p.length - 1][0]} in ${p[p.length - 1][1]}`;
+    out[c.geoid] = { debt: { v: 'partly', source: S.key, url: `${S.url}#page=${r.page}`, note: `${S.who} shows ${c.name} owed ${money(r.debt)} on ${S.on}${list}.${r.next ? ` About ${money(r.next)} in payments is due in the year that ends June 30, 2027.` : ''} ${S.tail}` } };
+  }
+  return { key: S.key, out, unmatched: [], missing, warnings: [], summary: { counties: Object.keys(out).length }, source: { agency: S.agency, title: S.title, as_of: S.asOf, source_page: S.page, data: S.url, scope: 'Totals by type for each county government. Counties with a dash or zero are left out.' } };
+}
+
 async function main() {
   const which = (args.shift() || '').toLowerCase();
   let res;
@@ -1323,10 +1343,11 @@ async function main() {
   else if (which === 'ar') { if (!args.length) throw new Error('ar needs a saved copy of the APERS employer schedules PDF'); res = arkansas(path.resolve(args[0])); }
   else if (which === 'ok') { if (!args.length) throw new Error('ok needs a saved copy of the OPERS employer schedule PDF'); res = oklahoma(path.resolve(args[0])); }
   else if (/^pen-/.test(which) && SCHED[which.slice(4)]) res = schedule(which.slice(4)); // e.g. pen-ky
+  else if (/^debt-(ks|ia|nv)$/.test(which)) res = debt3(which.slice(5));
   else if (which === 'al') res = alabama();
   else if (which === 'sc') res = southCarolina();
   else if (which === 'il') { if (!args.length) throw new Error('il needs one or more dataYYYY.accdb files, newest first'); res = illinois(args); }
-  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | al | sc | pen-ky (or any state in SCHED) | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
+  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | al | sc | debt-ks | debt-ia | debt-nv | pen-ky (or any state in SCHED) | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
 
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { sources: {}, counties: {} };
   // Drop this source's old entries.
