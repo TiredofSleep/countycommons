@@ -29,7 +29,7 @@ app.use(require('./lib/network').rehostMiddleware);
 // printer's copy ID next to each reference number (lib/prints.js).
 app.use((req, res, next) => {
   const send = res.send.bind(res);
-  res.send = (b) => { const k = res.locals.copy; if (k && typeof b === 'string') b = require('./lib/prints').stamp(b, k.cid, k.key); return send(b); };
+  res.send = (b) => { const k = res.locals.copy; if (k && typeof b === 'string') b = require('./lib/prints').stamp(b, k.cid); return send(b); };
   next();
 });
 // Caddy is the single reverse proxy in front of us; trust exactly one hop so
@@ -1280,13 +1280,13 @@ function ensureParticipant(req, res) {
   return participant;
 }
 
-// A printed count: record who printed it (by anonymous browser ID) and return a
+// A printed count: work out the printer's copy ID (from the anonymous browser ID) and return a
 // function that adds their copy ID to the QR link. The sheet itself gets the ID
 // next to each reference number when the page is sent.
 function printed(req, res, key) {
   const P = require('./lib/prints');
-  const cid = P.record(ensureParticipant(req, res), key);
-  res.locals.copy = { cid, key };
+  const cid = P.id(ensureParticipant(req, res), key);
+  res.locals.copy = { cid };
   return (url) => P.link(url, cid);
 }
 
