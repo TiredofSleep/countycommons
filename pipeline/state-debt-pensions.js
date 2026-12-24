@@ -1325,6 +1325,13 @@ function debt3(st) {
   return { key: S.key, out, unmatched: [], missing, warnings: [], summary: { counties: Object.keys(out).length }, source: { agency: S.agency, title: S.title, as_of: S.asOf, source_page: S.page, data: S.url, scope: 'Totals by type for each county government. Counties with a dash or zero are left out.' } };
 }
 
+// North Carolina: the State Treasurer's report tool lists all 100 counties and offers each one's yearly figures as an Excel file.
+function ncOpenData() {
+  const URL = 'https://logos.nctreasurer.gov/Reporting/Report/External?applicationCode=AFIR'; const out = {};
+  for (const c of COUNTIES.filter((x) => x.st === 'NC')) out[c.geoid] = { open_data: { v: 'yes', source: 'nc_afir', url: URL, note: `The North Carolina state treasurer’s report tool lists ${c.name} and offers its yearly money figures as an Excel file. It needs no sign-in.` } };
+  return { key: 'nc_afir', out, unmatched: [], missing: [], warnings: [], summary: { counties: Object.keys(out).length }, source: { agency: 'North Carolina Department of State Treasurer', title: 'County and municipal annual financial information reports (report tool)', as_of: '2026-12-24', source_page: URL, data: URL, scope: 'All 100 counties were in the tool’s list when checked.' } };
+}
+
 async function main() {
   const which = (args.shift() || '').toLowerCase();
   let res;
@@ -1344,10 +1351,11 @@ async function main() {
   else if (which === 'ok') { if (!args.length) throw new Error('ok needs a saved copy of the OPERS employer schedule PDF'); res = oklahoma(path.resolve(args[0])); }
   else if (/^pen-/.test(which) && SCHED[which.slice(4)]) res = schedule(which.slice(4)); // e.g. pen-ky
   else if (/^debt-(ks|ia|nv)$/.test(which)) res = debt3(which.slice(5));
+  else if (which === 'nc-open') res = ncOpenData();
   else if (which === 'al') res = alabama();
   else if (which === 'sc') res = southCarolina();
   else if (which === 'il') { if (!args.length) throw new Error('il needs one or more dataYYYY.accdb files, newest first'); res = illinois(args); }
-  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | al | sc | debt-ks | debt-ia | debt-nv | pen-ky (or any state in SCHED) | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
+  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | al | sc | nc-open | debt-ks | debt-ia | debt-nv | pen-ky (or any state in SCHED) | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
 
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { sources: {}, counties: {} };
   // Drop this source's old entries.
