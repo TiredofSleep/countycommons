@@ -292,6 +292,7 @@ const WHY = {
   files: 'opened for our checker, but the files we needed didn’t',
   filesrules: 'opened for our checker, but its budget files and meeting papers sit on sites that ask automated readers like ours to stay out, so we did',
   rules: 'asks automated readers like ours to stay out, so we did',
+  rulespart: 'asks automated readers like ours to skip many of its pages, so we did',
   norules: 'didn’t give our checker clear rules for automated readers, so we stayed out',
   error: 'didn’t load for our checker',
   ours: 'is one our own safety check stopped us from reading in full'
