@@ -608,6 +608,7 @@ const genericTitle = (t) => String(t || '').replace(/\{county\}/g, 'each county'
 const LEVEL = { county: 'To county officials', state: 'To state lawmakers', national: 'To Congress' };
 // Where a petition lives: a county site, or these national pages.
 function petitionUrl(p) {
+  if (p.id === 'congress-term-limits') return '/us/term-limits'; // has its own page and form
   if (p.level === 'national' || p.level === 'state' || /^us:/.test(String(p.tenant))) return `/us/petitions/${p.id}`;
   return `https://${p.tenant}.countycommons.us/petitions/${p.id}`;
 }
@@ -631,6 +632,11 @@ ${!r.campaigns.length && !r.petitions.length ? `<p>No petitions match. Try fewer
   const group = (lvl) => rows.filter(x => x.c.level === lvl).sort((a, b) => b.r.total - a.r.total || b.r.copies.length - a.r.copies.length)
     .map(({ c, r }) => `<tr><td><a href="/us/petitions/shared/${esc(c.id)}">${esc(genericTitle(c.title))}</a></td><td class="num">${r.copies.length.toLocaleString('en-US')}</td><td class="num">${r.total.toLocaleString('en-US')}</td></tr>`).join('');
   const table = (lvl, head) => `<h3 style="margin-top:14px">${head}</h3><div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>Petition</th><th class="num">Places open</th><th class="num">Signed</th></tr></thead><tbody>${group(lvl)}</tbody></table></div>`;
+  // Term limits has its own page and is only stored once someone signs, so the campaign list above never shows it.
+  const TL = require('./termlimits'), tlc = TL.cfg();
+  const tlSigned = tlc ? ((P.getPublic(TL.NAT_ID) || {}).support || 0) : 0;
+  const tlBox = tlc ? `<div class="issue" style="display:block"><span class="chip">To Congress and your state</span> <a href="/us/term-limits"><b>Term limits for Congress</b></a><p class="src" style="margin:4px 0 0">One form, open in every state · ${tlSigned ? tlSigned.toLocaleString('en-US') + ' signed' : 'be one of the first to sign'} · <a href="/us/term-limits">read it and sign →</a></p></div>` : '';
+  const tlHit = tlc && q && !P.getPublic(TL.NAT_ID) && /term|limit|congress/i.test(q);
   const states = Object.entries(N.states).sort((a, b) => a[1].name.localeCompare(b[1].name));
   const body = `
 <header class="page"><div class="eyebrow">County Commons · petitions</div>
@@ -643,9 +649,10 @@ ${!r.campaigns.length && !r.petitions.length ? `<p>No petitions match. Try fewer
   <button type="submit" style="font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 18px;background:var(--ink);color:var(--paper);border:0">Search</button>
 </form>
 </section>
-${results}
+${tlHit ? results.replace(/— 0<\/span>/, '— 1</span>').replace(/<p>No petitions match\.[^<]*<\/p>/, '').replace('</h2>', () => '</h2>' + tlBox) : results}
 <section id="shared">
 <h2>Shared petitions</h2>
+${tlBox}
 ${table('national', 'To Congress')}
 ${table('state', 'To state lawmakers')}
 ${table('county', 'To county officials — open in every county with a site')}
