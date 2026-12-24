@@ -23,6 +23,7 @@
 //                                                      databases (dataYYYY.accdb, newest first
 //                                                      wins per county; Windows only, reads
 //                                                      them with the Access engine)
+//   node pipeline/state-debt-pensions.js ar <pdf>     Arkansas (APERS) audited employer schedules, saved copy
 //   options: --cache <dir>  keep downloaded pages here (default: OS temp folder)
 //
 // Output: { generated, sources: { key: { agency, title, as_of, source_page, scope } },
@@ -1119,6 +1120,52 @@ async function northCarolina() {
 }
 
 // ───────────────────────────────── run ─────────────────────────────────
+// ---- Arkansas: the state retirement system (APERS) -----------------------
+// Every county's workers share one state plan. Two files on apers.org, both as
+// of June 30, 2025: the system's GASB 67/68 report (how well the whole plan is
+// funded) and the audited employer schedules (each county's share of the gap).
+// Reads a saved copy of the schedules PDF; needs Python with pymupdf.
+const AR = {
+  page: 'https://apers.org/wp-content/uploads/APERS-June-30-2025-GASB-6768.pdf',
+  data: 'https://apers.org/wp-content/uploads/APERS-June-30-2025-Leg-Audit-GASB-68-Report.pdf',
+  asOf: '2025-06-30', funded: '85.04%', gap: 2098788995,
+};
+function arkansas(file) {
+  const rows = python(`
+import sys, json, re, pymupdf
+d = pymupdf.open(sys.argv[1]); out = []
+for i, p in enumerate(d):
+    t = p.get_text(); sched = 2 if 'PENSION AMOUNTS BY EMPLOYER' in t.upper() and 'Schedule 2' in t else 1 if 'Schedule 1' in t else 0
+    if not sched: continue
+    lines = {}
+    for w in p.get_text('words'): lines.setdefault(round((w[1] + w[3]) / 2 / 3), []).append(w)
+    for ws in lines.values():
+        s = [w[4] for w in sorted(ws, key=lambda w: w[0]) if w[4] != '$']
+        if s[0] != 'County': continue
+        n = next((k for k, x in enumerate(s) if re.fullmatch(r'\\(?[\\d,]+\\)?', x)), None)
+        if n: out.append([sched, i + 1, ' '.join(s[1:n]), s[n:]])
+print(json.dumps(out))
+`, file);
+  const out = {}; const unmatched = []; const warnings = [];
+  const num = (s) => Number(String(s).replace(/[,%]/g, ''));
+  const share = {}; for (const [sc, , name, v] of rows) if (sc === 1) share[name] = num(v[v.length - 1]);
+  for (const c of COUNTIES.filter((x) => x.st === 'AR')) {
+    const mine = rows.filter(([sc, , name]) => sc === 2 && (name === c.name || (name.startsWith(c.name + ',') && /District/.test(name))));
+    if (!mine.some((r) => r[2] === c.name)) { unmatched.push(c.name); continue; }
+    let total = 0;
+    for (const [, , name, v] of mine) {
+      const n = num(v[0]); total += n;
+      const want = share[name] / 100 * AR.gap;
+      if (!(Math.abs(n - want) < 50)) warnings.push(`${name}: ${n} is not its ${share[name]}% share (${Math.round(want)})`);
+    }
+    if (mine.length > 1) warnings.push(`${c.name}: added ${mine.map((r) => r[2]).join(' + ')}`);
+    out[c.geoid] = { pensions: { v: 'yes', source: 'ar_apers', url: `${AR.data}#page=${mine[0][1]}`,
+      note: `County workers are in the state retirement system, one plan shared by many public employers. The system’s own report says it had ${AR.funded} of the money it needs for promised pensions on ${longDate(AR.asOf)}. The state’s audited list of employers puts ${c.name}’s share of the shortfall at ${money(total)}.` } };
+  }
+  return { key: 'ar_apers', out, unmatched, missing: [], warnings, summary: { counties: Object.keys(out).length },
+    source: { agency: 'Arkansas Public Employees Retirement System', title: 'GASB 67 and 68 report, and audited schedule of pension amounts by employer, June 30, 2025', as_of: AR.asOf, source_page: AR.page, data: AR.data, scope: 'One statewide plan shared by many public employers. Shows each county’s share of the shortfall. Any separate local plan is not included.' } };
+}
+
 async function main() {
   const which = (args.shift() || '').toLowerCase();
   let res;
@@ -1134,8 +1181,9 @@ async function main() {
   else if (which === 'va') res = await virginia();
   else if (which === 'ga') res = await georgia();
   else if (which === 'nc') res = await northCarolina();
+  else if (which === 'ar') { if (!args.length) throw new Error('ar needs a saved copy of the APERS employer schedules PDF'); res = arkansas(path.resolve(args[0])); }
   else if (which === 'il') { if (!args.length) throw new Error('il needs one or more dataYYYY.accdb files, newest first'); res = illinois(args); }
-  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
+  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
 
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { sources: {}, counties: {} };
   // Drop this source's old entries.
