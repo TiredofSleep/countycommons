@@ -1385,6 +1385,10 @@ async function main() {
   const NOSCHED = ['wa_sao', 'ca_sco', 'ga_dca'];
   const ZERO = /\b(lists|reported|shows) no\b|no debt left|no bonds or loans|owed nothing/i;
   if (NOSCHED.includes(res.key)) for (const e of Object.values(res.out)) { const d = e.debt; if (d && d.v === 'yes' && !ZERO.test(d.note)) { d.v = 'partly'; if (!/later years/.test(d.note)) d.note += ' It does not show the payments due in later years.'; } }
+  // A county that lists no debt on a form it fills in itself is not proof of no debt: the
+  // section may just be blank. (Lowndes GA listed none; its 2025 audit shows $47.3 million.)
+  const SELF = ['ga_dca', 'il_comptroller', 'mi_treasury', 'wi_dor', 'ny_osc', 'mn_osa'];
+  if (SELF.includes(res.key)) for (const e of Object.values(res.out)) { const d = e.debt; if (d && d.v === 'yes' && /\b(lists|reported) no (?!debt left)|had no debt/i.test(d.note)) { d.v = 'partly'; d.note += ' The county fills in that report itself, and we have not checked it against the county’s audit.'; } }
   const rank = { yes: 2, partly: 1 };
   for (const [g, e] of Object.entries(res.out)) {
     const cur = prev.counties[g] || (prev.counties[g] = {});
