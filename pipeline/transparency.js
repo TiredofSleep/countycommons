@@ -27,7 +27,7 @@ for (const f of fs.readdirSync(dir).filter(f => /^\d{5}\.json$/.test(f))) {
     if (!ITEMS.includes(k)) { bad.push(`${id}: unknown item ${k}`); continue; }
     if (!['yes', 'partly', 'no'].includes(o.v)) { bad.push(`${id}: ${k} has v=${o.v}`); continue; }
     if (!o.note) { bad.push(`${id}: ${k} has no note`); continue; }
-    if (o.url && !/^https:\/\//.test(o.url)) { bad.push(`${id}: ${k} url isn't https`); continue; }
+    if (o.url && !/^https?:\/\//.test(o.url)) { bad.push(`${id}: ${k} url isn't a web address`); continue; }
     items[k] = { v: o.v, note: o.note, url: o.url || undefined, page: o.page || undefined };
   }
   out.counties[id] = { county: geo[id].name, st: geo[id].st, checked: x.checked, items };
