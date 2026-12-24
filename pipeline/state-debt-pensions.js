@@ -1332,6 +1332,22 @@ function ncOpenData() {
   return { key: 'nc_afir', out, unmatched: [], missing: [], warnings: [], summary: { counties: Object.keys(out).length }, source: { agency: 'North Carolina Department of State Treasurer', title: 'County and municipal annual financial information reports (report tool)', as_of: '2026-12-24', source_page: URL, data: URL, scope: 'All 100 counties were in the tool’s list when checked.' } };
 }
 
+// Indiana: the state's download files hold what each county spent in 2025 (General fund) and what it owed (rows in data/national/indiana-fiscal-2025.json).
+function indianaFiscal() {
+  const URL = 'https://gateway.ifionline.org/public/download.aspx';
+  const A = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'indiana-fiscal-2025.json'), 'utf8')).counties; const out = {}, missing = [];
+  for (const c of COUNTIES.filter((x) => x.st === 'IN')) {
+    const r = A[c.geoid]; if (!r) { missing.push(c.name); continue; }
+    const o = out[c.geoid] = {}, a = r.actual, d = r.debt;
+    if (a) {
+      const split = (a.none || 0) < a.spent * 0.9;
+      o.actual = { v: 'yes', source: 'in_gateway', url: URL, note: `The report ${c.name} sent the state for 2025 shows what was really spent, by fund${split ? ', office' : ''} and kind of cost. The General fund spent ${money(a.spent)}, including ${money(a.pay)} on pay and benefits.${split && a.sheriff ? ` The sheriff’s office shows ${money(a.sheriff)}${a.jail ? `, and the jail shows ${money(a.jail)}` : ''}.` : ''}${a.moved ? ` Another ${money(a.moved)} was moved to other funds or listed as other payments, and is not counted here.` : ''}${split ? '' : ' It does not split the money by office.'} To see it, choose Annual Financial Reports, Disbursements by Fund and Department, County and 2025.` };
+    }
+    if (d) o.debt = { v: 'partly', source: 'in_gateway', url: URL, note: `The report ${c.name} sent the state for 2025 lists ${d.n === 1 ? 'one debt' : d.n + ' debts'} with ${money(d.owed)} still owed at the end of the year${d.due ? `, ${d.due === d.owed ? 'all of it' : 'including ' + money(d.due)} due within a year` : ''}. It does not show the payments due in later years. The county sent in these numbers, and the list may not have every debt. To see it, choose Annual Financial Reports, Debt, County and 2025.` };
+  }
+  return { key: 'in_gateway', out, unmatched: [], missing, warnings: [], summary: { counties: Object.keys(out).length }, source: { agency: 'Indiana Gateway for Government Units', title: 'Annual Financial Report download files, 2025 (Disbursements by Fund and Department; Debt)', as_of: '2025-12-31', source_page: URL, data: URL, scope: 'General fund spending and debts as each county reported them. Marion and Lawrence are left out of spending; so is Brown, which gives no breakdown. Marion and Floyd are left out of debt.' } };
+}
+
 async function main() {
   const which = (args.shift() || '').toLowerCase();
   let res;
@@ -1352,10 +1368,11 @@ async function main() {
   else if (/^pen-/.test(which) && SCHED[which.slice(4)]) res = schedule(which.slice(4)); // e.g. pen-ky
   else if (/^debt-(ks|ia|nv)$/.test(which)) res = debt3(which.slice(5));
   else if (which === 'nc-open') res = ncOpenData();
+  else if (which === 'in-fiscal') res = indianaFiscal();
   else if (which === 'al') res = alabama();
   else if (which === 'sc') res = southCarolina();
   else if (which === 'il') { if (!args.length) throw new Error('il needs one or more dataYYYY.accdb files, newest first'); res = illinois(args); }
-  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | al | sc | nc-open | debt-ks | debt-ia | debt-nv | pen-ky (or any state in SCHED) | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
+  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | al | sc | in-fiscal | nc-open | debt-ks | debt-ia | debt-nv | pen-ky (or any state in SCHED) | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
 
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { sources: {}, counties: {} };
   // Drop this source's old entries.
