@@ -58,6 +58,8 @@ app.get('/tls-check', (req, res) =>
 const gate = require('./lib/gate');
 gate.start();
 app.use(gate.gate);
+// This county's address was garbled until December 2026; old links still work.
+app.use('/us/nm/doa-a-ana', (req, res) => res.redirect(308, '/us/nm/dona-ana' + (req.url === '/' ? '' : req.url)));
 
 function comingSoonPage(sub) {
   const s = esc(String(sub || '').slice(0, 40));
@@ -250,7 +252,7 @@ app.use((req, res, next) => {
         if (require('./lib/spam').petitionProblem(d.title, d.why)) return page(W.form(c, nv, d, 'That didn’t look like a real request. Please write it in your own words.'));
         if (b.go === 'post') {
           const name = d.name && spam.plainName(d.name) ? d.name : '';
-          const tslug = String(d.town || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
+          const tslug = String(d.town || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
           if (d.to === 'city' && !tslug) return page(W.form(c, nv, d, 'Please add your city or town, so the petition goes to the right council.'));
           if (d.to === 'school' && !require('./lib/districts').byId(c, d.district)) return page(W.form(c, nv, d, 'Please pick your school district, so the petition goes to the right board.'));
           const level = d.to === 'congress' ? 'national' : d.to === 'state' ? 'state' : d.to === 'city' ? 'city-' + tslug : d.to === 'school' ? 'school-' + String(d.district).replace(/[^0-9a-z]/gi, '') : 'county';

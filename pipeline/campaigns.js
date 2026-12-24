@@ -46,7 +46,7 @@ if (everyIdx > 0) {
     if (f && !f.gov) { skipped++; continue; } // no county government to deliver it to
     const S = (N.states[c.st] || {}).name || c.st;
     const body = / city$/i.test(c.name) ? 'City Council' : (BODY[c.st] || 'County Commission (its governing board)');
-    const to = `the ${c.name} ${body}`;
+    const to = `the ${c.name} ${body}`.replace(/\b(County|Parish|Borough) \1\b/, '$1');
     const county = { name: c.name, state: S, population: c.pop2024 };
     items.push({ id: `${campId}-${c.geoid}`, tenant: `us:${c.geoid}`, level: 'county', state: S, county, by: Cf.started_by, campaign: campId, to,
       title: fillC(camp.title, county), why: fillC(camp.why, county), goal: thr.deliveryInfo(county).value });

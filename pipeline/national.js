@@ -28,7 +28,7 @@ const csvRows = (text) => {
 const norm = (s) => String(s || '').toLowerCase().replace(/\b(county|parish|borough|census area|city and borough|municipality|municipio)\b/g, '').replace(/^st\.? /, 'saint ').replace(/[^a-z]/g, '');
 
 // --- Census: counties, area, population
-const gaz = fs.readFileSync(path.join(RAW, '2024_Gaz_counties_national.txt'), 'latin1').split(/\r?\n/).filter(Boolean).map(l => l.split('\t').map(x => x.trim()));
+const gaz = fs.readFileSync(path.join(RAW, '2024_Gaz_counties_national.txt'), 'utf8').split(/\r?\n/).filter(Boolean).map(l => l.split('\t').map(x => x.trim()));
 const gh = gaz.shift();
 const G = (r, k) => r[gh.indexOf(k)];
 const pop = csvRows(fs.readFileSync(path.join(RAW, 'co-est2024-alldata.csv'), 'latin1'));
@@ -135,7 +135,7 @@ const readJ0 = (f) => { try { return JSON.parse(fs.readFileSync(path.join(RAW, f
 // place-by-county file), so "what county is <town> in" lands on its county.
 const pc = path.join(RAW, 'place_county.txt');
 if (fs.existsSync(pc)) {
-  const lines = fs.readFileSync(pc, 'latin1').split(/\r?\n/).slice(1).map(l => l.split('|')).filter(r => r.length > 8);
+  const lines = fs.readFileSync(pc, 'utf8').split(/\r?\n/).slice(1).map(l => l.split('|')).filter(r => r.length > 8);
   const counts = {};
   for (const r of lines) counts[r[0] + r[4]] = (counts[r[0] + r[4]] || []).concat(r[1] + r[2]);
   const byGeoP = Object.fromEntries(counties.map(c => [c.geoid, c]));

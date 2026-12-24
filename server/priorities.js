@@ -212,11 +212,13 @@ function townCounts(p) {
 }
 const real = (p) => require('./lib/spam').looksReal(p);
 
+// Early copies were addressed to "the X County County Commission"; show the county's name once.
+const once = (s) => s ? String(s).replace(/\b(County|Parish|Borough) \1\b/g, '$1').replace(/Do\u00c3\u00b1a Ana/g, 'Do\u00f1a Ana') : s;
 function enrich(p) {
   return {
-    id: p.id, kind: p.kind, title: p.title, why: p.why, node_ref: p.node_ref,
+    id: p.id, kind: p.kind, title: once(p.title), why: once(p.why), node_ref: p.node_ref,
     level: levelOf(p), target: p.target || levelOf(p), state: p.state || null,
-    tenant: p.tenant, created_at: p.created_at, by: p.by || null, campaign: p.campaign || null, goal: p.goal || null, to: p.to || null, src: p.src || null, solution: p.solution || null,
+    tenant: p.tenant, created_at: p.created_at, by: p.by || null, campaign: p.campaign || null, goal: p.goal || null, to: once(p.to) || null, src: p.src || null, solution: p.solution || null,
     support: Object.keys(p.supporters || {}).length,
     reasons: Object.values(p.supporters || {}).filter(x => x.why).map(x => x.why),
     towns: townCounts(p),
@@ -259,7 +261,7 @@ function listFor(tenant) {
 function listAll() {
   return Object.values(view().priorities)
     .filter(p => p.status === 'open')
-    .map(p => ({ id: p.id, tenant: p.tenant, kind: p.kind, title: p.title, why: p.why, created_at: p.created_at, support: Object.keys(p.supporters || {}).length, phase: phaseOf(p), timeline: p.timeline || [] }))
+    .map(p => ({ id: p.id, tenant: p.tenant, kind: p.kind, title: once(p.title), why: once(p.why), created_at: p.created_at, support: Object.keys(p.supporters || {}).length, phase: phaseOf(p), timeline: p.timeline || [] }))
     .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)));
 }
 

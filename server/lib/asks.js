@@ -22,6 +22,7 @@ const addressee = (c) => {
   if (/ city$/i.test(c.name)) return `the ${c.name} City Council`;
   let b = BODY[c.st] || lawBody(c.st) || 'County Commission (its governing board)';
   if (/ County$/.test(c.name) && /^County /.test(b)) b = b.slice(7); // "Cook County Board", not "Cook County County Board"
+  if (/ Parish$/.test(c.name) && /^Parish /.test(b)) b = b.slice(7);
   return `the ${c.name} ${b}`;
 };
 
