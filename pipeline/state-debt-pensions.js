@@ -1166,6 +1166,40 @@ print(json.dumps(out))
     source: { agency: 'Arkansas Public Employees Retirement System', title: 'GASB 67 and 68 report, and audited schedule of pension amounts by employer, June 30, 2025', as_of: AR.asOf, source_page: AR.page, data: AR.data, scope: 'One statewide plan shared by many public employers. Shows each county’s share of the shortfall. Any separate local plan is not included.' } };
 }
 
+// Oklahoma: OPERS posts an audited schedule with what every employer paid in and its share of the plan.
+// The plan holds more than it owes, so there is no shortfall to share out.
+const OK = {
+  data: 'https://www.opers.ok.gov/wp-content/uploads/2026/04/03.A-OPERS-GASB-68-2025-Final-Report-with-Required-Communications.pdf',
+  asOf: '2025-06-30', funded: '111.54%', paidIn: 324170652,
+};
+function oklahoma(file) {
+  const got = python(`
+import sys, json, re, pymupdf
+d = pymupdf.open(sys.argv[1]); out = []; text = ''
+for i, p in enumerate(d):
+    t = p.get_text(); text += ' '.join(t.split()) + ' '
+    if 'Schedule of Employer Allocations' not in t: continue
+    L = [x.strip() for x in t.splitlines() if x.strip()]
+    for k, x in enumerate(L):
+        if re.fullmatch(r'[A-Z ]+ COUNTY', x) and re.fullmatch(r'9\\d\\d', L[k - 1]): out.append([i + 1, x[:-7], L[k + 1], L[k + 2]])
+print(json.dumps({'rows': out, 'funded': '${OK.funded}' in text, 'total': '${OK.paidIn.toLocaleString('en-US')}' in text}))
+`, file);
+  if (!got.funded || !got.total) throw new Error('The report no longer shows the funded share or total this import expects');
+  const key = (x) => x.toLowerCase().replace(/ county$/, '').replace(/[^a-z]/g, '');
+  const num = (x) => Number(String(x).replace(/[,%]/g, ''));
+  const out = {}; const missing = []; const warnings = []; const used = new Set();
+  for (const c of COUNTIES.filter((x) => x.st === 'OK')) {
+    const mine = got.rows.filter((r) => key(r[1]) === key(c.name));
+    if (mine.length !== 1) { missing.push(c.name); continue; }
+    const [page, name, paid, pct] = mine[0]; used.add(name);
+    if (Math.abs(num(paid) / OK.paidIn * 100 - num(pct)) > 0.00001) warnings.push(`${c.name}: ${paid} is not ${pct} of the total`);
+    out[c.geoid] = { pensions: { v: 'yes', source: 'ok_opers', url: `${OK.data}#page=${page}`,
+      note: `County workers are in the state retirement system, one plan shared by many public employers. The system’s own report lists each one. ${c.name} paid in ${money(num(paid))} in the year that ended ${longDate(OK.asOf)}, about ${num(pct).toFixed(2)}% of what all employers paid. The whole plan had ${OK.funded} of the money it needs for promised pensions on that date.` } };
+  }
+  return { key: 'ok_opers', out, unmatched: got.rows.map((r) => r[1]).filter((n) => !used.has(n)), missing, warnings, summary: { counties: Object.keys(out).length },
+    source: { agency: 'Oklahoma Public Employees Retirement System', title: 'Schedule of employer allocations and collective pension amounts (GASB 68 report), June 30, 2025', as_of: OK.asOf, source_page: OK.data, data: OK.data, scope: 'One statewide plan shared by many public employers. Shows what each county paid in and its share of the plan. Oklahoma and Tulsa counties are not in it. Any separate local plan is not included.' } };
+}
+
 async function main() {
   const which = (args.shift() || '').toLowerCase();
   let res;
@@ -1182,8 +1216,9 @@ async function main() {
   else if (which === 'ga') res = await georgia();
   else if (which === 'nc') res = await northCarolina();
   else if (which === 'ar') { if (!args.length) throw new Error('ar needs a saved copy of the APERS employer schedules PDF'); res = arkansas(path.resolve(args[0])); }
+  else if (which === 'ok') { if (!args.length) throw new Error('ok needs a saved copy of the OPERS employer schedule PDF'); res = oklahoma(path.resolve(args[0])); }
   else if (which === 'il') { if (!args.length) throw new Error('il needs one or more dataYYYY.accdb files, newest first'); res = illinois(args); }
-  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
+  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
 
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { sources: {}, counties: {} };
   // Drop this source's old entries.
