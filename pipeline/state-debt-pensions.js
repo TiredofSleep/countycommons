@@ -1200,6 +1200,31 @@ print(json.dumps({'rows': out, 'funded': '${OK.funded}' in text, 'total': '${OK.
     source: { agency: 'Oklahoma Public Employees Retirement System', title: 'Schedule of employer allocations and collective pension amounts (GASB 68 report), June 30, 2025', as_of: OK.asOf, source_page: OK.data, data: OK.data, scope: 'One statewide plan shared by many public employers. Shows what each county paid in and its share of the plan. Oklahoma and Tulsa counties are not in it. Any separate local plan is not included.' } };
 }
 
+// States whose retirement system posts one schedule naming every county: rows are kept in data/national/pension-schedules.json.
+const KYU = 'https://www.kyret.ky.gov/Employers/GASB/Current%20Audited%20Reports/2025%20GASB%2068%20CERS%20Proportionate%20Share%20Audit%20Report%20with%20Schedules.pdf';
+const SCHED = {
+  ky: { key: 'ky_cers', asOf: '2025-06-30', url: KYU, page: 'https://www.kyret.ky.gov/Employers/GASB/Pages/default.aspx', agency: 'Kentucky Public Pensions Authority', title: 'County Employees Retirement System: audited schedule of each employer’s share, June 30, 2025',
+    note: (c, p) => `County workers are in the state’s County Employees Retirement System, shared by many local governments. Its own audited report lists each one. On June 30, 2025, ${/METRO|URBAN/.test(p[0].name) ? 'the merged city and county government' : c.name}’s share of the shortfall was ${money(p[0].amount)} in the main plan${p[1] ? ` and ${money(p[1].amount)} in the plan for hazardous jobs, such as police and fire` : ''}. The main plan had 65.34% of the money it needs for promised pensions${p[1] ? ', and the hazardous plan had 61.24%' : ''}. Some sheriffs and clerks are listed on their own lines and are not counted here.` },
+  fl: { key: 'fl_frs', asOf: '2025-06-30', url: 'https://flauditor.gov/pages/pdf_files/2026-074.pdf', page: 'https://flauditor.gov/pages/pdf_files/2026-074.pdf', agency: 'Florida Auditor General', title: 'Florida Retirement System: audited schedules of pension amounts by employer, June 30, 2025',
+    note: (c, p) => `County workers are in the Florida Retirement System, shared by many public employers. The state’s audited report on it lists each one. On June 30, 2025, the county commission’s share of the shortfall was ${money(p[0].amount)} in the main pension plan and ${money(p[1].amount)} in the retiree health subsidy plan. The sheriff and other elected offices are listed on their own lines and are not counted here. The main plan had 87.26% of the money it needs, and the health subsidy plan had 6.36%.` },
+  la: { key: 'la_pers', asOf: '2025-12-31', url: 'https://img1.wsimg.com/blobby/go/07f1d526-18a0-4f8f-a2f1-4bc942f3edad/downloads/66a8b936-e5a5-461b-9c81-80e69f1ee878/GASB%2068%20AUDIT%2012-31-2025.pdf?ver=1798050332076', page: 'https://persla.org/gasb-68-reports', agency: 'Parochial Employees’ Retirement System of Louisiana', title: 'Audited schedules of pension amounts by employer, December 31, 2025',
+    note: (c, p) => `Parish workers are in the Parochial Employees’ Retirement System, shared by many parish governments. Its own audited report lists each one. On December 31, 2025, the plan had more money than it needs for promised pensions. The parish government’s share of the extra was ${money(-p[0].amount)}. Offices with their own pension plans, such as the sheriff, are not counted here.` },
+  ms: { key: 'ms_pers', asOf: '2025-06-30', url: 'https://www.pers.ms.gov/sites/default/files/Content/GASB%20Resource%20Materials/2025/Mississippi%20Retirement%20System%20GASB%2068%202025%20Final%20Report.pdf', page: 'https://www.pers.ms.gov/financial-overview', agency: 'Public Employees’ Retirement System of Mississippi', title: 'Audited schedule of employer allocations and pension amounts, June 30, 2025',
+    note: (c, p) => `County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one. On June 30, 2025, ${c.name}’s share of the shortfall was ${money(p[0].amount)}. The whole plan had 58.38% of the money it needs for promised pensions.` },
+  ks: { key: 'ks_kpers', asOf: '2025-06-30', url: 'https://www.kspers.gov/reports/gasb68_fy2025.pdf', page: 'https://www.kspers.gov/employers/gasb', agency: 'Kansas Public Employees Retirement System', title: 'Audited schedules of pension amounts by employer, June 30, 2025',
+    note: (c, p) => `County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one. On June 30, 2025, ${c.name}’s share of the shortfall was ${money(p[0].amount)} in the plan for local governments${p[1] ? ` and ${money(p[1].amount)} in the plan for police and firefighters` : ''}. The whole state system had 75.26% of the money it needs for promised pensions.` },
+};
+function schedule(st) {
+  const S = SCHED[st]; const rows = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'pension-schedules.json'), 'utf8')).states[st.toUpperCase()];
+  const out = {}; const missing = [];
+  for (const c of COUNTIES.filter((x) => x.st === st.toUpperCase())) {
+    const r = rows.find((x) => x.geoid === c.geoid); if (!r) { missing.push(c.name); continue; }
+    out[c.geoid] = { pensions: { v: 'yes', source: S.key, url: `${S.url}#page=${r.parts[0].page}`, note: S.note(c, r.parts) } };
+  }
+  return { key: S.key, out, unmatched: rows.filter((r) => !out[r.geoid]).map((r) => r.geoid), missing, warnings: [], summary: { counties: Object.keys(out).length },
+    source: { agency: S.agency, title: S.title, as_of: S.asOf, source_page: S.page, data: S.url, scope: 'One plan shared by many public employers. Shows the main county government’s share. Offices listed on their own lines and any separate local plan are not included.' } };
+}
+
 async function main() {
   const which = (args.shift() || '').toLowerCase();
   let res;
@@ -1217,8 +1242,9 @@ async function main() {
   else if (which === 'nc') res = await northCarolina();
   else if (which === 'ar') { if (!args.length) throw new Error('ar needs a saved copy of the APERS employer schedules PDF'); res = arkansas(path.resolve(args[0])); }
   else if (which === 'ok') { if (!args.length) throw new Error('ok needs a saved copy of the OPERS employer schedule PDF'); res = oklahoma(path.resolve(args[0])); }
+  else if (SCHED[which]) res = schedule(which);
   else if (which === 'il') { if (!args.length) throw new Error('il needs one or more dataYYYY.accdb files, newest first'); res = illinois(args); }
-  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
+  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | ky | fl | la | ms | ks | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
 
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { sources: {}, counties: {} };
   // Drop this source's old entries.
