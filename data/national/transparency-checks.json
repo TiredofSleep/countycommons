@@ -1447,9 +1447,9 @@
      "url": "https://flaglercofl.portal.civicclerk.com/event/1016/files/agenda/4129"
     },
     "realtime": {
-     "v": "no",
-     "note": "Payments are reported by the week and posted with commission meeting agendas, not within a day.",
-     "url": "https://flaglercofl.portal.civicclerk.com/event/1016/files/agenda/4129"
+     "v": "partly",
+     "note": "The county's online checkbook says it is updated at the end of each business day. On December 23, 2026 it was last updated December 20, and the newest payments were dated December 18.",
+     "url": "https://flaglercofl-of.finance.socrata.com/#!/dashboard"
     },
     "contracts": {
      "v": "yes",
@@ -1475,6 +1475,26 @@
      "v": "yes",
      "note": "The county YouTube channel keeps recordings of commission meetings, including December 7, 14 and 18, 2026.",
      "url": "https://www.youtube.com/@Flaglercounty"
+    },
+    "in_year": {
+     "v": "yes",
+     "note": "The county's Open Finance site shows the FY2027 budget next to spending so far for each fund. On December 23, 2026 it showed $63.4 million spent of a $463.6 million revised budget, with data through December 20.",
+     "url": "https://flaglercofl-ob.budget.socrata.com/#!/year/2027/operating/0/fund"
+    },
+    "history": {
+     "v": "yes",
+     "note": "The county's Open Finance site has budgets and vendor payments for five budget years, 2023 through 2027.",
+     "url": "https://flaglercofl-oe.spending.socrata.com/#!/year/2023/explore/0-/vendorname"
+    },
+    "cards": {
+     "v": "partly",
+     "note": "The online checkbook shows one total each month for purchasing cards, such as $139,368.63 for October 2026. It does not list each card purchase.",
+     "url": "https://flaglercofl-oe.spending.socrata.com/#!/year/2027/explore/0-/vendorname/BANK+OF+AMERICA/1/fund"
+    },
+    "records_log": {
+     "v": "no",
+     "note": "The county's records page tells people how to ask for records by email, phone or fax. We found no list of past requests and answers there, on the transparency page or in the site's own search.",
+     "url": "https://www.flaglercounty.gov/County-Services/Public-Records-Request"
     }
    }
   },
@@ -3648,6 +3668,93 @@
      "v": "no",
      "note": "The county's finance, accounting, budget and financial reports pages have no monthly or quarterly reports comparing spending so far with the budget.",
      "url": "https://www.volusia.org/services/financial-and-administrative-services/financial-reports-schedules.stml"
+    }
+   }
+  },
+  "13015": {
+   "county": "Bartow County",
+   "st": "GA",
+   "checked": "2026-12-23",
+   "items": {
+    "proposed": {
+     "v": "partly",
+     "note": "The proposed 2026 budget is posted as a three-page scan made February 12, 2026, before the planned February 25 vote. It gives totals for each fund and department only.",
+     "url": "https://www.bartowcountyga.gov/departments/finance/index.php"
+    },
+    "posted": {
+     "v": "partly",
+     "note": "The finance page has a “2026 Operating Budget” link. The file it opens is named “Proposed 2026 Operating Budget,” and it does not say it was adopted.",
+     "url": "https://www.bartowcountyga.gov/departments/finance/index.php"
+    },
+    "current": {
+     "v": "partly",
+     "note": "The 2026 budget is posted, but the file is named as the proposed version.",
+     "url": "https://www.bartowcountyga.gov/departments/finance/index.php"
+    },
+    "by_office": {
+     "v": "yes",
+     "note": "The 2026 budget lists a total for each general fund department, such as $46,377,500 for the sheriff and $24,818,000 for fire.",
+     "url": "https://www.bartowcountyga.gov/departments/finance/index.php"
+    },
+    "searchable": {
+     "v": "no",
+     "note": "The 2026 budget file on the finance page is a three-page scan, so its text can’t be searched or copied.",
+     "url": "https://www.bartowcountyga.gov/departments/finance/index.php"
+    },
+    "open_to_tools": {
+     "v": "yes",
+     "note": "The 2026 budget file downloaded with no bot check.",
+     "url": "https://www.bartowcountyga.gov/departments/finance/index.php"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "The budget and annual report open with no sign-in or fee.",
+     "url": "https://www.bartowcountyga.gov/departments/finance/index.php"
+    },
+    "actual": {
+     "v": "yes",
+     "note": "The county’s annual financial report for the year that ended December 31, 2025 shows what was spent and compares it with the budget.",
+     "url": "https://cms2.revize.com/revize/bartowcounty/CommissionerOffice/2025%20Bartow%20County%20Annual%20Financial%20Report.pdf"
+    },
+    "audit": {
+     "v": "yes",
+     "note": "The 2025 annual financial report includes an independent auditor’s report.",
+     "url": "https://cms2.revize.com/revize/bartowcounty/CommissionerOffice/2025%20Bartow%20County%20Annual%20Financial%20Report.pdf"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The 2025 annual report lists the county’s bonds, state loans, leases and notes with what is still owed. It also gives tables of principal and interest due in future years.",
+     "url": "https://cms2.revize.com/revize/bartowcounty/CommissionerOffice/2025%20Bartow%20County%20Annual%20Financial%20Report.pdf"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The notes and tables in the 2025 annual report cover the county’s own pension plan. The tables show plan assets equal to 75.91% of what was promised at the end of 2024. The report’s overview also calls the plan 94% funded. A separate pension report was not seen.",
+     "url": "https://cms2.revize.com/revize/bartowcounty/CommissionerOffice/2025%20Bartow%20County%20Annual%20Financial%20Report.pdf"
+    },
+    "incentives": {
+     "v": "partly",
+     "note": "The 2025 annual report says $44,353,776 in county property taxes were waived that year and splits it by development authority. The largest deal, $42,966,544, is listed only as a local manufacturer, with no company name.",
+     "url": "https://cms2.revize.com/revize/bartowcounty/CommissionerOffice/2025%20Bartow%20County%20Annual%20Financial%20Report.pdf"
+    },
+    "contracts": {
+     "v": "partly",
+     "note": "Meeting minutes name companies that win contracts, and some amounts. In August 2026 Pennant Construction Management got a $985,000 contract for an archery range. The contracts themselves were not seen.",
+     "url": "https://cms2.revize.com/revize/bartowcounty/CommissionerOffice/MINUTES.PUBLIC_MEETING_8-5-2026.pdf"
+    },
+    "meetings": {
+     "v": "yes",
+     "note": "Agendas are posted through the December 2, 2026 meeting, and approved minutes through November 4, 2026. The list goes back to January 2024.",
+     "url": "https://www.bartowcountyga.gov/departments/county_commissioner/public_meeting_minutes/index.php"
+    },
+    "votes": {
+     "v": "yes",
+     "note": "The county is run by one elected commissioner. The August 2026 minutes record what the commissioner approved or denied.",
+     "url": "https://cms2.revize.com/revize/bartowcounty/CommissionerOffice/MINUTES.PUBLIC_MEETING_8-5-2026.pdf"
+    },
+    "records_log": {
+     "v": "yes",
+     "note": "The county’s open records portal listed 119 published requests in December 2026. One opened request showed its dates, its status and the county’s written answer.",
+     "url": "https://bartowcountyga.nextrequest.com/requests"
     }
    }
   },
@@ -7580,6 +7687,58 @@
     }
    }
   },
+  "18035": {
+   "county": "Delaware County",
+   "st": "IN",
+   "checked": "2026-12-23",
+   "items": {
+    "by_office": {
+     "v": "yes",
+     "note": "The 2026 line-item budget on the Indiana Gateway lists General fund spending under each office, such as the county clerk.",
+     "url": "https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=budget&rpt=DetailedExpenditures&rptName=Line-Item%20Budget%20Estimate"
+    },
+    "line_items": {
+     "v": "yes",
+     "note": "Inside an office, the 2026 budget lists each line. The county clerk's part shows single job titles and their pay, FICA taxes and dental insurance, with the published and adopted amounts.",
+     "url": "https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=budget&rpt=DetailedExpenditures&rptName=Line-Item%20Budget%20Estimate"
+    },
+    "searchable": {
+     "v": "yes",
+     "note": "The 2026 budget on the Indiana Gateway is a table of text and numbers, not a scanned picture.",
+     "url": "https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=budget&rpt=DetailedExpenditures&rptName=Line-Item%20Budget%20Estimate"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "The county's budget opens on the Indiana Gateway with no sign-in or fee.",
+     "url": "https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=budget&rpt=DetailedExpenditures&rptName=Line-Item%20Budget%20Estimate"
+    },
+    "actual": {
+     "v": "yes",
+     "note": "The county's 2025 annual financial report shows what was really spent. It compares General fund spending with the budget, office by office.",
+     "url": "https://app.fac.gov/dissemination/summary/2025-12-GSAFAC-0000420856"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The Indiana Gateway lists 18 county bonds and leases still owed. The report for the 2021 redevelopment bonds shows what the $5.2 million was for and the principal and interest payments by date.",
+     "url": "https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=debt&rpt=DebtReports&rptName=Bond/Lease"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "Tables in the county's 2025 annual financial report show the sheriff's retirement plan was 80.94% funded. The state plan that covers other county workers was 83.7% funded, and the county's share of that shortfall was $10.3 million.",
+     "url": "https://app.fac.gov/dissemination/summary/2025-12-GSAFAC-0000420856"
+    },
+    "contracts": {
+     "v": "partly",
+     "note": "The state's contract search lists 258 county contracts with the company, estimated cost and date, and a contract file with a download button for each one we looked at. The newest were added November 9, 2026.",
+     "url": "https://gateway.ifionline.org/public/contract-search/"
+    },
+    "pay": {
+     "v": "yes",
+     "note": "The 2025 pay report on the Indiana Gateway has 649 county records. Each one gives the worker's name, department, job title and pay for the year.",
+     "url": "https://gateway.ifionline.org/report_builder/Default3a.aspx?rptType=employComp&rpt=EmployComp&rptName=Employee%20Compensation"
+    }
+   }
+  },
   "18039": {
    "county": "Elkhart County",
    "st": "IN",
@@ -8609,6 +8768,98 @@
     }
    }
   },
+  "19049": {
+   "county": "Dallas County",
+   "st": "IA",
+   "checked": "2026-12-23",
+   "items": {
+    "by_office": {
+     "v": "yes",
+     "note": "The county's FY2025 budget report shows the budget and the spending for each department, such as the auditor, sheriff, conservation and secondary roads.",
+     "url": "https://www.dallascountyiowa.gov/DocumentCenter/View/4276/FY25-Budgetary-Annual-Report-PDF"
+    },
+    "line_items": {
+     "v": "yes",
+     "note": "The FY2025 budget report lists each account inside a department, such as regular pay, office supplies, postage and mileage. It shows the budget and the amount spent for each one.",
+     "url": "https://www.dallascountyiowa.gov/DocumentCenter/View/4276/FY25-Budgetary-Annual-Report-PDF"
+    },
+    "summary": {
+     "v": "partly",
+     "note": "A 24-page slide show on the FY2026 budget gives the main totals, such as $24.1 million for public safety, and spending per person. We did not see one for FY2027 or a short guide written for residents.",
+     "url": "https://www.dallascountyiowa.gov/DocumentCenter/View/4306/Dallas-County-Iowa-Budget-FY26-PDF"
+    },
+    "history": {
+     "v": "yes",
+     "note": "Yearly budget reports for FY2022 to FY2025 and the FY2026 budget are posted. The state has the FY2027 budget. Monthly lists of payments to vendors go back to January 2022.",
+     "url": "https://www.dallascountyiowa.gov/247/Departmental-Budget-Reports"
+    },
+    "searchable": {
+     "v": "yes",
+     "note": "The FY2026 budget and the yearly budget reports are PDF files with real text that can be searched.",
+     "url": "https://www.dallascountyiowa.gov/DocumentCenter/View/4306/Dallas-County-Iowa-Budget-FY26-PDF"
+    },
+    "open_to_tools": {
+     "v": "yes",
+     "note": "The budget files downloaded directly, with no bot check.",
+     "url": "https://www.dallascountyiowa.gov/DocumentCenter/View/4306/Dallas-County-Iowa-Budget-FY26-PDF"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "The budget, audit and payment files open with no sign-in or fee.",
+     "url": "https://www.dallascountyiowa.gov/245/Finance-Operations"
+    },
+    "actual": {
+     "v": "yes",
+     "note": "The county's annual financial report for FY2026 (July 2025 to June 2026) shows what was taken in and spent next to the budget. Yearly audits are posted back to 2004.",
+     "url": "https://www.dallascountyiowa.gov/Archive.aspx?ADID=455"
+    },
+    "revenue": {
+     "v": "yes",
+     "note": "The FY2025 budget report lists money coming in account by account, such as property taxes, local sales tax, building permits, passport fees and separate state and federal grants.",
+     "url": "https://www.dallascountyiowa.gov/DocumentCenter/View/4276/FY25-Budgetary-Annual-Report-PDF"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The 2025 audit lists each of the county's loan notes and bonds, with interest rates and yearly payments through 2045. It says the county owed $43,960,345 at June 30, 2025.",
+     "url": "https://www.dallascountyiowa.gov/Archive.aspx?ADID=331"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "County workers are in the state retirement system. The 2025 audit shows the county's share of that system's shortfall, about $6.3 million, and that the system was 92.3% funded. This is part of the audit, not a separate pension report.",
+     "url": "https://www.dallascountyiowa.gov/Archive.aspx?ADID=331"
+    },
+    "payments": {
+     "v": "partly",
+     "note": "A list of payments to vendors is posted each month, through November 2026. It gives the vendor, a short description and the total paid that month, but not the date of each payment.",
+     "url": "https://www.dallascountyiowa.gov/Archive.aspx?AMID=37"
+    },
+    "contracts": {
+     "v": "yes",
+     "note": "Contracts are in the board's agenda packets, and the minutes record the votes on them. The November 24, 2026 packet has the full IP Pathways computer security contract, with its price of $28,872 a year.",
+     "url": "https://www.dallascountyiowa.gov/AgendaCenter/ViewFile/Agenda/_11242026-469"
+    },
+    "meetings": {
+     "v": "yes",
+     "note": "Board of Supervisors agendas are posted before meetings, and minutes are posted after. The December 29, 2026 agenda was up by December 23, and the December 8 minutes were posted.",
+     "url": "https://www.dallascountyiowa.gov/AgendaCenter/Board-of-Supervisors-Agenda-and-Minutes-5/"
+    },
+    "votes": {
+     "v": "yes",
+     "note": "Minutes record each motion and its result. Resolutions list each supervisor by name under aye or nay, such as a 2 to 1 vote on December 8, 2026.",
+     "url": "https://www.dallascountyiowa.gov/AgendaCenter/ViewFile/Minutes/_12082026-472"
+    },
+    "video": {
+     "v": "yes",
+     "note": "The agenda page links to a video of board meetings. The recording of the December 8, 2026 meeting is about 47 minutes long.",
+     "url": "https://www.dallascountyiowa.gov/AgendaCenter/Board-of-Supervisors-Agenda-and-Minutes-5/"
+    },
+    "realtime": {
+     "v": "no",
+     "note": "Payments to vendors are posted once a month, not within a day.",
+     "url": "https://www.dallascountyiowa.gov/Archive.aspx?AMID=37"
+    }
+   }
+  },
   "19103": {
    "county": "Johnson County",
    "st": "IA",
@@ -9407,6 +9658,123 @@
      "v": "no",
      "note": "No list of payments was found on the finance pages, so none is posted daily or in real time.",
      "url": "https://www.lexingtonky.gov/government/departments-programs/finance/accounting"
+    }
+   }
+  },
+  "21093": {
+   "county": "Hardin County",
+   "st": "KY",
+   "checked": "2026-12-23",
+   "items": {
+    "proposed": {
+     "v": "yes",
+     "note": "The full 44-page draft budget for July 2026 to June 2027 is linked from the May 12, 2026 Fiscal Court agenda. The vote to adopt it was set for June 9, 2026.",
+     "url": "https://hardincountyky.gov/AgendaCenter/ViewFile/Agenda/_05122026-253"
+    },
+    "current": {
+     "v": "yes",
+     "note": "The Treasurer’s August 2026 report prints the approved budget for July 2026 to June 2027, account by account. The draft of the budget ordinance is linked from the June 9, 2026 agenda.",
+     "url": "https://www.hardincountyky.gov/Archive.aspx?ADID=1575"
+    },
+    "by_office": {
+     "v": "yes",
+     "note": "The Treasurer’s August 2026 report shows the 2026-2027 budget for each office, such as the judge/executive, county attorney, coroner, magistrates, elections and ambulance service.",
+     "url": "https://www.hardincountyky.gov/Archive.aspx?ADID=1575"
+    },
+    "line_items": {
+     "v": "yes",
+     "note": "Inside each office, the state’s fiscal 2026 report shows lines such as salaries, social security and retirement, with the budget and the amount spent. Choose Hardin, the year 2026 and the “Census-Disburse” report.",
+     "url": "https://kydlgweb.ky.gov/Counties/16_CountyHome.cfm"
+    },
+    "summary": {
+     "v": "partly",
+     "note": "A slide show on the $62.5 million proposed budget for 2026-2027 uses charts and plain words to show where the money comes from, what each department costs and what changed.",
+     "url": "https://www.hardincountyky.gov/DocumentCenter/View/5537/JudgeExecutives-Fiscal-Year-20262027-Proposed-Budget-Presentation-Slides"
+    },
+    "history": {
+     "v": "partly",
+     "note": "The county’s archive lists budget ordinances back to 1978, and the state has the county’s budget lines for fiscal 2021 and 2026. We opened payment lists from December 2026, but did not see three years of them.",
+     "url": "https://www.hardincountyky.gov/Archive.aspx?ysnExecuteSearch=1&txtKeywords=Fiscal+Year+Budget&lngArchiveMasterID=39&txtDateRange=&dtiStartDate=&dtiEndDate="
+    },
+    "searchable": {
+     "v": "yes",
+     "note": "The 42-page 2025-2026 budget is a scan, but it has text that can be searched and copied. Some letters and numbers came through wrong.",
+     "url": "https://www.hardincountyky.gov/Archive.aspx?AMID=&Type=&ADID=3403"
+    },
+    "open_to_tools": {
+     "v": "yes",
+     "note": "The 2025-2026 budget downloaded as a PDF with no bot check.",
+     "url": "https://www.hardincountyky.gov/Archive.aspx?AMID=&Type=&ADID=3403"
+    },
+    "open_data": {
+     "v": "yes",
+     "note": "The Kentucky Department for Local Government gives out the county’s fiscal 2026 budget and spending lines as a spreadsheet file (CSV), with 1,075 lines for Hardin County.",
+     "url": "https://kydlgweb.ky.gov/Counties/16_CountyHome.cfm"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "The county’s budgets and money reports opened with no sign-in or fee.",
+     "url": "https://hardincountyky.gov/384/Financials"
+    },
+    "in_year": {
+     "v": "yes",
+     "note": "The Treasurer posts monthly reports that compare each account’s budget with the money received or spent so far. The newest one we opened covers August 2026.",
+     "url": "https://www.hardincountyky.gov/Archive.aspx?ADID=1575"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The audit for the year that ended June 30, 2025 shows $3,030,000 owed on library construction bonds sold in 2024. It lists the principal and interest due through 2044.",
+     "url": "https://www.hardincountyky.gov/Archive.aspx?ADID=3380"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The 2025 audit explains the state-run county retirement plan and says the county paid in $3,988,198 that year. It does not say how well funded the plan is.",
+     "url": "https://www.hardincountyky.gov/Archive.aspx?ADID=3380"
+    },
+    "payments": {
+     "v": "yes",
+     "note": "Each Fiscal Court agenda links to a claims list. The one for December 17, 2026 is 22 pages and shows the vendor, what was bought, the date, the check number and the amount.",
+     "url": "https://hardincountyky.gov/AgendaCenter/ViewFile/Agenda/_12172026-289"
+    },
+    "contracts": {
+     "v": "yes",
+     "note": "The county posts its 2026 resolutions. One accepts a bid from Zoll for heart monitors at $848,469.90 and shows the other bid. Another includes the full jail medical contract, at $1,288,506 a year.",
+     "url": "https://hardincountyky.gov/Archive.aspx?AMID=53"
+    },
+    "pay": {
+     "v": "partly",
+     "note": "A June 2026 plan lists the pay grade for each county job, and the Treasurer’s reports show the budgeted salary for many single jobs. We did not find pay by worker.",
+     "url": "https://hardincountyky.gov/Archive.aspx?ADID=1946"
+    },
+    "meetings": {
+     "v": "yes",
+     "note": "The Agenda Center has Fiscal Court agendas through December 17, 2026 and minutes through October 27, 2026.",
+     "url": "https://hardincountyky.gov/AgendaCenter"
+    },
+    "votes": {
+     "v": "yes",
+     "note": "The October 27, 2026 minutes list each magistrate and the judge/executive by name with a yes or no on each vote.",
+     "url": "https://hardincountyky.gov/AgendaCenter/ViewFile/Minutes/_10272026-283"
+    },
+    "video": {
+     "v": "yes",
+     "note": "The county’s YouTube channel has recordings of Fiscal Court and committee meetings, including December 17, 2026.",
+     "url": "https://www.youtube.com/channel/UCAqsQXbu1Yu0UFYz5VAbbDQ"
+    },
+    "realtime": {
+     "v": "no",
+     "note": "Payments are posted in batches with each Fiscal Court agenda, about twice a month, not day by day.",
+     "url": "https://hardincountyky.gov/AgendaCenter/ViewFile/Agenda/_12172026-289"
+    },
+    "audit": {
+     "v": "yes",
+     "note": "The county posts its audits. The newest is for the year that ended June 30, 2025, by an outside accounting firm.",
+     "url": "https://www.hardincountyky.gov/Archive.aspx?ADID=3380"
+    },
+    "actual": {
+     "v": "yes",
+     "note": "The audit for the year that ended June 30, 2025 shows what the county really took in and spent, fund by fund.",
+     "url": "https://www.hardincountyky.gov/Archive.aspx?ADID=3380"
     }
    }
   },
@@ -11949,6 +12317,88 @@
     }
    }
   },
+  "24037": {
+   "county": "St. Mary's County",
+   "st": "MD",
+   "checked": "2026-12-23",
+   "items": {
+    "posted": {
+     "v": "yes",
+     "note": "The FY2027 approved budget book is free to read on the finance page.",
+     "url": "https://www.stmaryscountymd.gov/Finance/"
+    },
+    "current": {
+     "v": "yes",
+     "note": "The approved budget for FY2027, which runs July 2026 through June 2027, is posted. The commissioners approved it on May 19, 2026.",
+     "url": "https://www.stmaryscountymd.gov/Finance/"
+    },
+    "by_office": {
+     "v": "yes",
+     "note": "The FY2027 budget book shows each county department and office, and the smaller units inside it.",
+     "url": "https://www.stmaryscountymd.gov/docs/Approved_Budget_Book_FY2027-v2.pdf?202608181505"
+    },
+    "line_items": {
+     "v": "yes",
+     "note": "For each department, the FY2027 budget lists pay, supplies, professional services, phones and postage, travel, insurance, equipment and other costs, next to the FY2025 actual amounts.",
+     "url": "https://www.stmaryscountymd.gov/docs/Approved_Budget_Book_FY2027-v2.pdf?202608181505"
+    },
+    "revenue": {
+     "v": "yes",
+     "note": "The FY2027 budget lists the money coming in line by line, with each tax, license, fee and grant by name. Income tax is the largest at $168.3 million, and property taxes bring in $146.2 million.",
+     "url": "https://www.stmaryscountymd.gov/docs/Approved_Budget_Book_FY2027-v2.pdf?202608181505"
+    },
+    "history": {
+     "v": "partly",
+     "note": "Approved budgets from FY2018 through FY2027 are on the finance page. No past payment lists were seen there.",
+     "url": "https://www.stmaryscountymd.gov/Finance/"
+    },
+    "searchable": {
+     "v": "yes",
+     "note": "The FY2027 budget book is a PDF with real text that can be searched and copied.",
+     "url": "https://www.stmaryscountymd.gov/docs/Approved_Budget_Book_FY2027-v2.pdf?202608181505"
+    },
+    "open_to_tools": {
+     "v": "yes",
+     "note": "The FY2027 budget book downloaded with no bot check.",
+     "url": "https://www.stmaryscountymd.gov/docs/Approved_Budget_Book_FY2027-v2.pdf?202608181505"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "The budgets and audits open with no sign-in or fee.",
+     "url": "https://www.stmaryscountymd.gov/Finance/"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The fiscal 2025 audit lists the county's bonds and state loans, with rates and end dates, and the principal and interest due each year. The county's bonds and loans came to $187.2 million on June 30, 2025.",
+     "url": "https://www.stmaryscountymd.gov/docs/St._Mary_s_County_-_Financial_Statements_YE06-30-2025_Final_signed_.pdf?202512111138"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The fiscal 2025 audit has notes and tables on the state retirement system, the sheriff's office retirement plan and the volunteer service award plan. No separate pension report was seen on the finance page.",
+     "url": "https://www.stmaryscountymd.gov/docs/St._Mary_s_County_-_Financial_Statements_YE06-30-2025_Final_signed_.pdf?202512111138"
+    },
+    "pay": {
+     "v": "partly",
+     "note": "Pay scales for county, corrections, sheriff's and state's attorney staff are posted. The FY2027 county scale shows yearly, biweekly and hourly pay for each grade and step, but not what each worker is paid.",
+     "url": "https://www.stmaryscountymd.gov/HRO/Payscales/"
+    },
+    "meetings": {
+     "v": "yes",
+     "note": "The commissioners' page lists an agenda for each 2026 meeting through December 15, and minutes through December 8.",
+     "url": "https://www.stmaryscountymd.gov/Boards/4/MinutesAndAgendas/"
+    },
+    "votes": {
+     "v": "yes",
+     "note": "Minutes name each commissioner who voted yea or nay on each motion. The May 19, 2026 minutes show the FY2027 budget passing 4 to 1.",
+     "url": "https://www.stmaryscountymd.gov/docs/upload/minutes/CommissionersofStMarysCounty_202605190900.pdf"
+    },
+    "video": {
+     "v": "yes",
+     "note": "The budget page links to YouTube recordings of past commissioner meetings and budget work sessions, including the May 19, 2026 meeting.",
+     "url": "https://www.stmaryscountymd.gov/csmc/budget/2027/"
+    }
+   }
+  },
   "24043": {
    "county": "Washington County",
    "st": "MD",
@@ -13761,6 +14211,33 @@
      "v": "no",
      "note": "Payments are not posted online, so they are not shown within a day. The board accepts a claims list at its meetings.",
      "url": "https://www.anokacountymn.gov/AgendaCenter/ViewFile/Minutes/_12012026-3042"
+    }
+   }
+  },
+  "27019": {
+   "county": "Carver County",
+   "st": "MN",
+   "checked": "2026-12-23",
+   "items": {
+    "debt": {
+     "v": "yes",
+     "note": "The 2023 annual financial report lists each county bond with its rate and what was still owed. It also shows the principal and interest due each year on bonds and notes.",
+     "url": "https://app.fac.gov/dissemination/summary/2023-12-GSAFAC-0000049235"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The 2023 annual financial report shows the state-run plans county workers are in. The general plan was 83.1% funded and the police and fire plan was 86.5% funded in 2023, and the county’s share of the gap is shown.",
+     "url": "https://app.fac.gov/dissemination/summary/2023-12-GSAFAC-0000049235"
+    },
+    "incentives": {
+     "v": "partly",
+     "note": "The 2023 annual financial report names each city tax increment deal in the county, with the developer, the amount and what was paid that year. It does not say what each developer promised.",
+     "url": "https://app.fac.gov/dissemination/summary/2023-12-GSAFAC-0000049235"
+    },
+    "video": {
+     "v": "yes",
+     "note": "The county’s YouTube channel has recordings of county board meetings, including November 17, 2026.",
+     "url": "https://www.youtube.com/@CarverCountyMN"
     }
    }
   },
@@ -19874,6 +20351,98 @@
     }
    }
   },
+  "36045": {
+   "county": "Jefferson County",
+   "st": "NY",
+   "checked": "2026-12-23",
+   "items": {
+    "proposed": {
+     "v": "yes",
+     "note": "The full 2026 tentative budget was on the county site by October 31, 2025, before the November 12, 2025 vote. The full 2027 tentative budget, dated October 27, 2026, is posted now.",
+     "url": "https://www.jeffersoncountyny.gov/departments/CountyAdministratorsOffice/jefferson-county-budget"
+    },
+    "posted": {
+     "v": "yes",
+     "note": "The 2026 adopted budget is a free PDF of about 200 pages on the county's budget page.",
+     "url": "https://www.jeffersoncountyny.gov/departments/CountyAdministratorsOffice/jefferson-county-budget"
+    },
+    "current": {
+     "v": "yes",
+     "note": "The adopted budget for 2026, the year now under way, is posted.",
+     "url": "https://www.jeffersoncountyny.gov/departments/CountyAdministratorsOffice/jefferson-county-budget"
+    },
+    "by_office": {
+     "v": "yes",
+     "note": "The 2026 adopted budget has a section for each department, from the District Attorney to Highway, with its own spending totals.",
+     "url": "https://www.jeffersoncountyny.gov/media/Budget/2026%20Adopted%20Budget%20Final.pdf"
+    },
+    "line_items": {
+     "v": "yes",
+     "note": "Each department's pages in the 2026 budget list what the money buys, such as overtime, postage, travel, training, legal fees and health benefits.",
+     "url": "https://www.jeffersoncountyny.gov/media/Budget/2026%20Adopted%20Budget%20Final.pdf"
+    },
+    "history": {
+     "v": "partly",
+     "note": "Adopted budgets from 2012 through 2026 are posted on one page. We did not see a history of payments.",
+     "url": "https://www.jeffersoncountyny.gov/departments/CountyAdministratorsOffice/jefferson-county-budget"
+    },
+    "searchable": {
+     "v": "partly",
+     "note": "The 2026 budget's message, summary and job list are text you can search. The department pages with the line-by-line dollar amounts are drawn as pictures, so their words and numbers cannot be searched or copied.",
+     "url": "https://www.jeffersoncountyny.gov/media/Budget/2026%20Adopted%20Budget%20Final.pdf"
+    },
+    "open_to_tools": {
+     "v": "yes",
+     "note": "The 2026 budget PDF downloaded with no bot check.",
+     "url": "https://www.jeffersoncountyny.gov/media/Budget/2026%20Adopted%20Budget%20Final.pdf"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "The budgets and audits open with no sign-in, fee or license to accept.",
+     "url": "https://www.jeffersoncountyny.gov/departments/CountyAdministratorsOffice/jefferson-county-budget"
+    },
+    "in_year": {
+     "v": "yes",
+     "note": "The December 1, 2026 Finance and Rules Committee packet has a report of each department's spending through October 2026, next to its budget and the share spent so far.",
+     "url": "https://www.jeffersoncountyny.gov/media/Administration/2026%20Board%20and%20Committee%20Agendas/Dec%201%202026%20FR%20Agenda.pdf"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The 2024 audited financial statements list each bond with its interest rate, end date and balance, $13.3 million in all. A schedule shows the payments due each year through 2029 and in groups of years to 2037.",
+     "url": "https://www.jeffersoncountyny.gov/media/Treasurer/Audited%20Financials/Audited%20Financial%20Statements%202024.pdf"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The notes to the 2024 audited financial statements show the county's share of the state retirement system's shortfall, $23.2 million for its main activities, and that the state plan was 93.9% funded.",
+     "url": "https://www.jeffersoncountyny.gov/media/Treasurer/Audited%20Financials/Audited%20Financial%20Statements%202024.pdf"
+    },
+    "contracts": {
+     "v": "partly",
+     "note": "The county's bid site marks awarded bids and names the winning company, and board resolutions give amounts, such as $578,594 to Barrett Paving Materials for an airport parking lot in 2026. We did not see the signed contracts.",
+     "url": "https://vendors.planetbids.com/portal/69610/bo/bo-search"
+    },
+    "pay": {
+     "v": "partly",
+     "note": "An appendix to the 2026 budget lists job titles by department, with the number of positions and the total salary for each title. It does not list each worker's pay.",
+     "url": "https://www.jeffersoncountyny.gov/media/Budget/2026%20Adopted%20Budget%20Final.pdf"
+    },
+    "meetings": {
+     "v": "yes",
+     "note": "One page posts agendas for 2026 board and committee meetings through December, and minutes for meetings through early November.",
+     "url": "https://www.jeffersoncountyny.gov/departments/legislature/agendasandminutes2026"
+    },
+    "votes": {
+     "v": "yes",
+     "note": "The October 2026 board minutes list by name the legislators who voted aye or were absent on roll call votes. Other items are recorded as passed by all members present.",
+     "url": "https://www.jeffersoncountyny.gov/media/Administration/2026%20Board%20and%20Committee%20Minutes/October%202026%20Board%20Session%20Minutes.pdf"
+    },
+    "video": {
+     "v": "yes",
+     "note": "The county's YouTube channel streams meetings and keeps the recordings, including the December 2026 board session.",
+     "url": "https://www.youtube.com/@jeffersoncounty5413/streams"
+    }
+   }
+  },
   "36047": {
    "county": "Kings County",
    "st": "NY",
@@ -20693,6 +21262,23 @@
     }
    }
   },
+  "36069": {
+   "county": "Ontario County",
+   "st": "NY",
+   "checked": "2026-12-23",
+   "items": {
+    "debt": {
+     "v": "yes",
+     "note": "The county's 2025 audit report lists each county bond with its interest rate, end date and balance, $14.5 million in all. It also shows the principal and interest due each year through 2030 and in groups of years after that.",
+     "url": "https://app.fac.gov/dissemination/summary/2025-12-GSAFAC-0000418834"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The notes in the county's 2025 audit report show its share of the state retirement system's shortfall, $38.1 million, and that the state plan was 93.1% funded.",
+     "url": "https://app.fac.gov/dissemination/summary/2025-12-GSAFAC-0000418834"
+    }
+   }
+  },
   "36071": {
    "county": "Orange County",
    "st": "NY",
@@ -21179,6 +21765,41 @@
      "v": "yes",
      "note": "Recordings of county legislature meetings are on YouTube, including the one from December 17, 2026.",
      "url": "https://youtube.com/playlist?list=PLGwKaE8936dGsPfEsxd32vs_hdnLc6ueK"
+    },
+    "summary": {
+     "v": "partly",
+     "note": "The 2027 adopted budget opens with a 6-page letter that sums up the $501.8 million plan, the $72.5 million property tax levy and the main spending areas. We did not find a separate short budget guide for residents.",
+     "url": "https://schenectadycountyny.gov/budget"
+    },
+    "payments": {
+     "v": "no",
+     "note": "No list of payments to vendors was found on the finance, purchasing, budget or county manager pages, or in a search of the county site.",
+     "url": "https://schenectadycountyny.gov/finance"
+    },
+    "cards": {
+     "v": "no",
+     "note": "No list of county card purchases was found on the finance or purchasing pages, or in a search of the county site.",
+     "url": "https://schenectadycountyny.gov/purchasing"
+    },
+    "realtime": {
+     "v": "no",
+     "note": "No list of payments was found on the county site, so none are posted within a day.",
+     "url": "https://schenectadycountyny.gov/finance"
+    },
+    "contracts": {
+     "v": "partly",
+     "note": "The bids page lists bids as open or closed but not who won or for how much. Some agreements can be read in committee packets, such as the FirstLight internet service order in the November 30, 2026 packet. The county's contract system asks for a login.",
+     "url": "https://schenectadycountyny.gov/current-bids"
+    },
+    "records_log": {
+     "v": "no",
+     "note": "The public records page has a request form and a list of the kinds of records the county keeps. It does not post a log of past requests or how they were answered.",
+     "url": "https://schenectadycountyny.gov/form/foil-request"
+    },
+    "disclosures": {
+     "v": "no",
+     "note": "The Board of Ethics page posts blank disclosure forms and filing steps. No completed forms from elected officials were found there, on the legislature or clerk pages, or in a search of the county site.",
+     "url": "https://schenectadycountyny.gov/ethics"
     }
    }
   },
@@ -25503,6 +26124,63 @@
     }
    }
   },
+  "39169": {
+   "county": "Wayne County",
+   "st": "OH",
+   "checked": "2026-12-23",
+   "items": {
+    "posted": {
+     "v": "yes",
+     "note": "The 2026 annual appropriation resolution, which sets the county's budget, is free to read online. The commissioners adopted it on January 5, 2026.",
+     "url": "https://www.wayneohio.org/wp-content/uploads/session-resolutions/2026-Resolutions/1-5-2026-Session-FINAL.pdf"
+    },
+    "current": {
+     "v": "yes",
+     "note": "The posted appropriation resolution covers the year ending December 31, 2026. It totals $228,900,302.",
+     "url": "https://www.wayneohio.org/wp-content/uploads/session-resolutions/2026-Resolutions/1-5-2026-Session-FINAL.pdf"
+    },
+    "by_office": {
+     "v": "yes",
+     "note": "The 2026 appropriations are listed office by office, with a total for each one, such as $1,318,897 for the commissioners and $771,956 for the auditor.",
+     "url": "https://www.wayneohio.org/wp-content/uploads/session-resolutions/2026-Resolutions/1-5-2026-Session-FINAL.pdf"
+    },
+    "line_items": {
+     "v": "yes",
+     "note": "Each office in the 2026 appropriations has its own lines for salaries, health insurance, supplies, contract services, repairs and other costs.",
+     "url": "https://www.wayneohio.org/wp-content/uploads/session-resolutions/2026-Resolutions/1-5-2026-Session-FINAL.pdf"
+    },
+    "searchable": {
+     "v": "no",
+     "note": "The posted 2026 appropriation resolution is a 47-page scan. Its pages are pictures with no text that a computer can search or copy.",
+     "url": "https://www.wayneohio.org/wp-content/uploads/session-resolutions/2026-Resolutions/1-5-2026-Session-FINAL.pdf"
+    },
+    "open_to_tools": {
+     "v": "yes",
+     "note": "The 2026 appropriation resolution downloaded with no bot check.",
+     "url": "https://www.wayneohio.org/wp-content/uploads/session-resolutions/2026-Resolutions/1-5-2026-Session-FINAL.pdf"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "The commissioners' resolutions, including the 2026 appropriations, open with no sign-in or fee.",
+     "url": "https://www.wayneohio.org/commissioners/agendas-and-resolutions/"
+    },
+    "contracts": {
+     "v": "partly",
+     "note": "Resolutions name the company and often the amount when the commissioners approve a contract, such as a $53,000 limit for Anazao Community Partners on December 9, 2026. The contracts themselves were not in the December 2026 files we opened.",
+     "url": "https://www.wayneohio.org/wp-content/uploads/session-resolutions/2026-Resolutions/12-9-2026-Session-FINAL.pdf"
+    },
+    "meetings": {
+     "v": "partly",
+     "note": "Each 2026 commissioner session has a posted file with the agenda and the signed resolutions, through December 23, 2026. The page has no folder for meeting minutes.",
+     "url": "https://www.wayneohio.org/commissioners/agendas-and-resolutions/"
+    },
+    "votes": {
+     "v": "yes",
+     "note": "Each posted resolution lists the three commissioners by name with how each one voted. The newest file is from December 23, 2026.",
+     "url": "https://www.wayneohio.org/wp-content/uploads/session-resolutions/2026-Resolutions/12-23-2026-Session-FINAL.pdf"
+    }
+   }
+  },
   "39173": {
    "county": "Wood County",
    "st": "OH",
@@ -26017,6 +26695,28 @@
      "v": "no",
      "note": "Vendor payment reports are posted once a month. The November 2026 report was uploaded on December 11, 2026.",
      "url": "https://www.deschutescounty.gov/729/Monthly-Vendor-Payment-Reports"
+    }
+   }
+  },
+  "41019": {
+   "county": "Douglas County",
+   "st": "OR",
+   "checked": "2026-12-23",
+   "items": {
+    "actual": {
+     "v": "yes",
+     "note": "The annual financial report shows what the county really spent in the year that ended June 30, 2024, by fund and by type of service.",
+     "url": "https://app.fac.gov/dissemination/summary/2024-06-GSAFAC-0000363620"
+    },
+    "revenue": {
+     "v": "partly",
+     "note": "The 2024 annual financial report groups the money coming in by type, such as property taxes, charges for services, interest and money from other governments. It does not list each fee or grant in one place.",
+     "url": "https://app.fac.gov/dissemination/summary/2024-06-GSAFAC-0000363620"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The 2024 annual financial report shows $42,000 owed on a note to the City of Sutherlin, plus leases and software deals. It lists the principal and interest due each year.",
+     "url": "https://app.fac.gov/dissemination/summary/2024-06-GSAFAC-0000363620"
     }
    }
   },
@@ -28494,6 +29194,33 @@
     }
    }
   },
+  "42081": {
+   "county": "Lycoming County",
+   "st": "PA",
+   "checked": "2026-12-23",
+   "items": {
+    "debt": {
+     "v": "yes",
+     "note": "The county's 2024 annual report lists each bond and note with its interest rate and the amount left to pay. A table shows the principal and interest due each year or group of years through 2040.",
+     "url": "https://app.fac.gov/dissemination/report/pdf/2024-12-GSAFAC-0000418044"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The 2024 annual report shows the county retirement plan held 103.75% of what it needed at the end of 2024. The figures are part of the yearly report, not a separate pension report.",
+     "url": "https://app.fac.gov/dissemination/report/pdf/2024-12-GSAFAC-0000418044"
+    },
+    "incentives": {
+     "v": "partly",
+     "note": "The 2024 annual report shows the tax given up under two programs: $8,522 for new business buildings in Williamsport and $1,227,517 for farm, forest and open land. It does not name who got the breaks.",
+     "url": "https://app.fac.gov/dissemination/report/pdf/2024-12-GSAFAC-0000418044"
+    },
+    "video": {
+     "v": "yes",
+     "note": "Recordings of commissioners' meetings are on the county's YouTube channel. The newest, from December 17, 2026, runs over two hours.",
+     "url": "https://www.youtube.com/channel/UCSRDCV2YEbfonPDRfPMnEuw"
+    }
+   }
+  },
   "42089": {
    "county": "Monroe County",
    "st": "PA",
@@ -30620,6 +31347,130 @@
     }
    }
   },
+  "46103": {
+   "county": "Pennington County",
+   "st": "SD",
+   "checked": "2026-12-23",
+   "items": {
+    "debt": {
+     "v": "yes",
+     "note": "The state's 2024 audit report lists each of the county's four building loans, with its interest rate and final due date. It also shows the yearly payments through 2047. The county owed $84.55 million on them at the end of 2024.",
+     "url": "https://legislativeaudit.sd.gov/reports/County/Pennington%20County%202024.pdf"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "County workers are in the state retirement system. The 2024 audit report says that system was 100.0% funded in June 2024, and it shows the county's share. This is a note in the audit, not a separate pension report.",
+     "url": "https://legislativeaudit.sd.gov/reports/County/Pennington%20County%202024.pdf"
+    },
+    "incentives": {
+     "v": "partly",
+     "note": "The state's 2025 report on tax increment districts has a page for each district in the county, including three run by the county itself. Each page gives the project, its expected cost and often the jobs expected. It does not name the company that benefits.",
+     "url": "https://dor.sd.gov/media/ssufqedj/tif-annual-report-2025.pdf"
+    }
+   }
+  },
+  "47011": {
+   "county": "Bradley County",
+   "st": "TN",
+   "checked": "2026-12-23",
+   "items": {
+    "proposed": {
+     "v": "yes",
+     "note": "The county mayor's full proposed budget for fiscal 2027, dated June 1, 2026, is posted. The file went up on June 2, before the approved budget dated June 26.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/06/2026-2027-Budget-Commission.pdf"
+    },
+    "posted": {
+     "v": "yes",
+     "note": "The commission-approved budget for fiscal 2027 is a 153-page PDF that anyone can read online.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/06/2026-2027-Budget.pdf"
+    },
+    "current": {
+     "v": "yes",
+     "note": "The approved budget for the year now under way, July 2026 to June 2027, is posted.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/06/2026-2027-Budget.pdf"
+    },
+    "by_office": {
+     "v": "yes",
+     "note": "The fiscal 2027 budget shows a total for each department, such as $12.3 million for the Sheriff's Department and $8.6 million for emergency medical services.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/06/2026-2027-Budget.pdf"
+    },
+    "line_items": {
+     "v": "yes",
+     "note": "Each department's page in the fiscal 2027 budget lists what the money buys, such as clerical staff, medical insurance, travel and office supplies.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/06/2026-2027-Budget.pdf"
+    },
+    "history": {
+     "v": "partly",
+     "note": "Budgets for eight years, from 2019-2020 through 2026-2027, are online. No list of payments is posted for any year.",
+     "url": "https://bradleycountytn.gov/departments/accounting/"
+    },
+    "searchable": {
+     "v": "yes",
+     "note": "The fiscal 2027 budget is real text that can be searched and copied, not a scanned picture.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/06/2026-2027-Budget.pdf"
+    },
+    "open_to_tools": {
+     "v": "yes",
+     "note": "The budget and the yearly financial report both downloaded with no bot check.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/06/2026-2027-Budget.pdf"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "Budgets, audits and meeting papers open with no sign-in and no fee.",
+     "url": "https://bradleycountytn.gov/departments/accounting/"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The fiscal 2026 annual report lists each bond and loan, with $43.5 million owed on June 30, 2026. It shows the principal and interest due each year through 2042.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/12/FY26BradleyACFR.pdf"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The fiscal 2026 annual report shows the county's older state-run pension plan held 107.85% of what it needed in 2025. The figures are part of the yearly report, not a separate pension report.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/12/FY26BradleyACFR.pdf"
+    },
+    "payments": {
+     "v": "no",
+     "note": "The accounting page has budgets, budget requests and audits, but no list of payments. We also looked at the trustee, county clerk, mayor and commission pages in December 2026.",
+     "url": "https://bradleycountytn.gov/departments/accounting/"
+    },
+    "cards": {
+     "v": "no",
+     "note": "We did not find a list of county card purchases on the accounting, trustee, county clerk, mayor or commission pages in December 2026.",
+     "url": "https://bradleycountytn.gov/departments/accounting/"
+    },
+    "realtime": {
+     "v": "no",
+     "note": "No list of payments is posted on the accounting page, so there is no real-time or daily posting.",
+     "url": "https://bradleycountytn.gov/departments/accounting/"
+    },
+    "contracts": {
+     "v": "yes",
+     "note": "Meeting minutes include contracts to read. The November 16, 2026 minutes have a one-year air-monitoring agreement with Ideagen for $72,120.60.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/11/Voting-Session-Minutes-11.16.2026.pdf"
+    },
+    "incentives": {
+     "v": "partly",
+     "note": "The state's 2026 list shows 12 property entries under tax deals in Bradley County, for companies such as Wacker and Triumph Sheets. It gives the property value, what is paid in place of taxes and the lease dates, but not what each company promised.",
+     "url": "https://comptroller.tn.gov/boards/state-board-of-equalization/sboe-services/property-tax-incentive-programs/pilot-reporting/2026-reported-pilot-information.html"
+    },
+    "meetings": {
+     "v": "yes",
+     "note": "Agendas and minutes for commission meetings are posted from January 2022 on. The December 21, 2026 agenda was up by December 18, and minutes of the December 14 meeting are posted.",
+     "url": "https://bradleycountytn.gov/county-government/county-commission/"
+    },
+    "votes": {
+     "v": "yes",
+     "note": "Minutes list each commissioner by name with their vote on each roll call, as in the December 7, 2026 minutes.",
+     "url": "https://bradleycountytn.gov/wp-content/uploads/2026/11/Voting-Session-Minutes-12.7.2026.pdf"
+    },
+    "video": {
+     "v": "yes",
+     "note": "The commission page links to about 150 meeting recordings on YouTube, from February 2022 to the December 14, 2026 work session.",
+     "url": "https://bradleycountytn.gov/county-government/county-commission/"
+    }
+   }
+  },
   "47037": {
    "county": "Davidson County",
    "st": "TN",
@@ -30983,6 +31834,118 @@
      "v": "no",
      "note": "The records pages and the online request portal explain how to ask for records, but they post no list of past requests or how each was answered.",
      "url": "https://www.knoxcounty.org/recordsmgmt/aboutpublicrecords.php"
+    }
+   }
+  },
+  "47119": {
+   "county": "Maury County",
+   "st": "TN",
+   "checked": "2026-12-23",
+   "items": {
+    "proposed": {
+     "v": "partly",
+     "note": "Budget committee papers from June 18, 2026 show the proposed fiscal 2027 totals for each fund. The full commission's papers, posted before the June 29 vote, list proposed amounts by department. We did not find a full line-by-line proposed budget.",
+     "url": "https://play.champds.com/maurycotn/event/1209"
+    },
+    "posted": {
+     "v": "yes",
+     "note": "The adopted fiscal 2027 budget is posted, both as a budget book and as a line-by-line budget.",
+     "url": "https://www.maurycounty-tn.gov/262/Financial-Management"
+    },
+    "current": {
+     "v": "yes",
+     "note": "The adopted budget for the year now under way, July 2026 to June 2027, is posted. It plans about $307.7 million in spending.",
+     "url": "https://www.maurycounty-tn.gov/DocumentCenter/View/7579"
+    },
+    "by_office": {
+     "v": "yes",
+     "note": "The fiscal 2027 budget lists each department on its own, such as the Jail, the Trustee's Office and the Library.",
+     "url": "https://www.maurycounty-tn.gov/DocumentCenter/View/7491"
+    },
+    "line_items": {
+     "v": "yes",
+     "note": "The fiscal 2027 budget shows what each department buys, line by line, such as clerical staff, medical insurance, travel and office supplies.",
+     "url": "https://www.maurycounty-tn.gov/DocumentCenter/View/7491"
+    },
+    "summary": {
+     "v": "partly",
+     "note": "The fiscal 2027 budget book has an overview of about nine pages with dollar amounts and plain explanations of what changed. It is a section of the book, not a separate short guide for residents.",
+     "url": "https://www.maurycounty-tn.gov/DocumentCenter/View/7579"
+    },
+    "history": {
+     "v": "partly",
+     "note": "Seven years of budgets, from 2020-2021 to 2026-2027, are linked, and an archive has budgets from 2009 to 2019. No list of payments is posted.",
+     "url": "https://www.maurycounty-tn.gov/262/Financial-Management"
+    },
+    "searchable": {
+     "v": "yes",
+     "note": "The fiscal 2027 budget is real text that can be searched and copied, not a scanned picture.",
+     "url": "https://www.maurycounty-tn.gov/DocumentCenter/View/7491"
+    },
+    "open_to_tools": {
+     "v": "yes",
+     "note": "The budget, the monthly report and the audit all downloaded with no bot check.",
+     "url": "https://www.maurycounty-tn.gov/DocumentCenter/View/7579"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "Budgets, audits, monthly reports and meeting papers open with no sign-in and no fee.",
+     "url": "https://www.maurycounty-tn.gov/262/Financial-Management"
+    },
+    "in_year": {
+     "v": "yes",
+     "note": "A monthly report compares money in and out so far with the budget, line by line. The newest one we opened covers September 2026.",
+     "url": "https://www.maurycounty-tn.gov/DocumentCenter/View/7656"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The fiscal 2027 budget book lists each debt and what it paid for. It shows $413.5 million in principal owed on June 30, 2026, including hospital and utility debt, with payments due each year through 2046.",
+     "url": "https://www.maurycounty-tn.gov/DocumentCenter/View/7579"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The fiscal 2025 audit shows the county employees' state-run pension plan held 96.25% of what it needed in 2024, a gap of $4.8 million. The figures are in the audit, not a separate pension report.",
+     "url": "https://www.maurycounty-tn.gov/DocumentCenter/View/7448"
+    },
+    "payments": {
+     "v": "no",
+     "note": "The finance page posts budgets, audits and monthly reports, but no list of payments. A search of the county site for a check register in December 2026 did not turn one up.",
+     "url": "https://www.maurycounty-tn.gov/262/Financial-Management"
+    },
+    "cards": {
+     "v": "no",
+     "note": "The county posts its rules for purchasing cards. We did not find a list of card purchases on the finance or purchasing pages or by searching the county site in December 2026.",
+     "url": "https://www.maurycounty-tn.gov/262/Financial-Management"
+    },
+    "realtime": {
+     "v": "no",
+     "note": "No list of payments is posted on the finance page, so there is no real-time or daily posting.",
+     "url": "https://www.maurycounty-tn.gov/262/Financial-Management"
+    },
+    "contracts": {
+     "v": "yes",
+     "note": "Meeting papers name the company and price and attach the contract. In October 2026 one was a road-safety design agreement with Kimley-Horn for up to $375,800 in labor. Monthly reports also list bids and bidders.",
+     "url": "https://play.champds.com/ATT/maurycotn/2026-10/f62d9ce567b02e8fc6fd69c60f065e1fd492ec8a.pdf"
+    },
+    "incentives": {
+     "v": "partly",
+     "note": "The state's 2026 list shows tax deals in Maury County with companies such as General Motors and Fuel Total Systems. It gives lease dates and, for many, the property value and what is paid in place of taxes. It does not say what each company promised.",
+     "url": "https://comptroller.tn.gov/boards/state-board-of-equalization/sboe-services/property-tax-incentive-programs/pilot-reporting/2026-reported-pilot-information.html"
+    },
+    "meetings": {
+     "v": "yes",
+     "note": "The county's meeting site has agendas, papers and minutes for the commission and its committees. The October 19, 2026 commission meeting has its agenda and the September minutes.",
+     "url": "https://play.champds.com/maurycotn/event/1265"
+    },
+    "votes": {
+     "v": "yes",
+     "note": "When a vote is split, the minutes list by name who voted yes, no or abstained. When all agree, they say all members present voted yes. We read the September 21, 2026 minutes.",
+     "url": "https://play.champds.com/ATT/maurycotn/2026-10/5ee3a72e30dd3de6af2873f57b6220c7de8e8daa.pdf"
+    },
+    "video": {
+     "v": "yes",
+     "note": "Recordings of commission and committee meetings are posted with a timeline of each item. The October 19, 2026 recording runs about 90 minutes.",
+     "url": "https://play.champds.com/maurycotn/event/1265"
     }
    }
   },
@@ -34875,6 +35838,21 @@
      "v": "no",
      "note": "Payments are posted as one check register per month, not day by day. The newest we saw in December 2026 was for September 2026.",
      "url": "https://www.rockwallcountytexas.com/Archive.aspx?AMID=69"
+    },
+    "disclosures": {
+     "v": "partly",
+     "note": "The County Clerk posts conflict-of-interest statements, such as one the County Judge filed in June 2026. We did not see the officials' yearly personal financial statements online.",
+     "url": "https://www.rockwallcountytexas.com/Archive.aspx?ADID=8211"
+    },
+    "open_data": {
+     "v": "no",
+     "note": "The budgets, monthly reports and check registers we opened are PDF files. We found no spreadsheet or data download on the finance, auditor, treasurer or purchasing pages or in the site's own search.",
+     "url": "https://www.rockwallcountytexas.com/1337/Financial-Transparency"
+    },
+    "records_log": {
+     "v": "no",
+     "note": "The county has an online form for asking for records. We found no list of past requests and answers on the records, clerk or transparency pages or in the site's own search.",
+     "url": "https://www.rockwallcountytexas.com/1412/Public-Information-Requests"
     }
    }
   },
@@ -36239,6 +37217,38 @@
     }
    }
   },
+  "51003": {
+   "county": "Albemarle County",
+   "st": "VA",
+   "checked": "2026-12-23",
+   "items": {
+    "actual": {
+     "v": "yes",
+     "note": "The county’s annual financial report for the year that ended June 30, 2025 shows what was spent next to the budget.",
+     "url": "https://www.apa.virginia.gov/local-government/reports/financial-reports/23320"
+    },
+    "audit": {
+     "v": "yes",
+     "note": "The FY2025 annual financial report, with an independent auditor’s opinion, is posted by the Virginia Auditor of Public Accounts.",
+     "url": "https://www.apa.virginia.gov/local-government/reports/financial-reports/23320"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The FY2025 annual report lists each bond issue with its interest rate, end date and amount still owed. Tables show the principal and interest due in future years.",
+     "url": "https://www.apa.virginia.gov/local-government/reports/financial-reports/23320"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The FY2025 annual report shows the county government’s pension plan had assets equal to 87% of what was promised in 2024, a gap of about $36.5 million. A separate pension report was not seen.",
+     "url": "https://www.apa.virginia.gov/local-government/reports/financial-reports/23320"
+    },
+    "incentives": {
+     "v": "yes",
+     "note": "A note in the FY2025 annual report names the companies with economic development deals, such as Willow Tree, Home Depot and Brookdale. It gives the terms of each deal and the amounts paid.",
+     "url": "https://www.apa.virginia.gov/local-government/reports/financial-reports/23320"
+    }
+   }
+  },
   "51013": {
    "county": "Arlington County",
    "st": "VA",
@@ -36629,6 +37639,113 @@
      "v": "no",
      "note": "Payment data in the transparency tool is updated once a month (checked December 9, 2026).",
      "url": "https://www.fairfaxcounty.gov/transparencyresults/"
+    }
+   }
+  },
+  "51085": {
+   "county": "Hanover County",
+   "st": "VA",
+   "checked": "2026-12-23",
+   "items": {
+    "posted": {
+     "v": "yes",
+     "note": "The adopted FY2027 budget is a 330-page PDF on the county's website.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=702"
+    },
+    "current": {
+     "v": "yes",
+     "note": "The adopted budget for FY2027 (July 2026 to June 2027), the year now under way, is posted.",
+     "url": "https://www.hanovercounty.gov/1374/Fiscal-Year-2027-Adopted-Budget"
+    },
+    "by_office": {
+     "v": "yes",
+     "note": "The FY2027 budget has a section for each department, such as the assessor, sheriff, fire and planning, with its costs and its staff count.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=702"
+    },
+    "line_items": {
+     "v": "partly",
+     "note": "Department pages in the FY2027 budget show only a few groups, such as salaries and benefits, and operating costs. They do not list supplies or contracts on their own lines.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=702"
+    },
+    "history": {
+     "v": "yes",
+     "note": "Adopted budgets for FY2022 to FY2027 are posted. Monthly vendor payment reports go back to fiscal year 2018.",
+     "url": "https://www.hanovercounty.gov/891/Vendor-Payment-Reports"
+    },
+    "searchable": {
+     "v": "yes",
+     "note": "The FY2027 budget is a PDF with real text that can be searched.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=702"
+    },
+    "open_to_tools": {
+     "v": "yes",
+     "note": "The FY2027 budget downloaded directly, with no bot check.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=702"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "Budgets, yearly financial reports and payment files open with no sign-in or fee.",
+     "url": "https://www.hanovercounty.gov/1374/Fiscal-Year-2027-Adopted-Budget"
+    },
+    "actual": {
+     "v": "yes",
+     "note": "The county's yearly financial report for FY2026 (July 2025 to June 2026) shows what was really spent next to the budget.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=720"
+    },
+    "audit": {
+     "v": "yes",
+     "note": "The FY2026 yearly financial report includes the independent auditor's report. Reports back to 2022 are posted too.",
+     "url": "https://www.hanovercounty.gov/283/Annual-Comprehensive-Financial-Report"
+    },
+    "revenue": {
+     "v": "yes",
+     "note": "The FY2026 yearly financial report lists each local tax, permit, fine and fee on its own line, with the budget and the amount received. For example, local sales tax brought in $40,356,396.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=720"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The FY2026 yearly financial report lists each bond, its interest rate and what is left to pay, $238,803,457 in all. It also shows the yearly payments still to come.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=720"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The FY2026 yearly financial report has a note on the state retirement plan that covers county workers and puts the county's shortfall at $9,811,384. This is part of the yearly report, not a separate pension report.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=720"
+    },
+    "payments": {
+     "v": "yes",
+     "note": "A spreadsheet of payments is posted each month. The November 2026 file has about 1,800 lines with the date, vendor, department, type of cost, check number and amount.",
+     "url": "https://www.hanovercounty.gov/891/Vendor-Payment-Reports"
+    },
+    "pay": {
+     "v": "partly",
+     "note": "The FY2027 pay plan, updated October 19, 2026, lists county job titles with starting, middle and top pay. It does not show what each worker is paid.",
+     "url": "https://www.hanovercounty.gov/DocumentCenter/View/2409/Compensation-Plan-PDF?bidId="
+    },
+    "incentives": {
+     "v": "partly",
+     "note": "The FY2026 yearly financial report names four companies with tax or grant deals and gives the amounts, such as $2,350,000 for Wegmans. It says the deals call for investment and jobs, but not how many jobs each company promised.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=720"
+    },
+    "meetings": {
+     "v": "yes",
+     "note": "The county's meeting site has Board of Supervisors agendas and minutes. The agenda for the November 18, 2026 meeting was posted on November 13, and the final minutes are up.",
+     "url": "https://hanovercova.portal.civicclerk.com/event/2709/files"
+    },
+    "votes": {
+     "v": "yes",
+     "note": "Board votes are recorded by name. The FY2027 budget book prints the board's budget resolutions with an aye or nay beside each supervisor.",
+     "url": "https://www.hanovercounty.gov/Archive.aspx?ADID=702"
+    },
+    "video": {
+     "v": "yes",
+     "note": "Recordings of Board of Supervisors meetings are on the county's meeting site. The one from November 18, 2026 runs 2 hours and 25 minutes.",
+     "url": "https://hanovercova.portal.civicclerk.com/event/2709/media"
+    },
+    "realtime": {
+     "v": "no",
+     "note": "Vendor payments are posted once a month, not within a day.",
+     "url": "https://www.hanovercounty.gov/891/Vendor-Payment-Reports"
     }
    }
   },
@@ -43488,7 +44605,7 @@
   "01117": {
    "county": "Shelby County",
    "st": "AL",
-   "checked": "2026-12-22",
+   "checked": "2026-12-23",
    "items": {
     "posted": {
      "v": "yes",
@@ -43584,6 +44701,16 @@
      "v": "no",
      "note": "The county's public records page explains how to ask for records and links to a request form. It does not post a log of past requests or answers.",
      "url": "https://www.shelbyal.com/501/Freedom-of-Information-Act"
+    },
+    "summary": {
+     "v": "partly",
+     "note": "The State of the County 2025 slides give a short look at the FY2026 budget: $167.7 million in all, with $46.8 million for public safety and $26.6 million for highways. We did not find a budget guide for FY2027.",
+     "url": "https://www.shelbyal.com/DocumentCenter/View/5798/State-of-the-County-2025--PDF"
+    },
+    "history": {
+     "v": "partly",
+     "note": "September meeting minutes hold the budget tables for FY2022, FY2023, FY2024, FY2025 and FY2027. The September 8, 2025 minutes have the FY2026 budget resolution but not the tables. No history of payments was found.",
+     "url": "https://www.shelbyal.com/AgendaCenter/County-Commission-1"
     }
    }
   },
@@ -45293,6 +46420,177 @@
      "v": "partly",
      "note": "The fiscal 2024 annual financial report says farmland contracts under the Williamson Act cut property taxes countywide by $10.9 million, about $2.5 million of it the county's share. It explains what landowners must do, but does not list each landowner.",
      "url": "https://app.fac.gov/dissemination/summary/2024-06-GSAFAC-0000360043"
+    }
+   }
+  },
+  "01015": {
+   "county": "Calhoun County",
+   "st": "AL",
+   "checked": "2026-12-23",
+   "items": {
+    "posted": {
+     "v": "no",
+     "note": "Minutes show the commission adopted a balanced budget on September 24, 2026. The budget itself was not found on the county's administration and finance, commission, minutes, HR or news pages.",
+     "url": "https://www.calhouncountyal.gov/admin/index.html"
+    },
+    "current": {
+     "v": "no",
+     "note": "No budget for the year that began October 1, 2026 was found on the county's administration and finance, commission, minutes, HR or news pages.",
+     "url": "https://www.calhouncountyal.gov/admin/index.html"
+    },
+    "actual": {
+     "v": "yes",
+     "note": "The state audit for the year ending September 30, 2024 shows what the county spent, and compares general fund spending with the budget.",
+     "url": "https://alison.legislature.state.al.us/files/pdf/eopa/audit_reports/26__47_26-047-Calhoun%20Commission.pdf"
+    },
+    "revenue": {
+     "v": "partly",
+     "note": "The fiscal 2024 state audit shows money coming in by group, such as property taxes, county sales taxes and charges for services. It does not list each fee and grant.",
+     "url": "https://alison.legislature.state.al.us/files/pdf/eopa/audit_reports/26__47_26-047-Calhoun%20Commission.pdf"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The fiscal 2024 state audit lists the county's long-term debt and the principal and interest due each year through 2035. The payments left on its warrants, a kind of bond, came to about $5.3 million.",
+     "url": "https://alison.legislature.state.al.us/files/pdf/eopa/audit_reports/26__47_26-047-Calhoun%20Commission.pdf"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The fiscal 2024 state audit has a note and tables on the county's pension plan. They show a total pension liability of $50.4 million as of September 30, 2023.",
+     "url": "https://alison.legislature.state.al.us/files/pdf/eopa/audit_reports/26__47_26-047-Calhoun%20Commission.pdf"
+    },
+    "contracts": {
+     "v": "partly",
+     "note": "Commission minutes name bid winners, and some give the amount, such as $18,022.84 to Setco Inc. for tires on September 24, 2026. The contracts themselves were not in the minutes we opened.",
+     "url": "https://www.calhouncountyal.gov/minutes/2026/2026-09-24%20Commission%20Minutes.pdf"
+    },
+    "incentives": {
+     "v": "partly",
+     "note": "Minutes from May 28, 2026 name a company given a five-year tax abatement, Blastcrete Equipment, and its planned $2 million expansion. They do not give the dollar value of the tax break.",
+     "url": "https://www.calhouncountyal.gov/minutes/2026/2026-05-28%20Commission%20Minutes.pdf"
+    },
+    "meetings": {
+     "v": "partly",
+     "note": "The county posts its current agenda, and summary minutes go back to 2005. On December 23, 2026, the newest agenda and minutes posted were both from October 8, 2026.",
+     "url": "https://www.calhouncountyal.gov/minutes"
+    },
+    "votes": {
+     "v": "partly",
+     "note": "Minutes name the commissioners present and who made and seconded each motion. Votes are recorded as a group voice vote, not name by name.",
+     "url": "https://www.calhouncountyal.gov/minutes/2026/2026-10-08%20Commission%20Minutes.pdf"
+    }
+   }
+  },
+  "05031": {
+   "county": "Craighead County",
+   "st": "AR",
+   "checked": "2026-12-23",
+   "items": {
+    "proposed": {
+     "v": "yes",
+     "note": "The full proposed 2027 budget, an 82-page scan with unsigned blanks, is posted with the November 9, 2026 quorum court meeting. The final budget is dated November 23, 2026.",
+     "url": "https://craigheadcountyar.gov/agenda-minutes"
+    },
+    "posted": {
+     "v": "yes",
+     "note": "The county posts its budgets for 2018 through 2027 on its transparency page. The 2026 budget ordinance was filed December 9, 2025.",
+     "url": "https://craigheadcountyar.gov/transparency"
+    },
+    "current": {
+     "v": "yes",
+     "note": "The 2026 budget is posted, and so is the 2027 budget dated November 23, 2026.",
+     "url": "https://craigheadcountyar.gov/transparency"
+    },
+    "line_items": {
+     "v": "yes",
+     "note": "The 2026 budget lists lines inside each department, such as salaries by job, retirement match, supplies, postage and travel.",
+     "url": "https://craigheadcountyar.gov/files/download/documents/2026%20Budget%20Passed%20and%20Filed%2012.9.2025.pdf"
+    },
+    "searchable": {
+     "v": "partly",
+     "note": "The signed 2026 budget is a scan, so its text can’t be searched. The county clerk’s site also posts a Budget Detail Report from June 2026 with each line’s original budget in searchable text."
+    },
+    "history": {
+     "v": "yes",
+     "note": "Budgets for 2018 through 2027 are online. The county clerk’s online checkbook shows payments back to at least January 2023.",
+     "url": "https://craigheadcountyar.gov/transparency"
+    },
+    "open_to_tools": {
+     "v": "yes",
+     "note": "The 2026 and 2027 budget files downloaded with no bot check.",
+     "url": "https://craigheadcountyar.gov/transparency"
+    },
+    "free_reuse": {
+     "v": "yes",
+     "note": "The budgets, monthly reports and audits open with no sign-in or fee.",
+     "url": "https://craigheadcountyar.gov/transparency"
+    },
+    "in_year": {
+     "v": "yes",
+     "note": "Monthly reports run through October 2026. That one compares each department’s spending so far with its budget: $35.7 million spent of $59.8 million budgeted.",
+     "url": "https://craigheadcountyar.gov/files/download/documents/Financial%20Report%20October%202026.pdf"
+    },
+    "actual": {
+     "v": "yes",
+     "note": "The county’s 2025 annual financial report shows what it took in and spent by type for the year that ended December 31, 2025.",
+     "url": "https://craigheadcountyar.gov/files/download/documents/2025%20Financial%20Statement%20Publication.pdf"
+    },
+    "revenue": {
+     "v": "yes",
+     "note": "The 2027 budget lists each expected source of general fund money, such as property tax, sales tax, jail fees, court fines and state aid, with an amount for each.",
+     "url": "https://craigheadcountyar.gov/files/download/documents/Appropriation%20Ordinance%2026-21%20FILED%202027%20Budget.pdf"
+    },
+    "audit": {
+     "v": "yes",
+     "note": "Arkansas Legislative Audit’s report on the county for 2025, dated August 10, 2026, is posted on the county’s site.",
+     "url": "https://craigheadcountyar.gov/files/download/documents/LEG%20Audit%20Report%202025.pdf"
+    },
+    "debt": {
+     "v": "yes",
+     "note": "The 2025 audit says the county had no property tax bonds and no short-term loans. The only long-term liability it lists is $1,647,795 in unused vacation and sick leave.",
+     "url": "https://craigheadcountyar.gov/files/download/documents/LEG%20Audit%20Report%202025.pdf"
+    },
+    "pensions": {
+     "v": "partly",
+     "note": "The 2025 audit gives the county’s share of the state retirement system’s shortfall, $14,535,138, and the $2,539,888 it paid in. It does not show how well funded the plan is.",
+     "url": "https://craigheadcountyar.gov/files/download/documents/LEG%20Audit%20Report%202025.pdf"
+    },
+    "payments": {
+     "v": "yes",
+     "note": "The county clerk’s online checkbook lists each payment with the payee, date, claim number, amount and budget line. In December 2026 it showed payments through December 14."
+    },
+    "realtime": {
+     "v": "no",
+     "note": "The county clerk’s online checkbook says its data is updated on the 15th and 30th of each month."
+    },
+    "contracts": {
+     "v": "partly",
+     "note": "The bids page lists winners by year, with the signed award order for each. One April 2026 order gives a $2,214,216.50 road paving bid to Sugg Construction, with the purchase order and bid prices. Full contracts were not seen on the page.",
+     "url": "https://craigheadcountyar.gov/businesses/bids-and-auctions"
+    },
+    "pay": {
+     "v": "partly",
+     "note": "A 2026 salary list shows the budgeted pay for county jobs, office by office. It lists jobs, not individual workers’ pay.",
+     "url": "https://craigheadcountyar.gov/files/download/documents/Craighead%20County%20Salaries%202026.pdf"
+    },
+    "incentives": {
+     "v": "partly",
+     "note": "September 2026 meeting papers name a company the county backed for sales tax refunds, and the minutes say it plans 150 jobs. The dollar value of the refunds is not given.",
+     "url": "https://craigheadcountyar.gov/files/documents/QC%20Full%20Packet%209.28.26.pdf"
+    },
+    "meetings": {
+     "v": "yes",
+     "note": "Quorum court agendas and full packets are posted through December 14, 2026, and minutes through October 26, 2026.",
+     "url": "https://craigheadcountyar.gov/agenda-minutes"
+    },
+    "votes": {
+     "v": "partly",
+     "note": "Minutes from October 2026 name who made and seconded each motion and say roll was called. They give the result, such as “all Justices were in favor,” but not a list of each member’s vote.",
+     "url": "https://craigheadcountyar.gov/files/documents/QC%20MINUTES%2010%2026.pdf"
+    },
+    "disclosures": {
+     "v": "no",
+     "note": "The county’s transparency page says financial disclosure statements can be requested by calling the county clerk’s office. They are not posted there.",
+     "url": "https://craigheadcountyar.gov/transparency"
     }
    }
   }
