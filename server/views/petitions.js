@@ -122,6 +122,8 @@ ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
     <input name="title" required maxlength="120" value="${esc(opts.idea || '')}" placeholder="publish the check register online every month" style="width:100%;font-size:16px;padding:8px"></label>
   <label><b>Why it matters</b><br>
     <textarea name="why" required minlength="50" maxlength="600" rows="4" placeholder="What it would change for your family, your street, or your town." style="width:100%;font-size:15px;padding:8px"></textarea></label>
+  <label>Email me if this gets an answer <span class="soft">(optional)</span><br><input name="email" type="email" maxlength="120" autocomplete="email" style="width:100%;font-size:16px;padding:8px;box-sizing:border-box"></label>
+  <p class="src" style="margin:0">Your email is kept private, never shown or shared, and used only to tell you about an answer to this petition.</p>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 18px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Start the petition</button>
   <p class="src" style="margin:0">You’ll be its first signer — next you add your name and town. Aim it at a decision these officials can actually make. Not sure which level? Pick it above: county, a city or town, the state, or the nation.</p>

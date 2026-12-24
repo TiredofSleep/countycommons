@@ -31,6 +31,10 @@ function load() {
   try { store = JSON.parse(fs.readFileSync(FILE, 'utf8')); }
   catch (e) { store = blank(); }
   if (!store.days) store = blank();
+  // Counts kept before 2026-12-24 called the share button's tag "X/Twitter post".
+  const rename = (o) => { if (o && o['X/Twitter post']) { o[X_TAG] = (o[X_TAG] || 0) + o['X/Twitter post']; delete o['X/Twitter post']; dirty = true; } };
+  for (const d of Object.values(store.days)) { rename(d.bySource); rename(d.peopleBySource); }
+  rename(store.totalsBySource);
 }
 
 function today() { return new Date().toISOString().slice(0, 10); }
@@ -40,7 +44,10 @@ function today() { return new Date().toISOString().slice(0, 10); }
 // A shared link can say where it was posted with ?via=<word> (e.g. a Facebook
 // post as ?via=fb). Only these words count; anything else is ignored. It names
 // the place a link was posted, never the person who clicked it.
-const VIA = { post: 'Social media image', fb: 'Facebook post', facebook: 'Facebook post', text: 'Text message', sms: 'Text message', email: 'Email', flyer: 'Flyer or poster', qr: 'QR code', nextdoor: 'Nextdoor post', x: 'X/Twitter post', bsky: 'Bluesky post', copy: 'Copied link', share: 'Phone share button', reddit: 'Reddit post', news: 'News story' };
+// The tag on our own "Share on X" button. Software that follows links on a page
+// follows this one too, so it counts apart from visits X itself sends (X/Twitter).
+const X_TAG = 'Share on X button (mostly software)';
+const VIA = { post: 'Social media image', fb: 'Facebook post', facebook: 'Facebook post', text: 'Text message', sms: 'Text message', email: 'Email', flyer: 'Flyer or poster', qr: 'QR code', nextdoor: 'Nextdoor post', x: X_TAG, bsky: 'Bluesky post', copy: 'Copied link', share: 'Phone share button', reddit: 'Reddit post', news: 'News story' };
 function viaSource(url) {
   const m = String(url || '').match(/[?&]via=([a-z]+)/i);
   return m ? VIA[m[1].toLowerCase()] || null : null;

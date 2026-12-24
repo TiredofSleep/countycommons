@@ -10,6 +10,7 @@
 //   node pipeline/petition.js outcome <id> <delivered|answered|acted> <YYYY-MM-DD> "<what happened>" [source-url] ["source label"]
 //   node pipeline/petition.js undo <id>                  # remove the most recent outcome (a mis-entry)
 //   node pipeline/petition.js remove <id>                # take a petition down (spam, a bright-line problem)
+//   node pipeline/petition.js answers [--told <id>]       # who asked to be emailed about an answer, and which have one; --told deletes the address once emailed
 //   node pipeline/petition.js seed-solution <id>         # copy its curated "A way forward" into its solutions repository
 //   node pipeline/petition.js solution-remove <sid>      # take a posted solution down (spam, a bright-line problem)
 //   node pipeline/petition.js issue-solution-junk [--apply]  # list (then remove) issue solutions that fail the junk screen
@@ -78,6 +79,17 @@ ${k.names.length ? `<table><thead><tr><th>Name</th><th>Town</th></tr></thead><tb
     console.log(`${apply ? 'reworded' : 'would reword'} ${p.id} (${state})`); n++;
   }
   console.log(`${apply ? 'reworded' : 'would reword'} ${n}`);
+} else if (cmd === 'answers') {
+  const I = require('../server/identity');
+  if (id === '--told') { console.log(I.answerTold(rest[0]) ? 'Done. The address is deleted.' : 'No address is waiting for that petition.'); process.exit(0); }
+  const S = require('../server/solutions'), asks = Object.entries(I.answerAsks());
+  if (!asks.length) console.log('No one is waiting to hear.');
+  for (const [pid, a] of asks) {
+    const p = P.getPublic(pid);
+    if (!p) { console.log(`PETITION REMOVED  ${pid}  (clear it with --told)`); continue; }
+    const ans = p.solution || S.listForPetition(pid).length ? 'has an answer on the page' : ['answered', 'acted'].includes(p.phase) ? 'officials answered' : '';
+    console.log(`${ans ? 'TELL THEM (' + ans + ')' : 'waiting'}  ${pid}\n  ${p.title}\n  ${ans ? 'write to: ' + a.email : 'asked ' + a.asked.slice(0, 10)}`);
+  }
 } else if (cmd === 'founder-sign') {
   // node pipeline/petition.js founder-sign   — signs Brayden Sanders on every open petition he started (by field names him)
   const FOUNDER = 'founder-brayden-sanders';
@@ -110,5 +122,5 @@ ${k.names.length ? `<table><thead><tr><th>Name</th><th>Town</th></tr></thead><tb
   S.removePetitionSolution(id, 'operator'); // logged to the public chain as an owner action
   console.log(`Removed "${(sol.title || sol.description).slice(0, 60)}" from petition ${sol.petition_id}.`);
 } else {
-  console.log(require('fs').readFileSync(__filename, 'utf8').split('\n').slice(1, 14).join('\n'));
+  console.log(require('fs').readFileSync(__filename, 'utf8').split('\n').slice(1, 15).join('\n'));
 }

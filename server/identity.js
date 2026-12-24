@@ -62,4 +62,28 @@ function publicValuesOf(participant) {
   } catch (e) { return { name: '', city: '' }; }
 }
 
-module.exports = { register, fieldsOf, publicValuesOf };
+// "Email me if this gets an answer": the person who posted a petition can leave
+// an email for that one purpose. The address is kept with the petition's id,
+// apart from the volunteered fields above, so it is never used for anything
+// else. Only the operator's command (pipeline/petition.js answers) reads it.
+const readStore = () => { try { return JSON.parse(fs.readFileSync(STORE, 'utf8')); } catch (e) { return { registrations: {} }; } };
+function writeStore(store) { const tmp = STORE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(store, null, 2)); fs.renameSync(tmp, STORE); }
+function askAnswer(petitionId, email) {
+  const e = String(email || '').trim();
+  if (!petitionId || e.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return false;
+  const store = readStore();
+  store.answer_emails = store.answer_emails || {};
+  store.answer_emails[petitionId] = { email: e, asked: new Date().toISOString() };
+  writeStore(store);
+  return true;
+}
+const answerAsks = () => readStore().answer_emails || {};
+// Told them: the address has done its one job, so it is deleted.
+function answerTold(petitionId) {
+  const store = readStore();
+  if (!(store.answer_emails || {})[petitionId]) return false;
+  delete store.answer_emails[petitionId]; writeStore(store);
+  return true;
+}
+
+module.exports = { register, fieldsOf, publicValuesOf, askAnswer, answerAsks, answerTold };

@@ -268,6 +268,7 @@ app.use((req, res, next) => {
           if (r.error === 'bright-line') return page(W.form(c, nv, d, `This can’t be posted as a petition under the site’s rules (${(r.flags || []).join(', ').replace(/-/g, ' ')}). You can still print or send it yourself.`));
           if (r.error) return page(W.form(c, nv, d, 'That couldn’t be posted. Please check the wording and try again.'));
           if (d.town) priorities.support(participant, r.id, '', { town: d.town, deliver: false, site: base });
+          require('./identity').askAnswer(r.id, b.email);
           traffic.step('posted', req);
           const pet = priorities.getPublic(r.id);
           return res.redirect(nv.petitionUrl(pet) + (/^\/us\//.test(nv.petitionUrl(pet)) ? '?from=' + encodeURIComponent(base) + '&' : '?') + 'signed=1#next');
@@ -1488,6 +1489,8 @@ app.post('/petitions/start', writeLimit, express.urlencoded({ extended: false })
   const r = priorities.propose({ tenant: req.tenantKey, kind: 'prioritize', title: b.title, why: b.why, level, participant, county: load(req.tenantKey).county });
   if (r.error === 'bright-line') return res.redirect(base + '&blocked=' + encodeURIComponent((r.flags || []).join(', ')) + '#start');
   if (r.error) return res.redirect(base + '&error=' + encodeURIComponent(r.error) + '#start');
+  require('./identity').askAnswer(r.id, b.email);
+  traffic.step('posted', req);
   res.redirect('/petitions/' + encodeURIComponent(r.id) + '?started=1#sign');
 });
 

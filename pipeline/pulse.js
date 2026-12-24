@@ -23,7 +23,7 @@ for (const d of days) {
 }
 console.log('  came from: ' + Object.entries(src).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${n(v)}`).join(' · '));
 
-console.log('  ("X/Twitter post" is the tag on our own Share on X button; software follows it. Real arrivals from X say "X/Twitter": 2 ever by 2026-12-24.)');
+console.log('  (Visits X itself sent say "X/Twitter": 2 ever by 2026-12-24.)');
 
 const P = Object.values(read('priorities.json', { priorities: {} }).priorities);
 const signs = [];
@@ -45,6 +45,9 @@ console.log(`DOCUMENTS made with "write your own": ${n(step.document)}`);
 
 const R = Object.values(read('records-requests.json', { requests: {} }).requests);
 console.log(`\nRECORDS REQUESTS reported filed: ${R.length} ever, ${R.filter(r => r.filed_at >= since).length} in these days, ${R.filter(r => r.answered_at).length} answered`);
+
+const asks = Object.keys(read('identity-registrations.json', {}).answer_emails || {});
+if (asks.length) console.log(`WAITING TO HEAR about an answer: ${asks.length} (see: node pipeline/petition.js answers)`);
 
 let notes = [];
 try { notes = fs.readdirSync(path.join(DATA, 'feedback')).filter(f => f.endsWith('.json')).map(f => read('feedback/' + f, {})); } catch (e) { /* none yet */ }

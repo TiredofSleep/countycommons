@@ -132,6 +132,8 @@ ${d.p ? '' : `<section><h2 style="text-transform:none;letter-spacing:0;font-fami
 <p>Post it as a petition. Neighbors can co-sign, the count is printed onto every copy anyone prints, and you can hand in the updated count any time.</p>
 <form method="post" action="${base}/write" style="display:grid;gap:8px;max-width:520px">${hidden}
 <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="showname" value="1" style="margin-top:4px"> <span>Show my name as the person who started it. <span class="soft">(Otherwise: “a resident of ${esc(d.town || c.name)}”.)</span></span></label>
+<label>Email me if this gets an answer <span class="soft">(optional)</span><br><input name="email" type="email" maxlength="120" autocomplete="email" style="width:100%;font-size:16px;padding:8px;box-sizing:border-box"></label>
+<p class="src" style="margin:0">Your email is kept private, never shown or shared, and used only to tell you about an answer to this petition.</p>
 <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
 <button name="go" value="post" style="${btn};justify-self:start">Post it as a petition</button>
 <p class="src" style="margin:0">Petitions are public and checked against the site’s rules: no campaigning for or against candidates, no ballot measures, and no naming county staff. The first ${'600'} characters of your reasons are posted.</p></form></section>`}`;
