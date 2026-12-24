@@ -23,6 +23,8 @@ for (const d of days) {
 }
 console.log('  came from: ' + Object.entries(src).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${n(v)}`).join(' · '));
 
+console.log('  ("X/Twitter post" is the tag on our own Share on X button; software follows it. Real arrivals from X say "X/Twitter": 2 ever by 2026-12-24.)');
+
 const P = Object.values(read('priorities.json', { priorities: {} }).priorities);
 const signs = [];
 for (const p of P) for (const [who, s] of Object.entries(p.supporters || {})) if (who !== FOUNDER) signs.push({ who, at: String(s.at || ''), id: p.id, title: p.title });
