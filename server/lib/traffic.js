@@ -192,4 +192,4 @@ function start() {
   process.on('exit', flush);
 }
 
-module.exports = { start, note, step, flush, summary, agentFamily };
+module.exports = { start, note, step, flush, summary, agentFamily, isBot, person };

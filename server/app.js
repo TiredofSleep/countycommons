@@ -53,6 +53,12 @@ traffic.start();
 app.get('/tls-check', (req, res) =>
   tenant.isKnownHost(req.query.domain || '') ? res.status(200).send('ok') : res.status(404).send('no'));
 
+// When the site is busy, visitors wait a few seconds on a page that reloads
+// itself instead of the server falling over (lib/gate.js).
+const gate = require('./lib/gate');
+gate.start();
+app.use(gate.gate);
+
 function comingSoonPage(sub) {
   const s = esc(String(sub || '').slice(0, 40));
   return `<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8">
@@ -2075,4 +2081,7 @@ function notFound(data, msg) {
 const PORT = process.env.PORT || 3000;
 // Loopback only: the public reaches the app through Caddy (TLS, headers), never on this port directly.
 const HOST = process.env.HOST || '127.0.0.1';
-app.listen(PORT, HOST, () => console.log(`County Commons listening on http://${HOST}:${PORT}`));
+const listening = app.listen(PORT, HOST, 4096, () => console.log(`County Commons listening on http://${HOST}:${PORT}`));
+// Keep idle connections open longer than Caddy does (2 minutes), so Caddy never
+// sends a request down a line that is just closing.
+listening.keepAliveTimeout = 130000; listening.headersTimeout = 135000;

@@ -112,3 +112,7 @@ After a note is handled, archive or delete its pair of files on the box.
 No database, no analytics, no cookies except the gate cookie, no third-party
 requests, no user data. Backups = the git repository plus the inbox/ archive;
 copy them anywhere. If the VPS dies, a fresh one is the one-time setup again.
+
+## When the site is busy or restarting
+
+`server/lib/gate.js` makes bots and very fast visitors wait first, then lets everyone take turns; forms (signing) never wait. `deploy/Caddyfile` is the live web server config: it holds visitors up to 15 seconds during a restart, then shows `deploy/wait.html` (installed in `/var/www/wait`). After a deploy, check that `systemctl show -p NRestarts --value countycommons` stays at 0 for a few minutes, not only that the service is active.

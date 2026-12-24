@@ -1,0 +1,36 @@
+# The live /etc/caddy/Caddyfile. wait.html and wait-form.html go in /var/www/wait.
+http://*.countycommons.us, http://countycommons.us {
+    handle /.well-known/acme-challenge/* {
+        root * /var/www/acme
+        file_server
+    }
+    handle {
+        redir https://{host}{uri} permanent
+    }
+}
+*.countycommons.us, countycommons.us {
+    tls /etc/caddy/certs/countycommons.cer /etc/caddy/certs/countycommons.key
+    encode gzip
+    # If the site is restarting, hold the visitor and keep trying for 15 seconds.
+    reverse_proxy localhost:3000 {
+        lb_try_duration 15s
+        lb_try_interval 250ms
+        transport http {
+            dial_timeout 3s
+            response_header_timeout 60s
+        }
+    }
+    # Still down after that: a page that says so and tries again, not an error.
+    handle_errors 502 503 504 {
+        root * /var/www/wait
+        header Cache-Control "no-store"
+        header Retry-After "6"
+        @form not method GET HEAD
+        rewrite @form /wait-form.html
+        @page method GET HEAD
+        rewrite @page /wait.html
+        file_server {
+            status 503
+        }
+    }
+}
