@@ -225,7 +225,7 @@ function fromRevenue(c, it) {
 function fromDebtPensions(c, it) {
   const D = read('debt-pensions.json'); const d = D && D.counties && D.counties[c.geoid];
   if (!d) return;
-  for (const k of ['debt', 'pensions']) if (d[k] && !it[k]) it[k] = { v: d[k].v, note: d[k].note, url: d[k].url };
+  for (const k of ['actual', 'revenue', 'open_data', 'debt', 'pensions']) if (d[k] && !it[k]) it[k] = { v: d[k].v, note: d[k].note, url: d[k].url };
 }
 
 // Officials' filings, where a state agency posts every elected county

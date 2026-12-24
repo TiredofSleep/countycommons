@@ -1237,6 +1237,48 @@ function schedule(st) {
     source: { agency: S.agency, title: S.title, as_of: S.asOf, source_page: S.page, data: S.url, scope: 'One plan shared by many public employers. Shows the main county government’s share. Offices listed on their own lines and any separate local plan are not included.' } };
 }
 
+// Alabama: the Examiners of Public Accounts print every county's yearly totals in one report.
+// Rows are kept in data/national/alabama-fiscal-2025.json (each checked against the county's own page).
+function alabama() {
+  const URL = 'https://alaleg.gov/files/pdf/eopa/special_reports/Fiscal%20Statements%20All%20Counties%202.pdf';
+  const A = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'alabama-fiscal-2025.json'), 'utf8')).counties; const out = {}; const missing = [];
+  for (const c of COUNTIES.filter((x) => x.st === 'AL')) {
+    const r = A[c.geoid], o = {}; const url = `${URL}#page=${r.page}`;
+    if (r.spent) o.actual = { v: 'partly', source: 'al_eopa', url, note: `A state report shows ${c.name} spent ${money(r.spent)} in the year that ended September 30, 2025. It splits that by type of fund, not by office. The state had not audited these numbers yet.` };
+    const t = r.debt[4]; // four counties show a dash; an unaudited dash is not proof of no debt, so they are left out
+    if (t) {
+      const parts = ['in bonds and warrants', 'in lease-purchase contracts', 'in short-term loans', 'in other debt'].map((n, i) => [r.debt[i], n]).filter((x) => x[0]).map((x) => `${money(x[0])} ${x[1]}`);
+      const list = parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : 'all of it ' + parts[0].replace(/^\S+ /, '');
+      o.debt = { v: 'partly', source: 'al_eopa', url, note: `A state report shows ${c.name} owed ${money(t)} on September 30, 2025${parts.length > 1 ? ': ' : ', '}${list}. It does not show the payments due in later years. The state had not audited these numbers yet.` };
+    }
+    if (Object.keys(o).length) out[c.geoid] = o; else missing.push(c.name);
+  }
+  return { key: 'al_eopa', out, unmatched: [], missing, warnings: [], summary: { counties: Object.keys(out).length },
+    source: { agency: 'Alabama Department of Examiners of Public Accounts', title: 'Fiscal Statements for All Counties, 2024-2025 fiscal year (unaudited)', as_of: '2025-09-30', source_page: URL, data: URL, scope: 'Total spending by type of fund and debt by type for each county commission. Not audited. Counties marked N/A, and counties whose debt is only a dash, are left out.' } };
+}
+
+// South Carolina: the Revenue and Fiscal Affairs Office workbook (money in and out) and the State Treasurer's debt report.
+// Rows are kept in data/national/south-carolina-fiscal-2025.json (sums checked for every county).
+function southCarolina() {
+  const RFA = 'https://rfa.sc.gov/media/10577', TR = 'https://treasurer.sc.gov/media/pc3lwahw/local-government-debt-report-fy2025-31226.pdf';
+  const A = JSON.parse(fs.readFileSync(path.join(path.dirname(OUT), 'south-carolina-fiscal-2025.json'), 'utf8')).counties; const out = {}; const missing = [];
+  for (const c of COUNTIES.filter((x) => x.st === 'SC')) {
+    const r = A[c.geoid], o = {};
+    if (r.spent) {
+      o.actual = { v: 'partly', source: 'sc_state', url: RFA, note: `The state's 2025 Local Government Finance Report shows the county government spent ${money(r.spent)} in fiscal year 2025, split by purpose, such as ${money(r.safety)} for public safety. The state says this report does not replace an audit and leaves out some items.` };
+      o.revenue = { v: 'partly', source: 'sc_state', url: RFA, note: `The state's 2025 Local Government Finance Report shows ${money(r.rev)} coming in for the county government in fiscal year 2025, by source, such as ${money(r.ptax)} in current property taxes${r.lost ? ` and ${money(r.lost)} in local option sales tax` : ''}. State grants, federal money and service charges are each one total, not listed one by one.` };
+      o.open_data = { v: 'yes', source: 'sc_state', url: RFA, note: `A state office posts a free Excel file with a page for ${c.name}. It lists the county government's money in and money out by type for each year through fiscal year 2025.` };
+    } else missing.push(c.name);
+    if (r.debt) { // a zero total is left out: the table does not say whether it means no debt or no report
+      const p = [[r.go, 'general obligation debt'], [r.revd, 'revenue debt']].filter((x) => x[0]);
+      o.debt = { v: 'partly', source: 'sc_state', url: `${TR}#page=${r.dpage}`, note: `The State Treasurer's report shows the county owed ${money(r.debt)} on June 30, 2025${p.length > 1 ? `: ${money(p[0][0])} in ${p[0][1]} and ${money(p[1][0])} in ${p[1][1]}` : `, all of it ${p[0][1]}`}. It gives totals only, not each bond, who holds it or the yearly payments.` };
+    }
+    if (Object.keys(o).length) out[c.geoid] = o;
+  }
+  return { key: 'sc_state', out, unmatched: [], missing, warnings: [], summary: { counties: Object.keys(out).length },
+    source: { agency: 'South Carolina Revenue and Fiscal Affairs Office; South Carolina State Treasurer', title: 'Local Government Finance Report, fiscal 2025 (as of December 10, 2026); Local Government Debt Report, fiscal 2025', as_of: '2025-06-30', source_page: RFA, data: RFA, debt_data: TR, scope: 'Money in and out for each county government, by type, and total debt by type. Allendale and Williamsburg did not file their fiscal 2025 money report with the state.' } };
+}
+
 async function main() {
   const which = (args.shift() || '').toLowerCase();
   let res;
@@ -1255,13 +1297,15 @@ async function main() {
   else if (which === 'ar') { if (!args.length) throw new Error('ar needs a saved copy of the APERS employer schedules PDF'); res = arkansas(path.resolve(args[0])); }
   else if (which === 'ok') { if (!args.length) throw new Error('ok needs a saved copy of the OPERS employer schedule PDF'); res = oklahoma(path.resolve(args[0])); }
   else if (SCHED[which]) res = schedule(which);
+  else if (which === 'al') res = alabama();
+  else if (which === 'sc') res = southCarolina();
   else if (which === 'il') { if (!args.length) throw new Error('il needs one or more dataYYYY.accdb files, newest first'); res = illinois(args); }
-  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | ky | fl | la | ms | ks | ia | in | nd | mt | ut | id | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
+  else { console.error('Usage: node pipeline/state-debt-pensions.js tx | ca | ca-debt | wa | ny | tn | mn | wi | mi | va | ga | nc | ar <schedules.pdf> | ok <schedule.pdf> | al | sc | ky | fl | la | ms | ks | ia | in | nd | mt | ut | id | il <dataYYYY.accdb…> [--cache dir]'); process.exit(1); }
 
   const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { sources: {}, counties: {} };
   // Drop this source's old entries.
   for (const [g, e] of Object.entries(prev.counties)) {
-    for (const k of ['debt', 'pensions']) if (e[k] && e[k].source === res.key) delete e[k];
+    for (const k of ['actual', 'revenue', 'open_data', 'debt', 'pensions']) if (e[k] && e[k].source === res.key) delete e[k];
     if (!Object.keys(e).length) delete prev.counties[g];
   }
   // 'Yes' for debt needs the yearly payments ahead (as Texas and North Carolina show).
@@ -1272,7 +1316,7 @@ async function main() {
   const rank = { yes: 2, partly: 1 };
   for (const [g, e] of Object.entries(res.out)) {
     const cur = prev.counties[g] || (prev.counties[g] = {});
-    for (const k of ['debt', 'pensions']) {
+    for (const k of ['actual', 'revenue', 'open_data', 'debt', 'pensions']) {
       if (!e[k]) continue;
       if (!cur[k] || rank[e[k].v] > rank[cur[k].v]) cur[k] = e[k]; // keep the stronger source when two cover a county
     }
