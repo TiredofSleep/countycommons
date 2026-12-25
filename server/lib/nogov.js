@@ -38,6 +38,12 @@ const kinds = (list) => { const n = (k) => list.filter(t => t.kind === k).length
 function notice(c) {
   const m = merged(c);
   if (m) return `<section id="who-governs"><div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>One government does the work of both city and county here: the ${esc(m.name)}${m.shared ? `, ${esc(m.shared)}` : ''}.</b> <span class="src">On this page, “county government” means that government.</span></div></section>`;
+  const sm = (cfg().small_states || {})[c.st];
+  if (sm) return `<section id="who-governs">
+<h2>${esc(sm.title.replace('{county}', c.name))}</h2>
+${sm.paras.map(p => `<p>${esc(p)}</p>`).join('\n')}
+<p class="src" style="max-width:none">Sources: ${srcs(sm.src)}.</p>
+</section>`;
   const n = none(c); if (!n) return '';
   const t = towns(c);
   return `<section id="who-governs">
