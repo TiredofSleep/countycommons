@@ -155,18 +155,20 @@ function kentucky(out) {
     const it = {};
     const where = `On the Kentucky Department for Local Government’s county reports page, choose ${c.name}`;
 
-    // Spending: budget (original + amendments) against claims paid.
+    // Spending: budget (original + amendments + transfers, the state's “total available”)
+    // against claims paid. Transfers count: counties move money from the 92xx reserve into
+    // spending lines during the year.
     if (dd.length) {
-      const plan = dd.reduce((s, r) => s + n(r.Budget_Original) + n(r.Budget_Amend), 0);
+      const plan = dd.reduce((s, r) => s + n(r.Budget_Original) + n(r.Budget_Amend) + n(r.Transfers), 0);
       const orig = dd.reduce((s, r) => s + n(r.Budget_Original), 0);
       const spent = dd.reduce((s, r) => s + n(r.Claims_Allowed), 0);
       const q = quarter(dd);
       const lines = dd.length.toLocaleString('en-US');
-      it.posted = { v: 'yes', note: `The Kentucky Department for Local Government shows ${c.name}’s ${fyLabel} budget, line by line: ${big(orig)} in spending as first adopted, ${big(plan)} after changes, across ${lines} lines. ${where}, the year ${fy} and the “Census-Disburse” report.`, url: KY_PAGE };
+      it.posted = { v: 'yes', note: `The Kentucky Department for Local Government shows ${c.name}’s ${fyLabel} budget, line by line: ${big(orig)} in spending as first adopted, ${big(plan)} after changes and transfers during the year, across ${lines} lines. ${where}, the year ${fy} and the “Census-Disburse” report.`, url: KY_PAGE };
       if (underWay) it.current = { v: 'yes', note: `${c.name}’s budget for ${fyLabel}, the year now under way, is on the Kentucky Department for Local Government’s site. ${where}, the year ${fy} and the “Census-Disburse” report.`, url: KY_PAGE };
       it.actual = q >= 4
-        ? { v: 'yes', note: `The Kentucky Department for Local Government shows what ${c.name} spent in ${fyLabel}, line by line against its budget: ${big(spent)} spent of ${big(plan)} budgeted. ${where}, the year ${fy} and the “Census-Disburse” report.`, url: KY_PAGE }
-        : { v: 'partly', note: `The Kentucky Department for Local Government shows ${c.name}’s spending against its budget through quarter ${q} of ${fyLabel}: ${big(spent)} spent of ${big(plan)} budgeted. The full year isn’t in yet. ${where}, the year ${fy} and the “Census-Disburse” report.`, url: KY_PAGE };
+        ? { v: 'yes', note: `The Kentucky Department for Local Government shows what ${c.name} spent in ${fyLabel}, line by line against its budget: ${big(spent)} spent of ${big(plan)} budgeted, counting changes and transfers during the year. ${where}, the year ${fy} and the “Census-Disburse” report.`, url: KY_PAGE }
+        : { v: 'partly', note: `The Kentucky Department for Local Government shows ${c.name}’s spending against its budget through quarter ${q} of ${fyLabel}: ${big(spent)} spent of ${big(plan)} budgeted, counting changes and transfers so far. The full year isn’t in yet. ${where}, the year ${fy} and the “Census-Disburse” report.`, url: KY_PAGE };
     }
 
     // Receipts: every line except carry-forward balances and transfers between funds (49xx).
