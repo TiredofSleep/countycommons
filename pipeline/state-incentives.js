@@ -14,8 +14,9 @@
 // Output: { generated, sources: { key: { agency, title, as_of, source_page, data, scope } },
 //           counties: { geoid: { v, note, url, source } } }
 //   v = 'yes'    the state lists each deal the county itself made, with the company and
-//                the terms (or the registry shows the county with no active deals)
-//       'partly' the deals are listed, but a separate public authority made them, not
+//                the terms
+//       'partly' the state's self-reported list is empty for the county; or
+//                the deals are listed, but a separate public authority made them, not
 //                the county government (New York IDAs)
 // Re-running a source replaces only that source's entries. When two sources cover one
 // county, the stronger grade wins.
@@ -158,8 +159,10 @@ async function texas() {
     if (!total) {
       const old = [...s.old312].filter((id) => !s.e312.has(id)).length;
       out[c.geoid] = {
-        v: 'yes', source: SRC, url,
-        note: `The Texas Comptroller lists no active tax abatement agreements for this county as of ${longDate(asOf)}. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds what local governments report to the state.` +
+        // An empty list is not proof: local governments report these themselves (Starr County's
+        // 2025 audit shows $875,000 in abatements the state list lacks).
+        v: 'partly', source: SRC, url,
+        note: `The Texas Comptroller lists no active tax abatement agreements for this county as of ${longDate(asOf)}. It also lists no active Chapter 380 or 381 economic development agreements signed by the county. The list holds only what local governments report to the state, so an empty list doesn’t prove there are none.` +
           (old ? ` It shows ${plural(old, 'older tax abatement')} for the county that ${old === 1 ? 'has' : 'have'} ended.` : '')
       };
       none++; continue;

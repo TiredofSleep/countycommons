@@ -817,7 +817,7 @@ async function wisconsin() {
       counts.yes++; continue;
     }
     out[c.geoid] = { debt: { v: 'partly', source: SRC, url: PAGE,
-      note: `${c.name} reported ${money(go)} in general obligation debt (debt backed by county taxes) to the Wisconsin Department of Revenue for ${fy}, and ${money(ds)} in debt payments (principal and interest) that year.` +
+      note: `${c.name} reported ${money(go)} in general obligation debt (debt backed by county taxes) to the Wisconsin Department of Revenue for ${fy}${ds > 0 ? `, and ${money(ds)} in debt payments (principal and interest) that year` : ''}.` +
         ' The report gives one total, not each bond issue, who holds it or the payments ahead. Debt paid only from a county service’s own income (revenue bonds) is not in this total.' } };
     counts.partly++;
   }
