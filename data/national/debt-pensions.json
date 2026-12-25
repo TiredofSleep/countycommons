@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-24",
+ "generated": "2026-12-25",
  "sources": {
   "tx_brb": {
    "agency": "Texas Bond Review Board",
@@ -365,6 +365,14 @@
   "county_audit": {
    "name": "The county's own audited annual report",
    "note": "Used where a county's report to the state was wrong."
+  },
+  "ny_slrs": {
+   "agency": "New York State and Local Retirement System",
+   "title": "Audited schedules of employer allocations and pension amounts, March 31, 2026",
+   "as_of": "2026-03-31",
+   "source_page": "https://www.osc.ny.gov/retirement/employers/gasb/about-statement-no-68",
+   "data": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf",
+   "scope": "One plan shared by many public employers. Shows the main county government’s share. Offices listed on their own lines and any separate local plan are not included."
   }
  },
  "counties": {
@@ -13758,6 +13766,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Albany County reported $196,490,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $32,270,000 that year. It also reports $3,063,543 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Albany County code 10001. On March 31, 2026, its share of the shortfall was $31,281,908. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36003": {
@@ -13766,6 +13780,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Allegany County reported $12,030,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $1,735,000 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Allegany County code 10002. On March 31, 2026, its share of the shortfall was $5,536,291. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36007": {
@@ -13774,6 +13794,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Broome County reported $163,919,273 in debt to the New York State Comptroller at the end of 2025: $79,314,031 in bond anticipation notes (short-term loans until bonds are sold), $76,971,899 in bonds and $7,633,343 in installment purchase contracts. It paid off $65,324,845 that year. It also reports $14,744,076 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Broome County code 10003. On March 31, 2026, its share of the shortfall was $22,046,603. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36009": {
@@ -13782,6 +13808,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Cattaraugus County reported $47,010,661 in debt to the New York State Comptroller at the end of 2025: $33,540,000 in bonds, $10,753,699 in bond anticipation notes (short-term loans until bonds are sold), $1,999,260 in installment purchase contracts and $717,702 in other debt. It paid off $6,506,525 that year. It also reports $2,793,173 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Cattaraugus County code 10004. On March 31, 2026, its share of the shortfall was $14,032,946. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36011": {
@@ -13790,6 +13822,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Cayuga County reported $42,802,153 in debt to the New York State Comptroller at the end of 2025: $42,331,481 in bonds and $470,672 in capital notes. It paid off $2,920,581 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Cayuga County code 10005. On March 31, 2026, its share of the shortfall was $8,538,719. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36013": {
@@ -13798,6 +13836,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Chautauqua County reported $61,724,228 in debt to the New York State Comptroller at the end of 2025: $47,292,934 in bonds, $9,001,404 in bond anticipation notes (short-term loans until bonds are sold) and $5,429,890 in capital notes. It paid off $14,946,177 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Chautauqua County code 10006. On March 31, 2026, its share of the shortfall was $15,094,059. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36015": {
@@ -13806,6 +13850,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Chemung County reported $200,022,820 in debt to the New York State Comptroller at the end of 2025: $158,355,748 in bonds and $41,667,072 in bond anticipation notes (short-term loans until bonds are sold). It paid off $115,919,490 that year. It also reports $1,290,385 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Chemung County code 10007. On March 31, 2026, its share of the shortfall was $10,745,911. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36017": {
@@ -13814,6 +13864,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Chenango County's 2025 annual financial report to the New York State Comptroller lists no bonds or notes owed at the end of 2025. It does report $8,006,135 owed on leases and software subscriptions, as one total, without each one or the yearly payments."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Chenango County code 10008. On March 31, 2026, its share of the shortfall was $6,045,797. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36019": {
@@ -13822,6 +13878,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Clinton County reported $37,640,731 in debt to the New York State Comptroller at the end of 2025: $33,840,000 in bonds and $3,800,731 in installment purchase contracts. It paid off $7,699,968 that year. It also reports $1,016,216 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Clinton County code 10009. On March 31, 2026, its share of the shortfall was $8,406,030. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36021": {
@@ -13830,6 +13892,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Columbia County reported $41,405,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $14,135,000 that year. It also reports $1,126,027 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Columbia County code 10010. On March 31, 2026, its share of the shortfall was $9,231,133. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36023": {
@@ -13838,6 +13906,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Cortland County reported $17,085,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $2,030,000 that year. It also reports $3,097 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Cortland County code 10011. On March 31, 2026, its share of the shortfall was $6,869,741. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36025": {
@@ -13846,6 +13920,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Delaware County reported $3,140,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $345,000 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Delaware County code 10012. On March 31, 2026, its share of the shortfall was $6,331,817. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36027": {
@@ -13854,6 +13934,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Dutchess County reported $300,180,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $18,730,000 that year. It also reports $30,789,613 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Dutchess County code 10013. On March 31, 2026, its share of the shortfall was $27,790,315. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36029": {
@@ -13862,6 +13948,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Erie County reported $586,098,716 in debt to the New York State Comptroller at the end of 2025: $563,033,292 in bonds and $23,065,424 in bond anticipation notes (short-term loans until bonds are sold). It paid off $54,310,024 that year. It also reports $40,168,472 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Erie County code 10014. On March 31, 2026, its share of the shortfall was $69,981,084. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36031": {
@@ -13870,6 +13962,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Essex County reported $4,105,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $3,025,000 that year. It also reports $370,202 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Essex County code 10015. On March 31, 2026, its share of the shortfall was $5,880,863. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36033": {
@@ -13878,6 +13976,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Franklin County reported $152,063 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $67,206 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Franklin County code 10016. On March 31, 2026, its share of the shortfall was $4,869,868. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36035": {
@@ -13886,6 +13990,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Fulton County reported $409,491 in debt to the New York State Comptroller at the end of 2025, all of it in installment purchase contracts. It paid off $126,720 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Fulton County code 10017. On March 31, 2026, its share of the shortfall was $5,747,394. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36037": {
@@ -13894,6 +14004,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Genesee County reported $79,462,033 in debt to the New York State Comptroller at the end of 2025: $79,400,000 in bonds and $62,033 in installment purchase contracts. It paid off $3,120,509 that year. It also reports $9,048,374 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Genesee County code 10018. On March 31, 2026, its share of the shortfall was $9,035,638. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36039": {
@@ -13902,6 +14018,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Greene County reported $55,455,000 in debt to the New York State Comptroller at the end of 2025: $35,455,000 in bonds and $20,000,000 in bond anticipation notes (short-term loans until bonds are sold). It paid off $1,835,000 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Greene County code 10019. On March 31, 2026, its share of the shortfall was $6,289,853. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36041": {
@@ -13910,6 +14032,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Hamilton County's 2025 annual financial report to the New York State Comptroller lists no bonds, notes or other debt owed at the end of 2025 (December 31, 2025). The county fills in that report itself, and we have not checked it against the county’s audit."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Hamilton County code 10020. On March 31, 2026, its share of the shortfall was $1,296,008. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36043": {
@@ -13918,6 +14046,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Herkimer County reported $10,885,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $1,664,456 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Herkimer County code 10021. On March 31, 2026, its share of the shortfall was $4,566,478. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36045": {
@@ -13926,6 +14060,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Jefferson County reported $13,035,362 in debt to the New York State Comptroller at the end of 2025: $12,040,000 in bonds and $995,362 in installment purchase contracts. It paid off $1,896,130 that year. It also reports $447,585 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Jefferson County code 10022. On March 31, 2026, its share of the shortfall was $9,280,075. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36049": {
@@ -13934,6 +14074,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Lewis County reported $50,991,217 in debt to the New York State Comptroller at the end of 2025: $50,750,000 in bonds and $241,217 in installment purchase contracts. It paid off $2,427,705 that year. It also reports $449,026 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Lewis County code 10023. On March 31, 2026, its share of the shortfall was $10,466,520. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36051": {
@@ -13942,6 +14088,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Livingston County reported $37,762,749 in debt to the New York State Comptroller at the end of 2025: $18,361,560 in bond anticipation notes (short-term loans until bonds are sold), $17,966,189 in bonds and $1,435,000 in installment purchase contracts. It paid off $2,168,991 that year. It also reports $499,748 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=85",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Livingston County code 10024. On March 31, 2026, its share of the shortfall was $12,377,029. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36053": {
@@ -13950,6 +14102,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Madison County reported $40,622,822 in debt to the New York State Comptroller at the end of 2025: $39,458,000 in bonds and $1,164,822 in installment purchase contracts. It paid off $3,036,568 that year. It also reports $2,133,167 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Madison County code 10025. On March 31, 2026, its share of the shortfall was $8,215,738. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36055": {
@@ -13958,6 +14116,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Monroe County reported $661,017,142 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $59,645,692 that year. It also reports $72,876,689 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Monroe County code 10026. On March 31, 2026, its share of the shortfall was $71,266,370. The whole plan had 97.78% of the money it needs for promised pensions. Some county police are in a separate state plan, listed in the same report."
    }
   },
   "36057": {
@@ -13966,6 +14130,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Montgomery County reported $35,324,000 in debt to the New York State Comptroller at the end of 2025: $33,070,000 in bonds and $2,254,000 in bond anticipation notes (short-term loans until bonds are sold). It paid off $6,434,000 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Montgomery County code 10027. On March 31, 2026, its share of the shortfall was $5,240,408. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36059": {
@@ -13974,6 +14144,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Nassau County reported $3,810,601,653 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $206,867,992 that year. It also reports $139,936,000 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Nassau County code 10028. On March 31, 2026, its share of the shortfall was $101,515,380. The whole plan had 97.78% of the money it needs for promised pensions. Some county police are in a separate state plan, listed in the same report."
    }
   },
   "36063": {
@@ -13982,6 +14158,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Niagara County reported $47,850,064 in debt to the New York State Comptroller at the end of 2025: $44,135,000 in bonds and $3,715,064 in installment purchase contracts. It paid off $5,894,193 that year. It also reports $8,935,818 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Niagara County code 10029. On March 31, 2026, its share of the shortfall was $22,654,032. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36065": {
@@ -13990,6 +14172,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Oneida County reported $477,195,150 in debt to the New York State Comptroller at the end of 2025: $437,096,907 in bonds, $22,418,460 in bond anticipation notes (short-term loans until bonds are sold) and $17,679,783 in installment purchase contracts. It paid off $59,836,297 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Oneida County code 10030. On March 31, 2026, its share of the shortfall was $20,352,745. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36067": {
@@ -13998,6 +14186,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Onondaga County reported $774,298,360 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $54,670,000 that year. It also reports $19,517,928 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Onondaga County code 10031. On March 31, 2026, its share of the shortfall was $46,398,208. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36069": {
@@ -14006,6 +14200,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Ontario County reported $14,505,757 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $2,150,000 that year. It also reports $2,524,591 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Ontario County code 10032. On March 31, 2026, its share of the shortfall was $13,342,108. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36071": {
@@ -14014,6 +14214,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Orange County reported $205,897,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $26,988,000 that year. It also reports $15,055,358 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Orange County code 10033. On March 31, 2026, its share of the shortfall was $35,804,086. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36073": {
@@ -14022,6 +14228,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Orleans County reported $10,170,629 in debt to the New York State Comptroller at the end of 2025: $9,270,000 in bonds and $900,629 in installment purchase contracts. It paid off $1,256,881 that year. It also reports $359,260 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Orleans County code 10034. On March 31, 2026, its share of the shortfall was $4,073,171. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36075": {
@@ -14030,6 +14242,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Oswego County reported $8,000,000 in debt to the New York State Comptroller at the end of 2025, all of it in bond anticipation notes (short-term loans until bonds are sold). It paid off $0 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Oswego County code 10035. On March 31, 2026, its share of the shortfall was $13,201,625. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36077": {
@@ -14038,6 +14256,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Otsego County's 2025 annual financial report to the New York State Comptroller lists no bonds, notes or other debt owed at the end of 2025 (December 31, 2025). The county fills in that report itself, and we have not checked it against the county’s audit."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Otsego County code 10036. On March 31, 2026, its share of the shortfall was $5,539,246. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36079": {
@@ -14046,6 +14270,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Putnam County reported $52,829,628 in debt to the New York State Comptroller at the end of 2025: $49,610,423 in bonds and $3,219,205 in other debt. It paid off $5,623,035 that year. It also reports $3,697,811 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Putnam County code 10037. On March 31, 2026, its share of the shortfall was $10,995,053. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36083": {
@@ -14054,6 +14284,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Rensselaer County reported $175,782,708 in debt to the New York State Comptroller at the end of 2025: $93,215,585 in installment purchase contracts and $82,567,123 in bonds. It paid off $15,576,310 that year. It also reports $2,671,789 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Rensselaer County code 10038. On March 31, 2026, its share of the shortfall was $19,394,536. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36087": {
@@ -14062,6 +14298,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Rockland County reported $423,147,717 in debt to the New York State Comptroller at the end of 2025: $419,844,951 in bonds, $2,681,766 in bond anticipation notes (short-term loans until bonds are sold) and $621,000 in other debt. It paid off $34,722,970 that year. It also reports $1,100,433 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Rockland County code 10039. On March 31, 2026, its share of the shortfall was $28,602,051. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36089": {
@@ -14070,6 +14312,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "St. Lawrence County reported $19,330,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $1,965,000 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes St. Lawrence County code 10040. On March 31, 2026, its share of the shortfall was $9,553,046. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36091": {
@@ -14078,6 +14326,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Saratoga County reported $96,696,111 in debt to the New York State Comptroller at the end of 2025: $73,330,000 in bonds and $23,366,111 in bond anticipation notes (short-term loans until bonds are sold). It paid off $25,361,935 that year. It also reports $8,883,706 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Saratoga County code 10041. On March 31, 2026, its share of the shortfall was $16,840,848. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36093": {
@@ -14086,6 +14340,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Schenectady County reported $69,828,777 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $5,920,000 that year. It also reports $7,378,289 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Schenectady County code 10042. On March 31, 2026, its share of the shortfall was $16,159,235. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36095": {
@@ -14094,6 +14354,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Schoharie County reported $21,190,000 in debt to the New York State Comptroller at the end of 2025: $15,000,000 in bond anticipation notes (short-term loans until bonds are sold) and $6,190,000 in bonds. It paid off $645,000 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Schoharie County code 10043. On March 31, 2026, its share of the shortfall was $4,095,439. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36097": {
@@ -14102,6 +14368,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Schuyler County reported $1,124,742 in debt to the New York State Comptroller at the end of 2025: $1,100,000 in bonds and $24,742 in installment purchase contracts. It paid off $223,817 that year. It also reports $345,951 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Schuyler County code 10044. On March 31, 2026, its share of the shortfall was $2,826,477. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36099": {
@@ -14110,6 +14382,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Seneca County reported $19,121,012 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $2,275,000 that year. It also reports $640,429 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Seneca County code 10045. On March 31, 2026, its share of the shortfall was $5,780,595. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36101": {
@@ -14118,6 +14396,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Steuben County reported $2,098,810 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $723,484 that year. It also reports $2,109,383 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Steuben County code 10046. On March 31, 2026, its share of the shortfall was $8,872,676. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36103": {
@@ -14126,6 +14410,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Suffolk County reported $1,932,736,587 in debt to the New York State Comptroller at the end of 2025: $1,539,394,087 in bonds, $390,000,000 in tax anticipation notes (short-term loans until taxes come in) and $3,342,500 in bond anticipation notes (short-term loans until bonds are sold). It paid off $576,841,662 that year. It also reports $152,979,577 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Suffolk County code 10047. On March 31, 2026, its share of the shortfall was $121,896,465. The whole plan had 97.78% of the money it needs for promised pensions. Some county police are in a separate state plan, listed in the same report."
    }
   },
   "36105": {
@@ -14134,6 +14424,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Sullivan County reported $105,945,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $6,320,000 that year. It also reports $5,092,234 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Sullivan County code 10048. On March 31, 2026, its share of the shortfall was $12,142,804. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36107": {
@@ -14142,6 +14438,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Tioga County reported $3,130,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $545,000 that year. It also reports $639,847 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Tioga County code 10049. On March 31, 2026, its share of the shortfall was $4,945,771. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36109": {
@@ -14150,6 +14452,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Tompkins County reported $60,349,470 in debt to the New York State Comptroller at the end of 2025: $50,480,000 in bonds and $9,869,470 in bond anticipation notes (short-term loans until bonds are sold). It paid off $6,787,922 that year. It also reports $3,428,735 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Tompkins County code 10050. On March 31, 2026, its share of the shortfall was $12,870,826. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36111": {
@@ -14158,6 +14466,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Ulster County reported $187,628,038 in debt to the New York State Comptroller at the end of 2025: $144,926,587 in bonds and $42,701,451 in bond anticipation notes (short-term loans until bonds are sold). It paid off $27,256,851 that year. It also reports $4,437,737 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Ulster County code 10051. On March 31, 2026, its share of the shortfall was $19,125,792. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36113": {
@@ -14166,6 +14480,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Warren County reported $41,570,000 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $2,700,000 that year. It also reports $321,562 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Warren County code 10052. On March 31, 2026, its share of the shortfall was $11,722,262. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36115": {
@@ -14174,6 +14494,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Washington County reported $44,718,291 in debt to the New York State Comptroller at the end of 2025: $21,891,711 in bond anticipation notes (short-term loans until bonds are sold), $15,000,000 in tax anticipation notes (short-term loans until taxes come in) and $7,826,580 in bonds. It paid off $2,680,729 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Washington County code 10053. On March 31, 2026, its share of the shortfall was $7,070,329. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36117": {
@@ -14182,6 +14508,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Wayne County reported $8,137,000 in debt to the New York State Comptroller at the end of 2024, all of it in bonds. It paid off $1,631,920 that year. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Wayne County code 10054. On March 31, 2026, its share of the shortfall was $11,403,303. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36119": {
@@ -14190,6 +14522,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Westchester County reported $1,569,813,652 in debt to the New York State Comptroller at the end of 2025: $1,544,703,851 in bonds and $25,109,801 in bond anticipation notes (short-term loans until bonds are sold). It paid off $137,330,999 that year. It also reports $119,531,276 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Westchester County code 10055. On March 31, 2026, its share of the shortfall was $90,596,778. The whole plan had 97.78% of the money it needs for promised pensions. Some county police are in a separate state plan, listed in the same report."
    }
   },
   "36121": {
@@ -14198,6 +14536,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Wyoming County reported $39,271,577 in debt to the New York State Comptroller at the end of 2025: $34,431,832 in bonds, $3,000,000 in bond anticipation notes (short-term loans until bonds are sold) and $1,839,745 in installment purchase contracts. It paid off $3,079,582 that year. It also reports $915,059 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=86",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Wyoming County code 10056. On March 31, 2026, its share of the shortfall was $9,928,431. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "36123": {
@@ -14206,6 +14550,12 @@
     "source": "ny_osc",
     "url": "https://wwe1.osc.state.ny.us/localgov/findata/financial-data-for-local-governments.cfm",
     "note": "Yates County reported $7,892,044 in debt to the New York State Comptroller at the end of 2025, all of it in bonds. It paid off $50,000 that year. It also reports $167,253 owed on leases and software subscriptions. The report gives totals by type, not each bond issue, who holds it or the yearly payments ahead."
+   },
+   "pensions": {
+    "v": "yes",
+    "source": "ny_slrs",
+    "url": "https://www.osc.ny.gov/files/retirement/resources/pdf/schedules-emp-allocations-pen-amounts-2026.pdf#page=87",
+    "note": "County workers are in the state retirement system, shared by many public employers. Its own audited report lists each one by code number, not by name. The county codes follow the state’s A-to-Z list of counties, which makes Yates County code 10057. On March 31, 2026, its share of the shortfall was $3,523,938. The whole plan had 97.78% of the money it needs for promised pensions."
    }
   },
   "37001": {
