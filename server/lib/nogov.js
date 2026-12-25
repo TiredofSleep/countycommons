@@ -62,8 +62,23 @@ function townList(c) {
 <h2>The governments of ${esc(c.name)} <span class="sub">— ${esc(kinds(t))}, biggest first</span></h2>
 <p>These are the governments that tax, spend and vote here. Open a name to see where its money comes from and goes, and what it puts online.${noweb ? ` We don’t have a working website for ${noweb === t.length ? 'any of them' : noweb} yet.` : ''}</p>
 <div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>Government</th><th class="num">People, ${T.pop_year}</th><th class="num">Spent, ${T.money_year}</th><th class="num">Owed, ${T.money_year}</th>${checked.length ? '<th class="num">Meter boxes met</th>' : ''}</tr></thead><tbody>${t.map(row).join('')}</tbody></table></div>
+${meterTable(c, checked, t.length)}
 <p class="src" style="max-width:none">Spending includes schools, utilities and hospitals where the city or town runs them, so compare with care.${est ? ' * The Census Bureau estimated most of these figures because the government didn’t report them.' : ''}${t.some(x => x.kind === 'borough') ? ' People in a borough are also counted in the town around it.' : ''} Sources: ${srcs(T.sources)}.</p>
 </section>`;
+}
+
+// How the checked cities and towns compare, question by question. Only answered
+// boxes count; a box we haven't checked never counts against anyone.
+function meterTable(c, checked, all) {
+  if (checked.length < 2) return '';
+  const { get } = require('../views/town'), { ITEMS, LEVELS } = require('./transparency');
+  const got = checked.map(t => get(c, t).items);
+  const tally = ITEMS.map(([k, label, , lv]) => { const n = { yes: 0, partly: 0, no: 0 }; for (const g of got) if (g[k] && n[g[k].v] !== undefined) n[g[k].v]++; return { label, lv, ...n, blank: got.length - n.yes - n.partly - n.no }; });
+  const cell = (x) => `<td class="num">${x || '<span class="soft">0</span>'}</td>`;
+  return `<details id="compare-towns"><summary>How the ${checked.length}${checked.length < all ? ` checked so far` : ''} compare, question by question</summary>
+<p>Each row says how many of them meet that box. “Not checked” never counts against anyone.</p>
+<div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>What’s online</th><th class="num">Yes</th><th class="num">Partly</th><th class="num">No</th><th class="num">Not checked</th></tr></thead><tbody>${LEVELS.map(([lv, name]) => `<tr><td colspan="5" style="padding-top:10px"><b>${esc(name)}</b></td></tr>${tally.filter(x => x.lv === lv).map(x => `<tr><td>${esc(x.label)}</td>${cell(x.yes)}${cell(x.partly)}${cell(x.no)}${cell(x.blank)}</tr>`).join('')}`).join('')}</tbody></table></div>
+<p class="src" style="max-width:none">Open a name in the list above to see each answer with its link. <a href="/us/transparency">How the meter works</a>.</p></details>`;
 }
 
 module.exports = { none, limited, merged, gap, towns, body, notice, townList, noneCount, kinds };
