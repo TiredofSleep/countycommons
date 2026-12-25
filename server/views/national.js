@@ -57,10 +57,10 @@ ${jsonld ? ld(jsonld) : ''}
 <link rel="stylesheet" href="/style.css?v=6"><link rel="icon" href="/favicon.svg">
 </head>
 <body><div class="wrap">
-<nav class="site" aria-label="Site"><a href="/">County Commons</a><a href="/us">Every county</a><a href="/us/research">Research</a><a href="/us/act">Make a change</a><a href="/us/how">How change happens</a><a href="/us/build">Help build</a></nav>
+<nav class="site" aria-label="Site"><a href="/">County Commons</a><a href="/us">Every county</a><a href="/us/research">Research</a><a href="/us/act">Make a change</a><a href="/us/how">How change happens</a><a href="/us/build">Help build</a><a href="/us/about">About</a></nav>
 ${body}
 ${honestBand(canonical)}
-<footer><b>County Commons is an independent, citizen-built civic project. It is not a government website</b> and has no affiliation with any government body. It computes and cites public records and never takes sides. A gap means "not gathered yet," never "hidden." ${NET.net().contact ? `Spot an error? ${esc(NET.net().contact)}.` : ''} Free to copy: <a href="/us/license">data under CC BY 4.0, code under MIT</a> · <a href="/us/copy">copy this for your county</a>.</footer>
+<footer><b>County Commons is an independent civic project <a href="/us/about">built by one person</a>. It is not a government website</b> and has no affiliation with any government body. It computes and cites public records and never takes sides. A gap means "not gathered yet," never "hidden." ${NET.net().contact ? `Spot an error? ${esc(NET.net().contact)}.` : ''} Free to copy: <a href="/us/license">data under CC BY 4.0, code under MIT</a> · <a href="/us/copy">copy this for your county</a>.</footer>
 </div><script src="/app.js" defer></script></body></html>`;
 }
 
@@ -338,7 +338,7 @@ function usPage() {
 
 function sitemapUrls() {
   const N = nat();
-  const out = ['https://countycommons.us/us', 'https://countycommons.us/us/what-works', 'https://countycommons.us/us/transparency', 'https://countycommons.us/us/tour', 'https://countycommons.us/us/common-ground', 'https://countycommons.us/us/term-limits', 'https://countycommons.us/us/research/towns-without-government', 'https://countycommons.us/us/research/sales-tax-clawbacks', 'https://countycommons.us/us/research/arkansas-sales-tax-breaks', 'https://countycommons.us/us/research', 'https://countycommons.us/us/act', 'https://countycommons.us/us/how', 'https://countycommons.us/us/build', 'https://countycommons.us/us/copy', 'https://countycommons.us/us/license'];
+  const out = ['https://countycommons.us/us', 'https://countycommons.us/us/what-works', 'https://countycommons.us/us/transparency', 'https://countycommons.us/us/tour', 'https://countycommons.us/us/common-ground', 'https://countycommons.us/us/term-limits', 'https://countycommons.us/us/research/towns-without-government', 'https://countycommons.us/us/research/sales-tax-clawbacks', 'https://countycommons.us/us/research/arkansas-sales-tax-breaks', 'https://countycommons.us/us/research', 'https://countycommons.us/us/act', 'https://countycommons.us/us/how', 'https://countycommons.us/us/build', 'https://countycommons.us/us/about', 'https://countycommons.us/us/copy', 'https://countycommons.us/us/license'];
   for (const st of Object.keys(N.byState)) {
     out.push(`https://countycommons.us/us/${st.toLowerCase()}`);
     for (const c of N.byState[st]) {

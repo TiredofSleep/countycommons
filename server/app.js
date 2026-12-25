@@ -342,6 +342,8 @@ app.use((req, res, next) => {
     }
     // How change happens, step by step.
     if ((p === '/us/how' || p === '/us/how/') && req.method === 'GET') { traffic.note('__network__', req); traffic.step('how', req); return res.send(require('./views/how').page(require('./views/national'))); }
+    // Who makes this, why, and the other open projects.
+    if ((p === '/us/about' || p === '/us/about/') && req.method === 'GET') { traffic.note('__network__', req); return res.send(require('./views/about').about(require('./views/national'))); }
     // The three ways in: research, make a change, help build.
     const usPath = p.match(/^\/us\/(research|act|build)\/?$/);
     if (usPath && req.method === 'GET') { traffic.note('__network__', req); traffic.step(usPath[1], req); return res.send(require('./views/paths')[usPath[1]](require('./views/national'))); }
@@ -554,7 +556,7 @@ app.use((req, res, next) => {
     // one, the founding documents where they live, else the front door itself.
     // (This used to send everything to the first county's site, which made the
     // whole network look like one county.)
-    const NAT = { '/petitions': '/us/petitions', '/tour': '/us/tour', '/guide': '/us/tour', '/transparency': '/us/transparency', '/common-ground': '/us/common-ground', '/feedback': '/us/feedback', '/building': '/us/building', '/ask': '/us/ask', '/what-works': '/us/what-works', '/counties': '/us', '/compare': '/us/research', '/coverage': '/us/research', '/participate': '/us/build', '/research': '/us/research', '/act': '/us/act', '/how': '/us/how', '/build': '/us/build', '/help-build': '/us/build', '/copy': '/us/copy', '/license': '/us/license' };
+    const NAT = { '/petitions': '/us/petitions', '/tour': '/us/tour', '/guide': '/us/tour', '/transparency': '/us/transparency', '/common-ground': '/us/common-ground', '/feedback': '/us/feedback', '/building': '/us/building', '/ask': '/us/ask', '/what-works': '/us/what-works', '/counties': '/us', '/compare': '/us/research', '/coverage': '/us/research', '/participate': '/us/build', '/research': '/us/research', '/act': '/us/act', '/how': '/us/how', '/build': '/us/build', '/help-build': '/us/build', '/about': '/us/about', '/copy': '/us/copy', '/license': '/us/license' };
     const bare = p.replace(/\/+$/, '') || '/';
     if (NAT[bare]) return res.redirect(301, NAT[bare]);
     if (/^\/(never|security|methodology|stance|story|field|receipts|food|sovereignty|growops|engine|almanac|feed|frontier|kindred|justice|surveillance)\/?$/.test(p)) return res.redirect(301, `https://${r.to}${req.originalUrl}`);
@@ -1192,6 +1194,7 @@ const { trafficPage } = require('./views/traffic');
 app.get('/traffic', (req, res) => res.send(trafficPage(load(req.tenantKey), traffic.summary(), tenant.registry())));
 
 app.get('/security', charterPage('SECURITY.md', null, 'The platform\'s public threat model and integrity protocols, including the hash-chained activity log anyone can verify.'));
+app.get('/about', (req, res) => res.redirect(302, 'https://countycommons.us/us/about'));
 app.get('/copy', charterPage('COPY-THIS.md', null, 'County Commons is free to copy: ask for a full site for your county, or run your own copy from the open code and data.'));
 app.get('/license', charterPage('DATA-LICENSE.md', null, 'County Commons data and writing are free to reuse under CC BY 4.0, and the code under MIT. Residents’ personal information is never included.'));
 app.get('/never', charterPage('NEVER.md', null, 'What this project will never do — written down before anyone was watching, on purpose.'));
