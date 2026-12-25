@@ -19,7 +19,8 @@ const lawBody = (st) => {
   return String(b).split(/\s*[(:;,]|\s+with\s+/)[0].trim().split(' ').map(w => /^(of|or|and)$/i.test(w) ? w.toLowerCase() : w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
 };
 const addressee = (c) => {
-  if (/ city$/i.test(c.name)) return `the ${c.name} City Council`;
+  const own = require('./nogov').body(c); if (own) return own;
+  if (/ city$/.test(c.name)) return `the ${c.name.replace(/ city$/, '')} City Council`; // independent cities
   let b = BODY[c.st] || lawBody(c.st) || 'County Commission (its governing board)';
   if (/ County$/.test(c.name) && /^County /.test(b)) b = b.slice(7); // "Cook County Board", not "Cook County County Board"
   if (/ Parish$/.test(c.name) && /^Parish /.test(b)) b = b.slice(7);
@@ -37,7 +38,8 @@ const byId = (id) => campaigns().campaigns.find(c => c.id === id && c.level === 
 
 // Does this county have a county government to deliver a petition to?
 function deliverable(c) {
-  try { const L = require('./national-local').read('local.json'); const f = L && L.finance && L.finance.counties[c.geoid]; return !(f && !f.gov); } catch (e) { return true; }
+  if (require('./nogov').none(c)) return false;
+  try { const L = require('./national-local').read('local.json'); const f = L && L.finance && L.finance.counties[c.geoid]; return !(f && !f.gov) || !!require('./nogov').gap(c); } catch (e) { return true; }
 }
 
 // The tenant a county's copy lives under: its full County Commons site if it

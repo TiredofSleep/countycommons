@@ -13,7 +13,8 @@ const num = (n) => Number(n || 0).toLocaleString('en-US');
 function page(c, nv) {
   const P = require('../priorities'); const A = require('../lib/asks'); const L = require('../lib/civiclaw').law(c.st) || null;
   const S = nv.stateName(c.st), base = `/us/${c.st.toLowerCase()}/${c.slug}`, from = `?from=${encodeURIComponent(base)}`;
-  const hasCounty = A.deliverable(c) && !(L && L.county && L.county.none);
+  const NG = require('../lib/nogov');
+  const hasCounty = A.deliverable(c) && !NG.limited(c);
   const li = (t) => t ? `<li style="margin:0 0 6px">${t}</li>` : '';
   const fact = (h, t) => t ? li(`<b>${h}:</b> ${esc(t)}`) : '';
   const list = (ps, n) => ps.length ? `<ul style="margin:6px 0 0;padding-left:18px">${ps.slice(0, n || 5).map(p => `<li style="margin:0 0 4px"><a href="${esc(nv.petitionUrl(p))}${/^\/us\//.test(nv.petitionUrl(p)) ? from : ''}">${esc(p.title)}</a> <span class="soft" style="font-size:13px">${num(p.support)} signed</span></li>`).join('')}</ul>${ps.length > (n || 5) ? `<p class="src" style="margin:4px 0 0">and ${num(ps.length - (n || 5))} more.</p>` : ''}` : '';
@@ -30,7 +31,7 @@ ${pre ? `<div style="margin:10px 0 0">${pre}</div>` : ""}${open ? `<div style="m
   const city = ci.none ? card(1, 'City or town', 'No separate city or town government', 'nothing separate here: the county government does what cities do elsewhere.', li(esc(ci.text || '')), '', `<a href="#county" style="${btn}">Petition the county instead ↓</a>`) : card(1, 'City or town', 'Your city or town council',
     'city streets and sidewalks, local police, zoning and building permits inside town limits, and often water, sewer and trash.',
     L ? fact('How cities make local law', [ci.lawmaking, ci.introduce].filter(Boolean).join(' ')) + fact('Putting a city measure on the ballot', L.initiative && L.initiative.city) : '',
-    list(cityPets) + (() => { const towns = (c.places || []).filter(x => x.kind === 'inc').map(x => x.name.replace(/ (city|town|village|borough|municipality|city and borough)$/i, '')); return towns.length ? `<p class="src" style="max-width:none;margin:8px 0 0"><b>Cities and towns in ${esc(c.name)}:</b> ${towns.slice(0, 40).map(t => { const g = require('../lib/countynotes').gone(c.geoid)[t]; return g ? `${esc(t)} <span class="soft">(${esc(g)})</span>` : `<a href="${base}/write?kind=petition&amp;to=city&amp;town=${encodeURIComponent(t)}">${esc(t)}</a>`; }).join(', ')}${towns.length > 40 ? ' and more' : ''} <span class="soft">(U.S. Census). Pick yours to start.</span> If you live outside town limits, the county usually handles these.</p>` : ''; })(),
+    list(cityPets) + (() => { const towns = NG.towns(c).length ? NG.towns(c).map(x => x.name) : (c.places || []).filter(x => x.kind === 'inc').map(x => x.name.replace(/ (city|town|village|borough|municipality|city and borough)$/i, '')); return towns.length ? `<p class="src" style="max-width:none;margin:8px 0 0"><b>Cities and towns in ${esc(c.name)}:</b> ${towns.slice(0, NG.none(c) ? 80 : 40).map(t => { const g = require('../lib/countynotes').gone(c.geoid)[t]; return g ? `${esc(t)} <span class="soft">(${esc(g)})</span>` : `<a href="${base}/write?kind=petition&amp;to=city&amp;town=${encodeURIComponent(t)}">${esc(t)}</a>`; }).join(', ')}${towns.length > (NG.none(c) ? 80 : 40) ? ' and more' : ''} <span class="soft">(U.S. Census). Pick yours to start.</span> ${NG.none(c) ? '' : 'If you live outside town limits, the county usually handles these.'}</p>` : ''; })(),
     write('city', 'your city or town'));
 
   // 3. School board.
@@ -52,8 +53,8 @@ ${pre ? `<div style="margin:10px 0 0">${pre}</div>` : ""}${open ? `<div style="m
     L ? fact('How the county makes local law', [k.lawmaking, k.introduce].filter(Boolean).join(' ')) + fact('Speaking at meetings', L.comment && L.comment.text) + fact('Meeting notice', L.notice && L.notice.text) + fact('Answers to petitions', L.petition_answer && L.petition_answer.text) + fact('Putting a county measure on the ballot', L.initiative && L.initiative.county) : '',
     list(countyPets),
     `<a href="${base}/common-ground" style="${dark}">Sign the four common ground asks →</a> ${write('county', 'the county').replace(dark, btn)} <a href="${base}/paperwork" style="${btn}">Draft ordinances and agenda requests</a>`)
-    : card(2, 'County', `Little or no county government in ${esc(S)}`,
-      'nothing at the county level here; towns and the state handle what counties do elsewhere.',
+    : card(2, 'County', NG.none(c) ? `${esc(c.name)} has no county government` : `A small county government`,
+      NG.none(c) ? 'nothing at the county level here; cities, towns and the state do what counties do elsewhere.' : 'only a few things here, such as the courthouse, the jail or deed records; towns and the state do the rest.',
       L && k.text ? li(esc(k.text)) : '', '', `<a href="#city-or-town" style="${btn}">Petition your town instead ↑</a>`);
 
   // 4. State.

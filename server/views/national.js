@@ -94,6 +94,7 @@ function countyPage(st, slug, opts) {
   const canonical = `https://countycommons.us/us/${st.toLowerCase()}/${slug}`;
   const el = c.st && N.elections && N.elections[st];
   const w = c.water, j = c.jail;
+  const ng = require('../lib/nogov').none(c);
   const QA = require('../lib/state-portals').faq(c).concat(require('../lib/national-local').faq(c));
   const facts = [
     c.pop2024 ? `<b>${num(c.pop2024)}</b> people (2024 Census estimate${c.pop2020 ? `, ${pct(c.pop2024, c.pop2020)} since 2020` : ''})` : '',
@@ -108,7 +109,9 @@ function countyPage(st, slug, opts) {
   ${facts.length ? `<p style="margin-top:10px">${facts.join('<br>')}</p>` : ''}
   <p style="margin:12px 0 0"><a href="/us/${esc(st.toLowerCase())}/${esc(slug)}/compare" style="display:inline-block;font-family:var(--mono);font-size:14px;font-weight:600;padding:9px 16px;border:1.5px solid var(--ink);text-decoration:none">How ${esc(c.name)} compares →</a> <span class="soft" style="font-size:13px">grants, spending and every budget line, beside counties its size, its neighbors, its state or the nation</span></p>
 </header>
+${require('../lib/nogov').notice(c)}
 ${actionCard(c, S.name, st, slug)}
+${ng ? require('../lib/nogov').townList(c) : ''}
 ${require('../lib/countynotes').block(c)}
 ${c.site ? `<section><div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>${esc(c.name)} has a full County Commons site.</b> <span class="src">The budget line by line, your tax bill explained, audits, local offices and elections: <a href="https://${esc(c.site)}/">${esc(c.site)} →</a></span></div></section>` : ''}
 ${require('../lib/common').block(c, opts)}
@@ -119,7 +122,7 @@ ${require('../lib/county-trails').block(c)}
 ${require('../lib/state-finance').block(c)}
 ${require('../lib/transparency').block(c)}
 ${require('../lib/national-local').finance(c)}
-${require('../lib/national-local').audit(c)}
+${ng ? '' : require('../lib/national-local').audit(c)}
 ${require('../lib/national-local').proptax(c)}
 ${require('../lib/national-local').labor(c)}
 
@@ -145,7 +148,7 @@ ${B.bridges(c)}
 ${B.housing(c)}
 ${B.grants(c, N)}
 ${B.arpa(c)}
-${B.places(c)}
+${ng ? '' : B.places(c)}
 ${require('../lib/national-local').libraries(c)}
 ${require('../lib/national-local').healthAccess(c)}
 ${require('../lib/peers').block(c, N, { more: '/us/what-works' })}
@@ -156,13 +159,13 @@ ${B.voting(S.name, c.name)}
 
 <section>
 <h2>Not here yet — ask for it</h2>
-<p>The budget line by line, property tax rates, audits, local officials and offices for ${esc(c.name)} come from the county's own records, which we haven't gathered yet — not gathered, never hidden. County Commons is built out furthest for ${NET.flagshipLink()} — see what a full county site looks like — but it's for every county, and we build more on request. <a href="/us/feedback?kind=request&from=${encodeURIComponent('/us/' + st.toLowerCase() + '/' + c.slug)}"><b>Request a full site for ${esc(c.name)}</b></a> — each request is counted, and the most-requested counties go first.</p>
+<p>The budget line by line, property tax rates, audits, local officials and offices for ${esc(c.name)} come from ${ng ? 'the records of its cities and towns' : "the county's own records"}, which we haven't gathered yet — not gathered, never hidden. County Commons is built out furthest for ${NET.flagshipLink()} — see what a full county site looks like — but it's for every county, and we build more on request. <a href="/us/feedback?kind=request&from=${encodeURIComponent('/us/' + st.toLowerCase() + '/' + c.slug)}"><b>Request a full site for ${esc(c.name)}</b></a> — each request is counted, and the most-requested counties go first.</p>
 <p class="src">More of ${esc(S.name)}: <a href="/us/${esc(st.toLowerCase())}">the state government and every county in ${esc(S.name)}</a>.</p>
 ${RK.neighbors(c, N)}
 </section>`;
 
   return page({
-    title: `${place}: county spending, property tax, audit, jobs, schools, health, ARPA and voting · County Commons`,
+    title: ng ? `${place}: its cities and towns, their spending, property tax, jobs, schools, health and voting · County Commons` : `${place}: county spending, property tax, audit, jobs, schools, health, ARPA and voting · County Commons`,
     body: jumpNav(body, `/us/tour?st=${st.toLowerCase()}&amp;county=${encodeURIComponent(slug)}`),
     description: (() => { const sm = [require('../lib/state-portals').summary(c), require('../lib/national-local').summary(c)].filter(Boolean).join(', '); return `${place}${c.pop2024 ? ` (${num(c.pop2024)} people)` : ''}: ${sm ? sm + ' — plus ' : ''}schools, health, water, the jail, petitions and how to vote, from official public records with sources.`; })(),
     canonical,
@@ -283,6 +286,7 @@ ${levels}
 <section>
 <h2>Counties checked so far <span class="sub">— ${rows.length} with a website check</span></h2>
 <p>Most of the ${N.counties.length.toLocaleString('en-US')} counties haven’t had a website check yet, so their pages show many “not checked yet” boxes. These are the counties we’ve looked at, most items met first. Every number links to its county’s page, where each box has its proof.</p>${T.unreadCount() ? `<p>We couldn’t read all of the website for ${T.unreadCount()} counties. Some turned our checker away, some ask automated readers to stay out, and some didn’t load. Each of those pages says so and links to the county’s own site, so you can look for yourself.</p>` : ''}
+<p>${require('../lib/nogov').noneCount()} places have no county government at all, in Connecticut, Rhode Island, Massachusetts and Alaska. There is no county to check there, so their pages list the cities and towns that govern instead.</p>
 <div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>County</th><th class="num">Met</th><th class="num">Partly</th><th class="num">Not met</th><th class="num">Not checked</th></tr></thead><tbody>${rows.map(r => `<tr><td><a href="/us/${esc(r.c.st.toLowerCase())}/${esc(r.c.slug)}#transparency">${esc(r.c.name)}, ${esc(S(r.c.st))}</a></td><td class="num">${r.yes}</td><td class="num">${r.partly}</td><td class="num">${r.no}</td><td class="num">${T.ITEMS.length - r.done}</td></tr>`).join('')}</tbody></table></div>
 </section>`;
   return page({ title: 'Transparency meter: the standard, the bar for each item, and who meets it · County Commons',
@@ -393,7 +397,7 @@ function countyName(st, slug) { const N = nat(); const c = (N.byState[String(st)
 // The first thing on a county page: how to change something in this county.
 function actionCard(c, stateName, st, slug) {
   const base = `/us/${st.toLowerCase()}/${slug}`;
-  const A = require('../lib/asks'); const hasCounty = A.deliverable(c);
+  const A = require('../lib/asks'); const hasCounty = A.deliverable(c) && !require('../lib/nogov').limited(c);
   const btn = 'font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 16px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;display:inline-block;background:var(--card)';
   const dark = btn + ';background:var(--ink);color:var(--paper)';
   const tl = require('./termlimits').cfg() ? `<p class="src" style="max-width:none;margin:10px 0 0">Also, one ask for the whole country: <a href="/us/term-limits?from=${encodeURIComponent(base)}" style="font-weight:600">term limits for Congress →</a></p>` : '';
@@ -406,7 +410,7 @@ ${require('../lib/share').bar(`https://countycommons.us${base}${hasCounty ? '/co
 
 // A county page's petitions: everything addressed to this county's governments.
 function countyPetitions(P, stateName, countyPath, countyLabel, geoid, site) {
-  const A = require('../lib/asks'); const key = site ? String(site).split('.')[0] : null;
+  const A = require('../lib/asks'), hasCounty = A.deliverable({ geoid }); const key = site ? String(site).split('.')[0] : null;
   const mine = P.allPublic().filter(p => (p.tenant === 'us:' + geoid || (key && p.tenant === key)) && (p.level === 'county' || /^(city|school)-/.test(p.level)))
     .sort((a, b) => b.support - a.support);
   const st = stateName ? P.listByLevel({ level: 'state', state: stateName }) : [];
@@ -417,7 +421,7 @@ function countyPetitions(P, stateName, countyPath, countyLabel, geoid, site) {
   const li = (p) => `<div class="issue" style="display:block"><a href="${esc(url(p))}" style="color:inherit;text-decoration:none"><b>${esc(p.title)}</b></a><p class="src" style="margin:4px 0 0">To ${esc(who(p))} · ${p.support.toLocaleString('en-US')} signed · <a href="${esc(url(p))}">Sign →</a></p></div>`;
   return `
 <section id="petitions">
-<h2>Petitions in ${esc(countyLabel)} <span class="sub">— to the county, its towns and its school boards</span></h2>
+<h2>Petitions in ${esc(countyLabel)} <span class="sub">— to ${hasCounty ? 'the county, its towns and its' : 'its towns and'} school boards</span></h2>
 ${mine.length ? mine.slice(0, 12).map(li).join('') + (mine.length > 12 ? `<p class="src">and ${mine.length - 12} more on <a href="${countyPath}/petition">the every-level page</a>.</p>` : '') : `<p>No resident petitions here yet. <a href="${countyPath}/write?kind=petition" style="font-weight:600">Start the first one →</a></p>`}
 <p style="margin:8px 0 0"><a href="${countyPath}/write?kind=petition" style="font-weight:600">Start a petition for ${esc(countyLabel)} →</a></p>
 ${st.length || nat.length ? `<p class="src" style="max-width:none">Also open, and counted from ${esc(countyLabel)}: ${st.length ? `${st.length} to ${esc(stateName)} lawmakers` : ''}${st.length && nat.length ? ' and ' : ''}${nat.length ? `${nat.length} to Congress` : ''}. <a href="${countyPath}/petition">See them by level →</a></p>` : ''}

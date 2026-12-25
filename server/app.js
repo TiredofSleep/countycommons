@@ -204,6 +204,7 @@ app.use((req, res, next) => {
       const nv = require('./views/national');
       const c = nv.countyRec(usOff[1], usOff[2]);
       if (!c) return res.status(404).send(gatePage('No county at that address.', '/us'));
+      if (require('./lib/nogov').none(c)) return res.redirect(`/us/${c.st.toLowerCase()}/${c.slug}#who-governs`); // no county government, so no meter
       traffic.note('__network__', req);
       return res.send(nv.page({ title: `How to turn ${c.name}’s transparency boxes green · County Commons`, description: `For ${c.name} officials and staff: each transparency box not yet met, what County Commons found, and the simplest way to meet it.`, canonical: `https://countycommons.us/us/${c.st.toLowerCase()}/${c.slug}/officials`, body: require('./views/requests').officialsGuide(c, nv.stateName(c.st)) }));
     }
@@ -213,6 +214,7 @@ app.use((req, res, next) => {
       const nv = require('./views/national');
       const c = nv.countyRec(usFly[1], usFly[2]);
       if (!c) return res.status(404).send(gatePage('No county at that address.', '/us'));
+      if (require('./lib/nogov').none(c)) return res.redirect(`/us/${c.st.toLowerCase()}/${c.slug}#who-governs`); // no county government, so no meter
       const link = `https://countycommons.us/us/${c.st.toLowerCase()}/${c.slug}`;
       return require('qrcode').toString(link + '?via=flyer#transparency', { type: 'svg', margin: 1, errorCorrectionLevel: 'M' })
         .then(qr => res.send(require('./views/requests').meterFlyer(c, nv.stateName(c.st), qr, link)), next);

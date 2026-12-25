@@ -143,7 +143,7 @@ function grants(c, N, opts = {}) {
   return `
 <section id="federal-grants">
 <h2>Federal grants <span class="sub">— the money that came in, and what's open now</span></h2>
-${g ? `<p>Federal grants paid for <b>${big(g.amount)}</b> of work in ${esc(c.name)} in fiscal ${g.fy}${g.per_capita ? `, about $${num(g.per_capita)} per resident` : ''} — to the county, cities, schools, hospitals, nonprofits and others.</p>
+${g ? `<p>Federal grants paid for <b>${big(g.amount)}</b> of work in ${esc(c.name)} in fiscal ${g.fy}${g.per_capita ? `, about $${num(g.per_capita)} per resident` : ''} — to ${require("./nogov").none(c) ? "" : "the county, "}cities, schools, hospitals, nonprofits and others.</p>
 <p class="src" style="max-width:none">Source: <a href="https://www.usaspending.gov/search" rel="noopener">USAspending.gov</a>, grants by place of performance, fiscal ${g.fy} (Oct. ${g.fy - 1} to Sept. ${g.fy}). Search it by county to see each award.</p>` : ''}
 ${open.length ? `<h3 style="margin-top:12px">Open now: federal grants county governments can apply for</h3>
 <table class="plain"><tbody>${open.slice(0, opts.limit || 12).map(o => `<tr><td><a href="https://www.grants.gov/search-results-detail/${esc(o.id)}" rel="noopener">${esc(o.title)}</a><br><span class="soft" style="font-size:12px">${esc(o.agency)} · ${esc(o.number)}</span></td><td class="num">closes ${esc(o.close)}</td></tr>`).join('')}</tbody></table>
@@ -182,6 +182,8 @@ ${c.arpa ? `<p class="src" style="max-width:none">All American Rescue Plan progr
 }
 
 // --- Cities, towns and communities in the county (Census)
+// States where towns or townships govern but aren’t on the Census list of places.
+const TOWNSHIPS = new Set(['CT', 'RI', 'MA', 'VT', 'NH', 'ME', 'NY', 'NJ', 'PA', 'OH', 'IN', 'IL', 'MI', 'WI', 'MN', 'MO', 'KS', 'NE', 'ND', 'SD']);
 function places(c) {
   const p = c.places; if (!p || !p.length) return '';
   const inc = p.filter(x => x.kind === 'inc'), cdp = p.filter(x => x.kind !== 'inc');
@@ -189,9 +191,9 @@ function places(c) {
   return `
 <section id="places">
 <h2>Cities and towns in ${esc(c.name)}</h2>
-${inc.length ? `<ul style="columns:2 220px;padding-left:18px">${inc.map(li).join('')}</ul>` : `<p>No incorporated cities or towns.</p>`}
-${cdp.length ? `<details><summary style="cursor:pointer">Unincorporated communities Census counts (${cdp.length})</summary><ul style="columns:2 220px;padding-left:18px">${cdp.map(li).join('')}</ul></details>` : ''}
-<p class="src" style="max-width:none">Source: <a href="https://www.census.gov/library/reference/code-lists/ansi.html" rel="noopener">U.S. Census Bureau, 2020 places by county</a>. A town listed with other counties crosses county lines.</p>
+${inc.length ? `<ul style="columns:2 220px;padding-left:18px">${inc.map(li).join('')}</ul>` : `<p>No cities on this Census list.</p>`}
+${cdp.length ? `<details><summary style="cursor:pointer">Other communities the Census counts (${cdp.length})</summary><ul style="columns:2 220px;padding-left:18px">${cdp.map(li).join('')}</ul></details>` : ''}
+<p class="src" style="max-width:none">Source: <a href="https://www.census.gov/library/reference/code-lists/ansi.html" rel="noopener">U.S. Census Bureau, 2020 places by county</a>. A town listed with other counties crosses county lines.${TOWNSHIPS.has(c.st) ? ' In this state, towns or townships are local governments too, and this list leaves most of them out.' + (/CT|RI|MA|VT|NH|ME/.test(c.st) ? ' Some communities above are towns with their own government.' : '') : ''}</p>
 </section>`;
 }
 module.exports.arpa = arpa;

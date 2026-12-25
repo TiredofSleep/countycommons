@@ -20,54 +20,25 @@ const out = { generated: new Date().toISOString().slice(0, 10), finance: null, p
 // ---------- 1. Census of Governments 2022 ----------
 const cogDir = path.join(RAW, 'cog', '2022_Individual_Unit_files');
 if (fs.existsSync(cogDir)) {
-  const pid = {};
-  for (const l of fs.readFileSync(path.join(cogDir, 'Fin_PID_2022.txt'), 'latin1').split(/\r?\n/)) {
-    if (l.length < 120) continue;
-    pid[l.slice(0, 12)] = { name: l.slice(12, 76).trim(), pop: +l.slice(116, 125) || null };
-  }
-  // purpose groups by the two-digit function code at the end of E/F/M/I item codes
-  const FN = { jail: ['04', '05'], police: ['62'], courts: ['25'], roads: ['44', '45'], health: ['32'], hospitals: ['36'], welfare: ['77', '79'], fire: ['24'],
-    parks: ['61'], libraries: ['52'], trash: ['81'], sewer: ['80'], housing: ['50'], schools: ['12', '16', '18', '21'], admin: ['23', '29', '31'], utilities: ['90', '91', '92', '93', '94'] };
-  const fnOf = {}; for (const [k, v] of Object.entries(FN)) for (const c of v) fnOf[c] = k;
-  const units = {};
-  const file = fs.readdirSync(cogDir).find(f => /FinEstDAT/i.test(f));
-  for (const l of fs.readFileSync(path.join(cogDir, file), 'latin1').split(/\r?\n/)) {
-    if (l.length < 27) continue;
-    const id = l.slice(0, 12), item = l.slice(12, 15), amt = (+l.slice(15, 27) || 0) * 1000;
-    const u = units[id] = units[id] || { rev: {}, fn: {}, to_local: 0, interest: 0, debt: 0, st_debt: 0, imputed: 0, items: 0 };
-    u.items++; if (l[31] === 'I') u.imputed++; // I = estimated by the Census Bureau (the government didn't report)
-    const L = item[0], cc = item.slice(1);
-    if (L === 'T') { const k = cc === '01' ? 'property' : (+cc >= 9 && +cc <= 19) ? 'sales' : 'other_tax'; u.rev[k] = (u.rev[k] || 0) + amt; }
-    else if (L === 'A') { const k = +cc >= 90 ? 'utility' : 'charges'; u.rev[k] = (u.rev[k] || 0) + amt; }
-    else if (L === 'U') u.rev.misc = (u.rev.misc || 0) + amt;
-    else if (L === 'B') u.rev.federal = (u.rev.federal || 0) + amt;
-    else if (L === 'C') u.rev.state = (u.rev.state || 0) + amt;
-    else if (L === 'D') u.rev.local = (u.rev.local || 0) + amt;
-    else if (L === 'E' || L === 'F') { const k = fnOf[cc] || 'other'; u.fn[k] = (u.fn[k] || 0) + amt; }
-    else if (L === 'M') u.to_local += amt;
-    else if (L === 'I') { if (+cc >= 90) u.fn.utilities = (u.fn.utilities || 0) + amt; else u.interest += amt; }
-    else if (L === 'J' || L === 'L' || L === 'S') u.fn.other = (u.fn.other || 0) + amt;
-    else if (item === '49U') u.debt += amt;
-    else if (item === '64V') u.st_debt += amt;
-  }
-  const sum = (o) => Object.values(o).reduce((a, b) => a + b, 0);
+  const { units, record } = require('./lib-cog')(cogDir);
   const counties = {};
   const TYPE = { 1: 'county', 2: 'city', 3: 'township', 4: 'special', 5: 'school' };
   for (const [id, u] of Object.entries(units)) {
     const t = id[2]; if (t === '0') continue;
     const geo = id.slice(0, 2) + id.slice(3, 6); if (!geos.has(geo)) continue;
     const c = counties[geo] = counties[geo] || { gov: null, local: { units: { county: 0, city: 0, township: 0, special: 0, school: 0 }, spend: 0, schools: 0 } };
-    const spend = sum(u.fn) + u.to_local + u.interest;
+    const rec = record(id), spend = rec.spend;
     c.local.units[TYPE[t]]++;
     c.local.spend += spend - u.to_local; // count money once: what governments in the county spend directly
     c.local.schools += (u.fn.schools || 0);
-    const general = ['property', 'sales', 'other_tax', 'charges', 'misc', 'federal', 'state', 'local'].reduce((a, k) => a + (u.rev[k] || 0), 0);
-    const rec = { id, name: (pid[id] || {}).name || '', pop: (pid[id] || {}).pop || null, revenue: general, rev: u.rev, spend, fn: u.fn, to_local: u.to_local, interest: u.interest, debt: u.debt + u.st_debt, estimated: u.items ? Math.round(u.imputed / u.items * 100) : 0 };
     if (t === '1') c.gov = rec;
     // independent cities (Virginia, Baltimore, St. Louis, Carson City): the city government is the county-level government
     else if (t === '2' && / city$/i.test(nameOf[geo] || '') && (!c.gov || c.gov.type === 'city') && (!c.gov || spend > c.gov.spend)) c.gov = { ...rec, type: 'city' };
   }
-  for (const c of Object.values(counties)) { c.local.spend = Math.round(c.local.spend); c.local.schools = Math.round(c.local.schools); }
+  // One city-and-county government (Denver, Philadelphia, Nashville…): the Census
+  // files it as a city, but it is the county's government (config/no-county.json).
+  require('./towns').merged(counties, record, N.counties);
+  for (const c of Object.values(counties)) if (c.local) { c.local.spend = Math.round(c.local.spend); c.local.schools = Math.round(c.local.schools); }
   out.finance = { year: 2022, source: 'U.S. Census Bureau, 2022 Census of Governments: Finance, individual unit file', url: 'https://www.census.gov/data/datasets/2022/econ/local/public-use-datasets.html', counties };
   console.log(`finance: ${Object.keys(counties).length} counties, county government found for ${Object.values(counties).filter(c => c.gov).length}`);
 }

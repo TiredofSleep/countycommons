@@ -30,14 +30,15 @@ const PURPOSE = [
 function finance(c) {
   const L = read('local.json'); const F = L && L.finance; if (!F) return '';
   const r = F.counties[c.geoid]; if (!r) return '';
-  const loc = r.local, u = loc.units;
+  const NG = require('./nogov'), m = NG.merged(c);
+  const loc = r.local || { units: {}, spend: 0 }, u = loc.units;
   const parts = [u.city && `${u.city} cit${u.city === 1 ? 'y or town' : 'ies and towns'}`, u.township && `${u.township} township${u.township === 1 ? '' : 's'}`, u.school && `${u.school} school district${u.school === 1 ? '' : 's'}`, u.special && `${u.special} special district${u.special === 1 ? '' : 's'} (water, fire, hospital, housing and others)`].filter(Boolean);
-  const localLine = `<p>Counting every local government in ${esc(c.name)} — ${u.county ? 'the county, ' : ''}${parts.join(', ')} — they spent <b>${big(loc.spend)}</b> in ${F.year}${loc.schools ? `, ${big(loc.schools)} of it on schools` : ''}.</p>`;
+  const localLine = !r.local ? '' : `<p>Counting every local government in ${esc(c.name)} — ${u.county ? 'the county, ' : ''}${parts.join(', ')} — they spent <b>${big(loc.spend)}</b> in ${F.year}${loc.schools ? `, ${big(loc.schools)} of it on schools` : ''}.</p>`;
   const g = r.gov;
   if (!g) return `
 <section id="county-money">
 <h2>Local government money <span class="sub">— ${F.year}</span></h2>
-<p>${esc(c.name)} has no county government of its own in the Census of Governments; local services are run by its cities, towns and districts.</p>
+<p>${NG.gap(c) ? esc(NG.gap(c)) : `${esc(c.name)} has no county government. Its cities, towns and districts run local services.${NG.towns(c).length ? ' <a href="#towns">See what each city and town spends ↓</a>' : ''}`}</p>
 ${localLine}
 ${src(F)}
 </section>`;
@@ -51,9 +52,9 @@ ${src(F)}
   const row = ([l, v], tot) => `<tr><td>${esc(l)}</td><td class="num">${big(v)}</td><td class="num">${tot ? Math.round(v / tot * 100) + '%' : ''}</td></tr>`;
   return `
 <section id="county-money">
-<h2>The county government’s money <span class="sub">— ${F.year}, every county the same way</span></h2>
+<h2>${m ? 'The city and county government’s money' : 'The county government’s money'} <span class="sub">— ${F.year}, every county the same way</span></h2>
 ${g.estimated >= 50 ? `<p class="src" style="max-width:none;color:var(--dead)"><b>Rough estimates:</b> ${esc(c.name)}’s government didn’t report to the Census Bureau for ${F.year}, so most of these figures (${g.estimated}%) are the Bureau’s estimates. Treat them as rough — the county’s own budget and audit are the better source.</p>` : ''}
-<p>In ${F.year}, ${esc(c.name)}’s government took in <b>${big(g.revenue)}</b>${per(g.revenue)} and spent <b>${big(g.spend)}</b>${per(g.spend)}.${g.debt > 0 ? ` It owed ${big(g.debt)} in debt at the end of the year.` : ''}${(g.fn || {}).jail ? ` The jail and corrections cost ${big(g.fn.jail)}.` : ''}</p>
+<p>In ${F.year}, ${m ? 'the ' + esc(m.name) : esc(c.name) + '’s government'} took in <b>${big(g.revenue)}</b>${per(g.revenue)} and spent <b>${big(g.spend)}</b>${per(g.spend)}.${g.debt > 0 ? ` It owed ${big(g.debt)} in debt at the end of the year.` : ''}${(g.fn || {}).jail ? ` The jail and corrections cost ${big(g.fn.jail)}.` : ''}</p>
 <div style="display:flex;gap:16px;flex-wrap:wrap">
 <div style="flex:1;min-width:260px"><h3 style="margin-top:4px">Where the money came from</h3><table class="plain"><tbody>${sources.map(s => row(s, g.revenue)).join('')}</tbody></table></div>
 <div style="flex:1;min-width:260px"><h3 style="margin-top:4px">What it was spent on</h3><table class="plain"><tbody>${spend.map(s => row(s, g.spend)).join('')}</tbody></table></div>
@@ -189,6 +190,8 @@ function faq(c, base = '') {
 function summary(c) {
   const L = read('local.json'); const parts = [];
   const g = L && L.finance && (L.finance.counties[c.geoid] || {}).gov;
+  const NG = require('./nogov'), tn = NG.none(c) ? NG.towns(c) : [];
+  if (tn.length) parts.push(`no county government; ${NG.kinds(tn)} govern${tn.length === 1 ? 's' : ''} here`);
   if (g && g.estimated < 50) parts.push(`county government spent ${big(g.spend)} in ${L.finance.year}`);
   const P = L && L.proptax && L.proptax.counties[c.geoid]; if (P) parts.push(`typical property tax $${num(P.median_tax)} a year`);
   const B = read('labor.json'); const r = B && B.counties[c.geoid];

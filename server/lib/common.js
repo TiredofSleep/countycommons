@@ -31,7 +31,7 @@ function camps() { const A = require('./asks'); return THEMES.map(t => Object.as
 // fact, its examples, and where its petition stands (as the next milestone).
 function block(c, opts) {
   const o = opts || {};
-  const A = require('./asks'); if (!A.deliverable(c)) return '';
+  const A = require('./asks'); if (!A.deliverable(c) || require('./nogov').limited(c)) return '';
   const M = require('./milestone'); const P = require('../priorities');
   const base = `/us/${c.st.toLowerCase()}/${c.slug}`;
   const abs = o.abs ? 'https://countycommons.us' : '';

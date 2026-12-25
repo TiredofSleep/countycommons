@@ -312,6 +312,7 @@ function unreadBox(c) {
 const MARK = { yes: ['✓', 'Yes', 'var(--sourced)', 'var(--sourced-bg)'], partly: ['◐', 'Partly', 'var(--partial)', 'var(--partial-bg)'], no: ['✗', 'No', 'var(--dead)', 'var(--dead-bg)'] };
 
 function block(c) {
+  if (require('./nogov').none(c)) return ''; // no county government, so nothing to score
   const { items, checked, state } = get(c);
   const n = { yes: 0, partly: 0, no: 0 }; for (const k of Object.keys(items)) if (n[items[k].v] !== undefined) n[items[k].v]++;
   const done = n.yes + n.partly + n.no, open = ITEMS.length - done;
