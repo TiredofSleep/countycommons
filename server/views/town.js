@@ -25,7 +25,7 @@ const govName = (t) => `the ${t.kind[0].toUpperCase() + t.kind.slice(1)} of ${t.
 function find(c, slug) { return NG.towns(c).find(t => t.slug === slug) || null; }
 
 // Town websites our checker could not read: say so and link them.
-const WHY = { refused: 'turns away automated readers', rules: 'asks automated readers to stay out', norules: 'doesn’t give clear rules for automated readers', error: 'didn’t load for us', part: 'keeps some of its document lists closed to automated readers' };
+const WHY = { refused: 'turns away automated readers', rules: 'asks automated readers to stay out', norules: 'doesn’t give clear rules for automated readers', error: 'didn’t load for us', part: 'keeps some of its records where our automated reader can’t go' };
 function unread(c, t) { return ((read('town-checks.json') || {}).unread || {})[c.geoid + ':' + t.slug] || null; }
 
 // Answers for one town: the website check, plus what a state file proves.
