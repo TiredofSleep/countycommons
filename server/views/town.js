@@ -13,7 +13,8 @@ const big = (x) => x >= 1e9 ? '$' + (x / 1e9).toFixed(2) + ' billion' : x >= 1e6
 const num = (x) => Math.round(x).toLocaleString('en-US');
 const REV = { property: 'Property tax', sales: 'Sales and similar taxes', other_tax: 'Other taxes', charges: 'Fees and charges', misc: 'Interest and other income', federal: 'Federal grants', state: 'State aid', local: 'From other local governments' };
 const FN = { schools: 'Schools', police: 'Police', fire: 'Fire', roads: 'Roads and streets', parks: 'Parks', libraries: 'Libraries', health: 'Health', hospitals: 'Hospitals', welfare: 'Help for people in need', trash: 'Trash', sewer: 'Sewer', housing: 'Housing', courts: 'Courts', jail: 'Jail', admin: 'Running the government', utilities: 'Water, power and other utilities', other: 'Everything else' };
-const OPM = { spend: 'https://data.ct.gov/d/e2qt-k238', pen: 'https://data.ct.gov/d/73q3-sgr8' };
+const OPM = { spend: 'https://data.ct.gov/d/e2qt-k238', pen: 'https://data.ct.gov/d/73q3-sgr8', bud: 'https://data.ct.gov/d/pcg4-s5rc' };
+const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
 const isCt = (g) => g.startsWith('09');
 
 const word = (kind) => (s) => String(s).replace(/county official/g, kind + ' official').replace(/county job/g, kind + ' job').replace(/on county credit/g, `on ${kind} credit`).replace(/the county/g, `the ${kind}`);
@@ -21,12 +22,18 @@ const govName = (t) => `the ${t.kind[0].toUpperCase() + t.kind.slice(1)} of ${t.
 
 function find(c, slug) { return NG.towns(c).find(t => t.slug === slug) || null; }
 
+// Town websites our checker could not read: say so and link them.
+const WHY = { refused: 'turns away automated readers', rules: 'asks automated readers to stay out', norules: 'doesn’t give clear rules for automated readers', error: 'didn’t load for us' };
+function unread(c, t) { return ((read('town-checks.json') || {}).unread || {})[c.geoid + ':' + t.slug] || null; }
+
 // Answers for one town: the website check, plus what a state file proves.
 function get(c, t) {
   const k = ((read('town-checks.json') || {}).towns || {})[c.geoid + ':' + t.slug];
   const items = { ...((k && k.items) || {}) };
   if (t.state && !items.actual) items.actual = { v: 'partly', note: `The state publishes what the town spent in fiscal ${t.state.year}, department by department: ${big(t.state.total)} in all. It is the state’s compiled file, not the town’s own year-end report.`, url: OPM.spend };
   if (t.state && t.state.pensions && t.state.pensions.length && !items.pensions) { const [l, a] = t.state.pensions.reduce((s, p) => [s[0] + p[1], s[1] + p[2]], [0, 0]); items.pensions = { v: 'partly', note: `The state lists ${t.state.pensions.length === 1 ? 'the town’s own pension plan' : `the town’s ${t.state.pensions.length} pension plans`} for fiscal ${t.state.year}: ${big(l)} promised and ${big(a)} set aside. We haven’t found a newer schedule yet.`, url: OPM.pen }; }
+  if (t.state && !items.open_data) items.open_data = { v: 'yes', note: `The state posts what every Connecticut town spent, department by department, as a file anyone can download. ${t.name} is in it for fiscal ${t.state.year}.`, url: OPM.spend };
+  if (t.budget && t.budget.past.length >= 4 && !items.history) items.history = { v: 'partly', note: `The state lists the ${t.kind}’s adopted budget totals for fiscal ${t.budget.past[t.budget.past.length - 1][0]} through ${t.budget.year}. Those are totals, not full budgets, and not lists of payments.`, url: OPM.bud };
   if (!Object.keys(items).length) return null;
   return { items, checked: k && k.checked };
 }
@@ -59,13 +66,21 @@ function townPage(st, countySlug, slug) {
   const all = NG.towns(c), t = all.find(x => x.slug === slug); if (!t) return null;
   const base = `/us/${c.st.toLowerCase()}/${c.slug}`, here = `${base}/town/${t.slug}`;
   const T = read('towns.json') || {}, yr = T.money_year;
-  const W = word(t.kind), g = get(c, t), M = TR.draw(g ? g.items : {}, { name: t.name, path: here, word: W });
+  const W = word(t.kind), g = get(c, t), M = TR.draw(g ? g.items : {}, { name: t.name, path: here, word: W, blank: unread(c, t) ? `Not checked: we couldn’t read the ${t.kind}’s website.` : undefined });
   const sec = [];
   const per = (x) => t.pop ? `$${num(x / t.pop)} a person` : '';
   sec.push(`<p><a href="${base}">← ${esc(c.name)}, ${esc(c.st)}</a></p>
 <h1>${esc(t.name)}, ${esc(c.st)}</h1>
 <p class="lead">${esc(govName(t)[0].toUpperCase() + govName(t).slice(1))} is ${t.kind === 'borough' ? 'a small government inside a town' : 'the local government here'}. ${esc(c.name)} has no county government, so ${t.kind === 'borough' ? 'the town and the borough do' : `the ${t.kind} does`} the local work.${t.pop ? ` About ${num(t.pop)} people live here (2024 estimate).` : ''}</p>
 <p>${t.web ? `<a href="${esc(t.web)}" rel="noopener"><b>Open the ${esc(t.kind)}’s own website</b></a> · ` : 'We don’t have a working website for it yet. · '}<a href="${base}/write?kind=petition&amp;to=city&amp;town=${encodeURIComponent(t.name)}"><b>Start a petition to ${esc(govName(t))}</b></a>${t.walk ? ` · <a href="${esc(t.walk)}"><b>Walk its budget line by line</b></a>` : ''}</p>`);
+  if (t.budget) {
+    const b = t.budget, rows = [['Schools', b.schools, b.total], ['Debt payments', b.debt, b.total], ['Set aside for surprises', b.reserve, b.total], ['Everything else', b.other, b.total]].filter(r => r[1] > 0);
+    sec.push(`<section id="budget"><h2>The budget it adopted <span class="sub">— fiscal ${b.year}, July ${b.year - 1} to June ${b.year}</span></h2>
+<p>${esc(govName(t)[0].toUpperCase() + govName(t).slice(1))} planned to spend <b>${big(b.total)}</b>${b.adopted ? `, adopted ${esc(day(b.adopted))}` : ''}.${b.property ? ` It planned on ${big(b.property)} from property tax${b.state ? ` and ${big(b.state)} from the state` : ''}.` : ''}${b.mill ? ` The property tax rate was <b>${b.mill} mills</b>, which is $${b.mill.toFixed(2)} for each $1,000 of assessed value${b.mill_cars && b.mill_cars !== b.mill ? ` (${b.mill_cars} mills for cars)` : ''}. Connecticut <a href="https://www.cga.ct.gov/current/pub/chap_203.htm#sec_12-62a" rel="noopener">assesses property at 70%</a> of its true value.` : ''}</p>
+${table(rows, 'Planned spending')}
+${b.past.length ? `<p class="src" style="max-width:none">Earlier adopted totals: ${b.past.map(([y, v]) => `${y}, ${big(v)}`).join(' · ')}.</p>` : ''}
+<p class="src" style="max-width:none">This is the newest year the state’s file has for every town. Source: Connecticut Office of Policy and Management, <a href="${OPM.bud}" rel="noopener">adopted municipal budgets</a>.</p></section>`);
+  }
   // Money
   if (t.spend) {
     const rev = Object.entries(t.rev || {}).filter(([k, v]) => REV[k] && v > 0).sort((a, b) => b[1] - a[1]);
@@ -91,6 +106,7 @@ ${s.pensions && s.pensions.length ? `<h3>Pension plans the ${esc(t.kind)} runs</
   sec.push(`<section id="transparency"><h2>Transparency meter <span class="sub">— what ${esc(t.name)} puts online about its money and its work</span></h2>
 <p><b>${esc(M.summary)}</b> <span class="soft">A perfect score is all ${TR.ITEMS.length}: every dollar traced to its receipt, and every meeting and vote on the record.</span></p>
 ${M.bars}
+${(() => { const u = unread(c, t); return u ? `<div class="issue" style="display:block"><b>We couldn’t read this ${esc(t.kind)}’s website.</b> It ${esc(WHY[u.why] || WHY.error)}, so boxes that depend on it stay blank. That isn’t a mark against the ${esc(t.kind)}. <a href="${esc(u.url)}" rel="noopener">Open the site yourself</a>.</div>` : ''; })()}
 <details${M.done ? '' : ' open'}><summary>See each item</summary>${M.table}</details>
 <p class="src" style="max-width:none">Each item is a fact with a link, not a grade. “Not checked yet” never counts against a ${esc(t.kind)}. ${g && g.checked ? `Website checked ${esc(g.checked)}. ` : ''}<a href="/us/transparency">How the meter works</a></p></section>`);
   const i = all.indexOf(t), near = all.slice(Math.max(0, i - 3), i + 4).filter(x => x !== t);
@@ -98,4 +114,4 @@ ${M.bars}
   return nv.page({ title: `${t.name}, ${c.st}: ${t.kind} budget, debt and what it posts online · County Commons`, description: `What the ${t.kind} of ${t.name} takes in, spends and owes, what it puts online, and how to petition it.`, canonical: 'https://countycommons.us' + here, body: sec.join('\n') });
 }
 
-module.exports = { townPage, find, get, score };
+module.exports = { townPage, find, get, score, unread };

@@ -41,7 +41,8 @@ function csv(text) {
 
 // Connecticut's Office of Policy and Management publishes every town's spending
 // by department and its pension plans (public domain, data.ct.gov). Files in
-// <dir>/../ctopm: e2qt-k238.json (spending), 73q3-sgr8.json (pensions).
+// <dir>/../ctopm: e2qt-k238.json (spending), 73q3-sgr8.json (pensions),
+// pcg4-s5rc.json (adopted budgets, five years).
 function connecticut(out, dir) {
   const d = path.join(dir, '..', 'ctopm'); if (!fs.existsSync(path.join(d, 'e2qt-k238.json'))) return;
   const up = (x) => String(x || '').toUpperCase().trim(), spend = {}, pen = {}, plan = {};
@@ -51,9 +52,21 @@ function connecticut(out, dir) {
     else if (v && r.department_description !== r.function_description) (o.dept = o.dept || []).push([r.department_description, v]);
   }
   for (const r of J(path.join(d, '73q3-sgr8.json'))) (pen[up(r.entity_name)] = pen[up(r.entity_name)] || {}, pen[up(r.entity_name)][r.year] = pen[up(r.entity_name)][r.year] || []).push([r.c_2_plan_name, Math.round(+r.j_6_total_pension_liability || 0), Math.round(+r.j_8_plan_fiduciary_net || 0)]);
+  const bud = {}; let nb = 0, odd = [];
+  for (const r of J(path.join(d, 'pcg4-s5rc.json'))) (bud[up(r.entity_name)] = bud[up(r.entity_name)] || []).push(r);
   let n = 0;
   for (const g of Object.keys(out)) if (g.startsWith('09')) for (const t of out[g]) {
     if (t.kind === 'borough' || out[g].some(o => o !== t && o.name === t.name && o.kind === 'town' && t.kind === 'city')) continue; // the state lists towns, not boroughs inside them
+    const rows = (bud[up(t.name)] || []).filter(r => +r.total_expenditures > 0).sort((a, b) => b.fiscal_period_of_budget - a.fiscal_period_of_budget), r = rows[0];
+    if (r) {
+      const v = (k) => Math.round(+r[k] || 0), parts = v('education_expenditures') + v('debt_service') + v('contingency_amount') + v('all_other_expenditures'), total = v('total_expenditures');
+      if (Math.abs(parts - total) <= Math.max(1000, total * 0.001)) {
+        const mill = (x) => +x > 0 && +x < 120 ? +x : null;
+        t.budget = { year: +r.fiscal_period_of_budget, total, schools: v('education_expenditures'), debt: v('debt_service'), reserve: v('contingency_amount'), other: v('all_other_expenditures'), property: v('property_tax_revenue'), state: v('revenues_from_state_of_ct'),
+          mill: mill(r.mill_rate_real_estate_personal), mill_cars: mill(r.mill_rate_motor_vehicle), adopted: String(r.date_budget_adopted || '').slice(0, 10) || null, past: rows.slice(1).map(x => [+x.fiscal_period_of_budget, Math.round(+x.total_expenditures)]) };
+        nb++;
+      } else odd.push(t.name + ' ' + parts + ' vs ' + total);
+    }
     const s = spend[up(t.name)]; if (!s) continue;
     const y = Object.keys(s).filter(k => s[k].total > 0).sort().pop(); if (!y) continue;
     const sum = Object.values(s[y].by).reduce((a, b) => a + b, 0);
@@ -62,7 +75,7 @@ function connecticut(out, dir) {
     const p = pen[up(t.name)] && pen[up(t.name)][y]; if (p) t.state.pensions = p.filter(x => x[1] > 0);
     n++;
   }
-  console.log('Connecticut state figures added for ' + n + ' towns');
+  console.log('Connecticut state figures added for ' + n + ' towns; adopted budgets for ' + nb + (odd.length ? '; parts do not add up, left out: ' + odd.join('; ') : ''));
 }
 
 function main(dir, cogDir) {
