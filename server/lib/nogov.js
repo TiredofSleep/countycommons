@@ -39,8 +39,9 @@ function notice(c) {
   const m = merged(c);
   if (m) return `<section id="who-governs"><div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>One government does the work of both city and county here: the ${esc(m.name)}${m.shared ? `, ${esc(m.shared)}` : ''}.</b> <span class="src">On this page, “county government” means that government.</span></div></section>`;
   const sm = (cfg().small_states || {})[c.st];
+  const dt = sm && (sm.dates || {})[c.geoid], next = dt && dt.until >= new Date().toISOString().slice(0, 10) ? `<div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>${esc(dt.text)}</b> <a href="${esc(dt.url)}" rel="noopener">${esc(dt.label)}</a></div>` : '';
   if (sm) return `<section id="who-governs">
-<h2>${esc(sm.title.replace('{county}', c.name))}</h2>
+<h2>${esc(sm.title.replace('{county}', c.name))}</h2>${next}
 ${sm.paras.map(p => `<p>${esc(p)}</p>`).join('\n')}
 <p class="src" style="max-width:none">Sources: ${srcs(sm.src)}.</p>
 </section>`;
