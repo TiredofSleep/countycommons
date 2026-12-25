@@ -526,6 +526,14 @@ app.use((req, res, next) => {
       res.type('text/csv; charset=utf-8').setHeader('Content-Disposition', 'inline; filename="county-budget-lines.csv"');
       return res.send(require('./views/comparator').linesCsv());
     }
+    // One city or town in a county with no county government of its own.
+    const usTown = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/town\/([a-z0-9-]+)\/?$/);
+    if (usTown && req.method === 'GET') {
+      traffic.note('__network__', req);
+      const html = require('./views/town').townPage(usTown[1].toUpperCase(), usTown[2], usTown[3]);
+      if (html) traffic.step('county', req);
+      return html ? res.send(html) : res.status(404).send(gatePage('No town at that address.', '/'));
+    }
     // The national base template: every U.S. county at /us/<st>/<county>.
     const us = p.match(/^\/us(?:\/([a-z]{2}))?(?:\/([a-z0-9-]+))?\/?$/);
     if (us && us[1] && us[2] && /^(fb|facebook|post|text|sms|email)$/.test(String(req.query.via || '')) && req.method === 'GET') return res.redirect(302, `/us/${us[1]}/${us[2]}/common-ground?via=${encodeURIComponent(req.query.via)}`);

@@ -39,6 +39,32 @@ function csv(text) {
   const h = rows.shift(); return rows.filter(r => r.length === h.length).map(r => Object.fromEntries(h.map((k, i) => [k, r[i]])));
 }
 
+// Connecticut's Office of Policy and Management publishes every town's spending
+// by department and its pension plans (public domain, data.ct.gov). Files in
+// <dir>/../ctopm: e2qt-k238.json (spending), 73q3-sgr8.json (pensions).
+function connecticut(out, dir) {
+  const d = path.join(dir, '..', 'ctopm'); if (!fs.existsSync(path.join(d, 'e2qt-k238.json'))) return;
+  const up = (x) => String(x || '').toUpperCase().trim(), spend = {}, pen = {}, plan = {};
+  for (const r of J(path.join(d, 'e2qt-k238.json'))) {
+    const y = (spend[up(r.entity_name)] = spend[up(r.entity_name)] || {}), o = (y[r.year] = y[r.year] || { by: {}, total: 0 }), v = +r.total || 0;
+    if (r.function_description === 'Total Expenditures') o.total = v; else if (/ Total$/.test(r.function_description)) o.by[r.function_description.replace(/ Total$/, '')] = v;
+    else if (v && r.department_description !== r.function_description) (o.dept = o.dept || []).push([r.department_description, v]);
+  }
+  for (const r of J(path.join(d, '73q3-sgr8.json'))) (pen[up(r.entity_name)] = pen[up(r.entity_name)] || {}, pen[up(r.entity_name)][r.year] = pen[up(r.entity_name)][r.year] || []).push([r.c_2_plan_name, Math.round(+r.j_6_total_pension_liability || 0), Math.round(+r.j_8_plan_fiduciary_net || 0)]);
+  let n = 0;
+  for (const g of Object.keys(out)) if (g.startsWith('09')) for (const t of out[g]) {
+    if (t.kind === 'borough' || out[g].some(o => o !== t && o.name === t.name && o.kind === 'town' && t.kind === 'city')) continue; // the state lists towns, not boroughs inside them
+    const s = spend[up(t.name)]; if (!s) continue;
+    const y = Object.keys(s).filter(k => s[k].total > 0).sort().pop(); if (!y) continue;
+    const sum = Object.values(s[y].by).reduce((a, b) => a + b, 0);
+    if (Math.abs(sum - s[y].total) > Math.max(5000, s[y].total * 0.001)) { console.error('state parts do not add up: ' + t.name, sum, s[y].total); continue; }
+    t.state = { year: +y, total: s[y].total, by: s[y].by, dept: (s[y].dept || []).sort((a, b) => b[1] - a[1]) };
+    const p = pen[up(t.name)] && pen[up(t.name)][y]; if (p) t.state.pensions = p.filter(x => x[1] > 0);
+    n++;
+  }
+  console.log('Connecticut state figures added for ' + n + ' towns');
+}
+
 function main(dir, cogDir) {
   const { record } = require('./lib-cog')(cogDir);
   const N = J(path.join(NAT, 'counties.json')).counties;
@@ -69,11 +95,16 @@ function main(dir, cogDir) {
     const w = found[r.CENSUS_ID_GIDID] ? found[r.CENSUS_ID_GIDID].url : (web[r.CENSUS_ID_GIDID] || {}).u;
     const t = { name, kind, pop: e ? e.pop : null };
     if (w) t.web = w;
-    if (m) { t.spend = m.spend; t.revenue = m.revenue; t.debt = m.debt; t.schools = (m.fn.schools || 0); if (m.estimated >= 50) t.est = m.estimated; }
+    if (m) { t.spend = m.spend; t.revenue = m.revenue; t.debt = m.debt; t.schools = (m.fn.schools || 0); t.rev = m.rev; t.fn = m.fn; if (m.interest) t.interest = m.interest; if (m.estimated >= 50) t.est = m.estimated; }
     if (walk[g + name.toLowerCase()]) t.walk = walk[g + name.toLowerCase()];
     (out[g] = out[g] || []).push(t); n++;
   }
-  for (const a of Object.values(out)) a.sort((x, y) => (y.pop || 0) - (x.pop || 0) || x.name.localeCompare(y.name));
+  for (const a of Object.values(out)) {
+    a.sort((x, y) => (y.pop || 0) - (x.pop || 0) || x.name.localeCompare(y.name));
+    const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    for (const t of a) t.slug = slug(t.name) + (a.filter(o => slug(o.name) === slug(t.name)).length > 1 ? '-' + t.kind : '');
+  }
+  connecticut(out, dir);
   fs.writeFileSync(path.join(NAT, 'towns.json'), JSON.stringify({ generated: new Date().toISOString().slice(0, 10), money_year: 2022, pop_year: 2024,
     sources: [{ label: 'U.S. Census Bureau, 2022 list of governments', url: 'https://www.census.gov/data/datasets/2022/econ/gus/public-use-files.html' }, { label: '2024 population estimates', url: 'https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-cities-and-towns.html' }, { label: '2022 Census of Governments: Finance', url: 'https://www.census.gov/data/datasets/2022/econ/local/public-use-datasets.html' }], counties: out }, null, 1));
   console.log(`${n} cities and towns in ${Object.keys(out).length} counties; no population: ${noPop.join(', ') || 'none'}; no money record: ${noMoney}; with a website: ${Object.values(out).flat().filter(t => t.web).length}`);

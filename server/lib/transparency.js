@@ -311,41 +311,50 @@ function unreadBox(c) {
 
 const MARK = { yes: ['✓', 'Yes', 'var(--sourced)', 'var(--sourced-bg)'], partly: ['◐', 'Partly', 'var(--partial)', 'var(--partial-bg)'], no: ['✗', 'No', 'var(--dead)', 'var(--dead-bg)'] };
 
-function block(c) {
-  if (require('./nogov').none(c)) return ''; // no county government, so nothing to score
-  const { items, checked, state } = get(c);
+// The bars and the table, shared by county pages and town pages. `canAsk` is
+// the county (petition links beside unmet boxes) or null; `word` fits the
+// wording to the kind of government; `path` is the page a correction is about.
+function draw(items, { name, path, blank = 'Not checked yet.', canAsk = null, word = (x) => x }) {
   const n = { yes: 0, partly: 0, no: 0 }; for (const k of Object.keys(items)) if (n[items[k].v] !== undefined) n[items[k].v]++;
   const done = n.yes + n.partly + n.no, open = ITEMS.length - done;
   const cell = (k, label) => { const m = items[k] && MARK[items[k].v]; return `<span title="${esc(label)}" style="flex:1;height:12px;${m ? `background:${m[2]};opacity:${items[k].v === 'partly' ? 0.55 : items[k].v === 'no' ? 0.25 : 1}` : 'border:1px dashed var(--rule)'}"></span>`; };
   const seg = LEVELS.map(([lv, name]) => `<span style="display:flex;gap:2px;flex:${ITEMS.filter(i => i[3] === lv).length}" title="${esc(name)}">${ITEMS.filter(i => i[3] === lv).map(([k, label]) => cell(k, label)).join('')}</span>`).join('');
   const link = (o) => o.url ? ` <a href="${esc(o.page ? encOnce(o.url).split('#')[0] + '#page=' + o.page : o.url)}" rel="noopener" class="soft" style="font-size:12px">source</a>` : '';
-  const A = require('./asks'); const canAsk = A.deliverable(c);
-  const blank = unread(c) ? 'Not checked: we couldn’t read all of the county’s website.' : 'Not checked yet.';
+  const A = require('./asks'), c = canAsk;
   const row = ([k, label, what, , best]) => {
     const o = items[k], m = o && MARK[o.v];
     const ask = canAsk && (!o || o.v !== 'yes') ? A.askFor(k) : null;
-    return `<tr><td style="white-space:nowrap;vertical-align:top"><span aria-hidden="true" style="display:inline-block;width:1.4em;color:${m ? m[2] : 'var(--ink-soft)'}">${m ? m[0] : '–'}</span><b>${esc(label)}</b></td><td style="vertical-align:top">${m ? `<b style="color:${m[2]}">${m[1]}.</b> ${esc(o.note || '')}${link(o)}` : `<span class="soft">${blank}</span>`}<br><span class="soft" style="font-size:12.5px">The bar: ${esc(what)}${best ? ` Who meets it: <a href="${esc(best.url)}" rel="noopener">${esc(best.text)}</a>.` : ''}</span>${ask ? (() => { const s = require('./requests').status(c.geoid, ask.id); return s ? `<br><span style="font-size:12.5px">${s.answered_at ? '✓ Records request answered ' + esc(s.answered_at) : s.overdue ? 'Records request filed ' + esc(s.filed_at) + ', no answer reported here yet' : 'Records request filed ' + esc(s.filed_at) + ', due about ' + esc(s.due)} · <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/ask/${esc(ask.id)}/request">status</a></span>` : ''; })() : ''}${ask ? `<br><a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/ask/${esc(ask.id)}" style="font-size:13px;font-weight:600">Ask ${esc(c.name)} to post this — sign the petition →</a>` : ''}${!o || o.v !== 'yes' ? ` <a href="/us/feedback?kind=correction&from=${encodeURIComponent('/us/' + c.st.toLowerCase() + '/' + c.slug)}" class="soft" style="font-size:12px">Posted now? Show us</a>` : ''}</td></tr>`;
+    return `<tr><td style="white-space:nowrap;vertical-align:top"><span aria-hidden="true" style="display:inline-block;width:1.4em;color:${m ? m[2] : 'var(--ink-soft)'}">${m ? m[0] : '–'}</span><b>${esc(word(label))}</b></td><td style="vertical-align:top">${m ? `<b style="color:${m[2]}">${m[1]}.</b> ${esc(o.note || '')}${link(o)}` : `<span class="soft">${blank}</span>`}<br><span class="soft" style="font-size:12.5px">The bar: ${esc(word(what))}${best ? ` Who meets it: <a href="${esc(best.url)}" rel="noopener">${esc(best.text)}</a>.` : ''}</span>${ask ? (() => { const s = require('./requests').status(c.geoid, ask.id); return s ? `<br><span style="font-size:12.5px">${s.answered_at ? '✓ Records request answered ' + esc(s.answered_at) : s.overdue ? 'Records request filed ' + esc(s.filed_at) + ', no answer reported here yet' : 'Records request filed ' + esc(s.filed_at) + ', due about ' + esc(s.due)} · <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/ask/${esc(ask.id)}/request">status</a></span>` : ''; })() : ''}${ask ? `<br><a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/ask/${esc(ask.id)}" style="font-size:13px;font-weight:600">Ask ${esc(c.name)} to post this — sign the petition →</a>` : ''}${!o || o.v !== 'yes' ? ` <a href="/us/feedback?kind=correction&from=${encodeURIComponent(path)}" class="soft" style="font-size:12px">Posted now? Show us</a>` : ''}</td></tr>`;
   };
   const rows = LEVELS.map(([lv, name, sub], i) => `<tr><td colspan="2" style="padding-top:${i ? 12 : 4}px"><b>${i + 1}. ${esc(name)}</b> <span class="soft" style="font-size:12.5px">— ${esc(sub)}</span></td></tr>${ITEMS.filter(x => x[3] === lv).map(row).join('')}`).join('');
   const summary = done
     ? `${n.yes} of ${done} checked item${done === 1 ? '' : 's'} met${n.partly ? `, ${n.partly} partly` : ''}${n.no ? `, ${n.no} not met` : ''}.${open ? ` ${open} not checked yet.` : ''}`
-    : `Not checked yet for ${c.name}.`;
+    : `Not checked yet for ${name}.`;
+  return { summary, n, done, bars: `<div role="img" aria-label="${esc(summary)}" style="display:flex;gap:8px;max-width:520px;margin:6px 0 2px">${seg}</div>
+<div aria-hidden="true" class="soft" style="display:flex;gap:8px;max-width:520px;font-size:11px;margin-bottom:12px">${LEVELS.map(([lv, nm]) => `<span style="flex:${ITEMS.filter(i => i[3] === lv).length};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(nm)}</span>`).join('')}</div>`,
+    table: `<div style="overflow-x:auto;max-width:100%"><table class="plain"><tbody>${rows}</tbody></table></div>` };
+}
+
+function block(c) {
+  if (require('./nogov').none(c)) return ''; // no county government, so nothing to score
+  const { items, checked, state } = get(c);
+  const { summary, bars, table } = draw(items, { name: c.name, path: '/us/' + c.st.toLowerCase() + '/' + c.slug, canAsk: require('./asks').deliverable(c) ? c : null, blank: unread(c) ? 'Not checked: we couldn’t read all of the county’s website.' : 'Not checked yet.' });
+  const link = (o) => o.url ? ` <a href="${esc(o.page ? encOnce(o.url).split('#')[0] + '#page=' + o.page : o.url)}" rel="noopener" class="soft" style="font-size:12px">source</a>` : '';
   const sm = state && MARK[state.v];
   return `
 <section id="transparency">
 <h2>Transparency meter <span class="sub">— what ${esc(c.name)} puts online about its money and its work</span></h2>
 <p><b>${esc(summary)}</b> <span class="soft">A perfect score is all ${ITEMS.length}: every dollar traced to its receipt, and every meeting and vote on the record.</span></p>
-<div role="img" aria-label="${esc(summary)}" style="display:flex;gap:8px;max-width:520px;margin:6px 0 2px">${seg}</div>
-<div aria-hidden="true" class="soft" style="display:flex;gap:8px;max-width:520px;font-size:11px;margin-bottom:12px">${LEVELS.map(([lv, name]) => `<span style="flex:${ITEMS.filter(i => i[3] === lv).length};overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${esc(name)}</span>`).join('')}</div>
+${bars}
 ${unreadBox(c)}
 ${(() => { const t = timely(c, items); const camp = t && require('./asks').askFor('proposed'); return t && camp && require('./asks').deliverable(c) ? `<div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>Most timely right now:</b> ${esc(t)} <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/ask/${esc(camp.id)}">Ask ${esc(c.name)} to post it before the vote →</a></div>` : ''; })()}
 <p class="src" style="max-width:none">Work for ${esc(c.name)}? Most boxes turn green by posting documents the county already has. <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/officials">How to turn each box green →</a> · <a href="/us/${esc(c.st.toLowerCase())}/${esc(c.slug)}/flyer">Print a one-page flyer of this meter</a></p>
 <details><summary>See each item</summary>
-<div style="overflow-x:auto;max-width:100%"><table class="plain"><tbody>${rows}</tbody></table></div>
+${table}
 </details>
 ${state ? `<p style="margin-top:10px"><b>The state’s part:</b> ${sm ? `<span style="color:${sm[2]}">${sm[0]}</span> ` : ''}${esc(state.note)}${link(state)} <span class="soft" style="font-size:12.5px">(This is about the state, so it isn’t counted above.)</span></p>` : ''}
 <p class="src" style="max-width:none">Each item is a fact with a link, not a grade. “Not checked yet” never counts against a county. ${checked ? `County website checked ${esc(checked)}. ` : ''}A county that publishes something we missed can show us with the box below, and we’ll fix it. <a href="/us/transparency">How the meter works, and who sets each bar →</a></p>
 </section>`;
 }
 
-module.exports = { get, block, unread, unreadCount, ITEMS, LEVELS, HOW, inProgress };
+module.exports = { get, block, draw, unread, unreadCount, ITEMS, LEVELS, HOW, inProgress };

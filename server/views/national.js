@@ -341,7 +341,10 @@ function sitemapUrls() {
   const out = ['https://countycommons.us/us', 'https://countycommons.us/us/what-works', 'https://countycommons.us/us/transparency', 'https://countycommons.us/us/tour', 'https://countycommons.us/us/common-ground', 'https://countycommons.us/us/term-limits', 'https://countycommons.us/us/research/towns-without-government', 'https://countycommons.us/us/research/sales-tax-clawbacks', 'https://countycommons.us/us/research/arkansas-sales-tax-breaks', 'https://countycommons.us/us/research', 'https://countycommons.us/us/act', 'https://countycommons.us/us/how', 'https://countycommons.us/us/build', 'https://countycommons.us/us/copy', 'https://countycommons.us/us/license'];
   for (const st of Object.keys(N.byState)) {
     out.push(`https://countycommons.us/us/${st.toLowerCase()}`);
-    for (const c of N.byState[st]) out.push(`https://countycommons.us/us/${st.toLowerCase()}/${c.slug}`, `https://countycommons.us/us/${st.toLowerCase()}/${c.slug}/compare`);
+    for (const c of N.byState[st]) {
+      out.push(`https://countycommons.us/us/${st.toLowerCase()}/${c.slug}`, `https://countycommons.us/us/${st.toLowerCase()}/${c.slug}/compare`);
+      const ng = require('../lib/nogov'); if (ng.none(c)) for (const t of ng.towns(c)) out.push(`https://countycommons.us/us/${st.toLowerCase()}/${c.slug}/town/${t.slug}`);
+    }
   }
   return out;
 }

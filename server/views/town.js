@@ -1,0 +1,81 @@
+// One city or town inside a county that has no county government of its own
+// (config/no-county.json): /us/<st>/<county>/town/<slug>. What it takes in,
+// spends and owes (Census of Governments; the state's own figures where a
+// state publishes them), the 30-question meter, and petitions to its board.
+// Website checks live in data/national/town-checks.json, keyed
+// "<county geoid>:<town slug>", same shape and rules as the county checks.
+const { esc } = require('../lib/corpus');
+const { read } = require('../lib/national-local');
+const NG = require('../lib/nogov');
+const TR = require('../lib/transparency');
+
+const big = (x) => x >= 1e9 ? '$' + (x / 1e9).toFixed(2) + ' billion' : x >= 1e6 ? '$' + (x / 1e6).toFixed(1) + ' million' : '$' + Math.round(x).toLocaleString('en-US');
+const num = (x) => Math.round(x).toLocaleString('en-US');
+const REV = { property: 'Property tax', sales: 'Sales and similar taxes', other_tax: 'Other taxes', charges: 'Fees and charges', misc: 'Interest and other income', federal: 'Federal grants', state: 'State aid', local: 'From other local governments' };
+const FN = { schools: 'Schools', police: 'Police', fire: 'Fire', roads: 'Roads and streets', parks: 'Parks', libraries: 'Libraries', health: 'Health', hospitals: 'Hospitals', welfare: 'Help for people in need', trash: 'Trash', sewer: 'Sewer', housing: 'Housing', courts: 'Courts', jail: 'Jail', admin: 'Running the government', utilities: 'Water, power and other utilities', other: 'Everything else' };
+const OPM = { spend: 'https://data.ct.gov/d/e2qt-k238', pen: 'https://data.ct.gov/d/73q3-sgr8' };
+const isCt = (g) => g.startsWith('09');
+
+const word = (kind) => (s) => String(s).replace(/county official/g, kind + ' official').replace(/county job/g, kind + ' job').replace(/on county credit/g, `on ${kind} credit`).replace(/the county/g, `the ${kind}`);
+const govName = (t) => `the ${t.kind[0].toUpperCase() + t.kind.slice(1)} of ${t.name}`;
+
+function find(c, slug) { return NG.towns(c).find(t => t.slug === slug) || null; }
+
+// Answers for one town: the website check, plus what a state file proves.
+function get(c, t) {
+  const k = ((read('town-checks.json') || {}).towns || {})[c.geoid + ':' + t.slug];
+  const items = { ...((k && k.items) || {}) };
+  if (t.state && !items.actual) items.actual = { v: 'partly', note: `The state publishes what the town spent in fiscal ${t.state.year}, department by department: ${big(t.state.total)} in all. It is the state’s compiled file, not the town’s own year-end report.`, url: OPM.spend };
+  if (t.state && t.state.pensions && t.state.pensions.length && !items.pensions) { const [l, a] = t.state.pensions.reduce((s, p) => [s[0] + p[1], s[1] + p[2]], [0, 0]); items.pensions = { v: 'partly', note: `The state lists ${t.state.pensions.length === 1 ? 'the town’s own pension plan' : `the town’s ${t.state.pensions.length} pension plans`} for fiscal ${t.state.year}: ${big(l)} promised and ${big(a)} set aside. We haven’t found a newer schedule yet.`, url: OPM.pen }; }
+  if (!Object.keys(items).length) return null;
+  return { items, checked: k && k.checked };
+}
+function score(c, t) { const g = get(c, t); if (!g || !g.checked) return null; const v = Object.values(g.items).map(x => x.v); return { yes: v.filter(x => x === 'yes').length, done: v.length, checked: g.checked }; }
+
+function table(rows, head) { return `<div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>${head}</th><th class="num">Amount</th><th class="num">Share</th></tr></thead><tbody>${rows.map(([l, v, tot]) => `<tr><td>${esc(l)}</td><td class="num">$${num(v)}</td><td class="num">${tot ? (v / tot * 100 < 0.5 ? 'under 1' : Math.round(v / tot * 100)) + '%' : ''}</td></tr>`).join('')}</tbody></table></div>`; }
+
+function townPage(st, countySlug, slug) {
+  const nv = require('./national');
+  const c = nv.countyRec(st, countySlug); if (!c || !NG.none(c)) return null;
+  const all = NG.towns(c), t = all.find(x => x.slug === slug); if (!t) return null;
+  const base = `/us/${c.st.toLowerCase()}/${c.slug}`, here = `${base}/town/${t.slug}`;
+  const T = read('towns.json') || {}, yr = T.money_year;
+  const W = word(t.kind), g = get(c, t), M = TR.draw(g ? g.items : {}, { name: t.name, path: here, word: W });
+  const sec = [];
+  const per = (x) => t.pop ? `$${num(x / t.pop)} a person` : '';
+  sec.push(`<p><a href="${base}">← ${esc(c.name)}, ${esc(c.st)}</a></p>
+<h1>${esc(t.name)}, ${esc(c.st)}</h1>
+<p class="lead">${esc(govName(t)[0].toUpperCase() + govName(t).slice(1))} is ${t.kind === 'borough' ? 'a small government inside a town' : 'the local government here'}. ${esc(c.name)} has no county government, so ${t.kind === 'borough' ? 'the town and the borough do' : `the ${t.kind} does`} the local work.${t.pop ? ` About ${num(t.pop)} people live here (2024 estimate).` : ''}</p>
+<p>${t.web ? `<a href="${esc(t.web)}" rel="noopener"><b>Open the ${esc(t.kind)}’s own website</b></a> · ` : 'We don’t have a working website for it yet. · '}<a href="${base}/write?kind=petition&amp;to=city&amp;town=${encodeURIComponent(t.name)}"><b>Start a petition to ${esc(govName(t))}</b></a>${t.walk ? ` · <a href="${esc(t.walk)}"><b>Walk its budget line by line</b></a>` : ''}</p>`);
+  // Money
+  if (t.spend) {
+    const rev = Object.entries(t.rev || {}).filter(([k, v]) => REV[k] && v > 0).sort((a, b) => b[1] - a[1]);
+    const fn = Object.entries(t.fn || {}).filter(([k, v]) => FN[k] && v > 0).sort((a, b) => (a[0] === 'other') - (b[0] === 'other') || b[1] - a[1]);
+    const rest = t.spend - fn.reduce((s, x) => s + x[1], 0) - (t.interest || 0);
+    const rows = fn.map(([k, v]) => [FN[k], v, t.spend]); if (t.interest) rows.push(['Interest on debt', t.interest, t.spend]); if (rest > 0) rows.push(['Payments to other governments', rest, t.spend]);
+    sec.push(`<section id="money"><h2>What it takes in, spends and owes <span class="sub">— ${yr}, the newest year the Census Bureau has for every government</span></h2>
+<p>It spent <b>${big(t.spend)}</b>${t.pop ? ` (about ${per(t.spend)})` : ''} and owed <b>${t.debt ? big(t.debt) : 'nothing'}</b>${t.debt && t.pop ? ` (about ${per(t.debt)})` : ''}.${t.fn && !t.fn.schools ? ' Schools here are run by a separate district, or weren’t reported with the ' + esc(t.kind) + ', so they aren’t in these figures.' : ''}</p>
+<h3>Where the money went</h3>${table(rows, 'Purpose')}
+${rev.length ? `<h3>Where the money came from</h3>${table(rev.map(([k, v]) => [REV[k], v, t.revenue]), 'Source')}${t.rev.utility ? `<p class="src">Customers also paid $${num(t.rev.utility)} for utility service, which the Census Bureau counts apart.</p>` : ''}` : ''}
+<p class="src" style="max-width:none">${t.est ? `The Census Bureau estimated ${t.est}% of these figures because the government didn’t report them. ` : ''}Spending includes big building projects, so one year can look unusual. Source: <a href="https://www.census.gov/data/datasets/2022/econ/local/public-use-datasets.html" rel="noopener">2022 Census of Governments: Finance</a>.</p></section>`);
+  }
+  if (t.state) {
+    const s = t.state, by = Object.entries(s.by).filter(x => x[1] > 0).sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]);
+    sec.push(`<section id="state-figures"><h2>What the state says it spent <span class="sub">— fiscal ${s.year}, by department</span></h2>
+<p>Connecticut collects every town’s spending in the same categories. For fiscal ${s.year} it lists <b>${big(s.total)}</b>. The Census figures above count some things differently, so the totals won’t match.</p>
+${table(by.map(([k, v]) => [k, v, s.total]), 'Function')}
+${s.dept.length ? `<details><summary>See the departments</summary>${table(s.dept.map(([k, v]) => [k, v, s.total]), 'Department')}</details>` : ''}
+${s.pensions && s.pensions.length ? `<h3>Pension plans the ${esc(t.kind)} runs</h3><div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>Plan</th><th class="num">Promised</th><th class="num">Set aside</th><th class="num">Funded</th></tr></thead><tbody>${s.pensions.map(([n, l, a]) => `<tr><td>${esc(n)}</td><td class="num">$${num(l)}</td><td class="num">$${num(a)}</td><td class="num">${Math.round(a / l * 100)}%</td></tr>`).join('')}</tbody></table></div>` : ''}
+<p class="src" style="max-width:none">Source: Connecticut Office of Policy and Management, <a href="${OPM.spend}" rel="noopener">spending by department</a>${s.pensions && s.pensions.length ? ` and <a href="${OPM.pen}" rel="noopener">pension plans</a>` : ''}.</p></section>`);
+  }
+  sec.push(`<section id="transparency"><h2>Transparency meter <span class="sub">— what ${esc(t.name)} puts online about its money and its work</span></h2>
+<p><b>${esc(M.summary)}</b> <span class="soft">A perfect score is all ${TR.ITEMS.length}: every dollar traced to its receipt, and every meeting and vote on the record.</span></p>
+${M.bars}
+<details${M.done ? '' : ' open'}><summary>See each item</summary>${M.table}</details>
+<p class="src" style="max-width:none">Each item is a fact with a link, not a grade. “Not checked yet” never counts against a ${esc(t.kind)}. ${g && g.checked ? `Website checked ${esc(g.checked)}. ` : ''}<a href="/us/transparency">How the meter works</a></p></section>`);
+  const i = all.indexOf(t), near = all.slice(Math.max(0, i - 3), i + 4).filter(x => x !== t);
+  if (near.length) sec.push(`<section><h2>Others in ${esc(c.name)}</h2><p>${near.map(x => `<a href="${base}/town/${x.slug}">${esc(x.name)}</a>`).join(' · ')} · <a href="${base}#towns">all ${all.length}</a></p></section>`);
+  return nv.page({ title: `${t.name}, ${c.st}: ${t.kind} budget, debt and what it posts online · County Commons`, description: `What the ${t.kind} of ${t.name} takes in, spends and owes, what it puts online, and how to petition it.`, canonical: 'https://countycommons.us' + here, body: sec.join('\n') });
+}
+
+module.exports = { townPage, find, get, score };
