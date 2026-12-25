@@ -97,6 +97,28 @@ function massachusetts(out, dir) {
   console.log('Massachusetts state figures added for ' + n + ' towns' + (miss.length ? '; missing: ' + miss.join(', ') : ''));
 }
 
+// Rhode Island: audited spending by department and money in by source, from the
+// state's Municipal Transparency Portal file (summed to rimf/ri.json).
+function rhodeisland(out, dir) {
+  const f = path.join(dir, '..', 'rimf', 'ri.json'); if (!fs.existsSync(f)) return;
+  const R = J(f);
+  // Years we don't use, and why: checked by hand against the state's file.
+  const SKIP = { 'South Kingstown': [2024, 'The state’s file lists almost every 2024 line for this town twice, so we show 2023.'], Tiverton: [2024, 'The state’s file has no 2024 amounts for this town, so we show 2023.'] };
+  const NAME = { Education: 'Schools (what the PLACE paid in)', OPEB: 'Health care for retired workers', 'Parks and Rec': 'Parks and recreation', 'Public Safety - Other': 'Other public safety', 'Police Department': 'Police', 'Fire Department': 'Fire', 'Centralized Information Technology': 'Computers and technology', 'Centralized Dispatch': 'Emergency dispatch', 'General Government': 'General government', 'Debt Service': 'Debt payments', 'Public Works': 'Public works', 'Social Services': 'Social services' };
+  let n = 0; const miss = [];
+  for (const g of Object.keys(out)) if (g.startsWith('44')) for (const t of out[g]) {
+    const ys = R[t.name]; if (!ys) { miss.push(t.name); continue; }
+    const sk = SKIP[t.name], y = Object.keys(ys).map(Number).filter(v => ys[v].total > 0 && !(sk && sk[0] === v)).sort((a, b) => b - a)[0], x = ys[y];
+    const past = [1, 2, 3, 4].map(d => y - d).filter(v => ys[v] && ys[v].total > 0).map(v => [v, ys[v].total]);
+    const sch = (R[t.name + ' school district'] || {})[y];
+    t.state = { year: y, total: x.total, by: Object.fromEntries(Object.entries(x.by).filter(e => e[1] > 0).map(([k, v]) => [(NAME[k] || k).replace('PLACE', t.kind), v])), dept: [], past, in: x.in, levy: x.levy };
+    if (sch && sch.total > 0) t.state.school = sch.total;
+    if (sk) t.state.why = sk[1];
+    n++;
+  }
+  console.log('Rhode Island state figures added for ' + n + ' towns' + (miss.length ? '; missing: ' + miss.join(', ') : ''));
+}
+
 function main(dir, cogDir) {
   const { record } = require('./lib-cog')(cogDir);
   const N = J(path.join(NAT, 'counties.json')).counties;
@@ -138,6 +160,7 @@ function main(dir, cogDir) {
   }
   connecticut(out, dir);
   massachusetts(out, dir);
+  rhodeisland(out, dir);
   fs.writeFileSync(path.join(NAT, 'towns.json'), JSON.stringify({ generated: new Date().toISOString().slice(0, 10), money_year: 2022, pop_year: 2024,
     sources: [{ label: 'U.S. Census Bureau, 2022 list of governments', url: 'https://www.census.gov/data/datasets/2022/econ/gus/public-use-files.html' }, { label: '2024 population estimates', url: 'https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-cities-and-towns.html' }, { label: '2022 Census of Governments: Finance', url: 'https://www.census.gov/data/datasets/2022/econ/local/public-use-datasets.html' }], counties: out }, null, 1));
   console.log(`${n} cities and towns in ${Object.keys(out).length} counties; no population: ${noPop.join(', ') || 'none'}; no money record: ${noMoney}; with a website: ${Object.values(out).flat().filter(t => t.web).length}`);
