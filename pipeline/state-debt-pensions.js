@@ -1302,7 +1302,7 @@ function southCarolina() {
     } else missing.push(c.name);
     if (r.debt) { // a zero total is left out: the table does not say whether it means no debt or no report
       const p = [[r.go, 'general obligation debt'], [r.revd, 'revenue debt']].filter((x) => x[0]);
-      o.debt = { v: 'partly', source: 'sc_state', url: `${TR}#page=${r.dpage}`, note: `The State Treasurer's report shows the county owed ${money(r.debt)} on June 30, 2025${p.length > 1 ? `: ${money(p[0][0])} in ${p[0][1]} and ${money(p[1][0])} in ${p[1][1]}` : `, all of it ${p[0][1]}`}. It gives totals only, not each bond, who holds it or the yearly payments.` };
+      o.debt = { v: 'partly', source: 'sc_state', url: `${TR}#page=${r.dpage}`, note: `The State Treasurer's report shows the county owed ${money(r.debt)} on June 30, 2025${p.length > 1 ? `: ${money(p[0][0])} in ${p[0][1]} and ${money(p[1][0])} in ${p[1][1]}` : `, all of it ${p[0][1]}`}. It gives totals only, not each bond, who holds it or the yearly payments. The report is built from what local governments send in, so it can miss some debt.` };
     }
     if (Object.keys(o).length) out[c.geoid] = o;
   }
