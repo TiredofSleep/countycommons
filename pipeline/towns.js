@@ -78,6 +78,25 @@ function connecticut(out, dir) {
   console.log('Connecticut state figures added for ' + n + ' towns; adopted budgets for ' + nb + (odd.length ? '; parts do not add up, left out: ' + odd.join('; ') : ''));
 }
 
+// The Massachusetts Division of Local Services publishes every city and town's
+// year-end general fund spending by purpose (Schedule A). Files in
+// <dir>/../madls: ma25.json (fiscal 2025 by purpose), tot.json (yearly totals).
+function massachusetts(out, dir) {
+  const d = path.join(dir, '..', 'madls'); if (!fs.existsSync(path.join(d, 'ma25.json'))) return;
+  const key = (x) => String(x || '').toLowerCase().replace(/[^a-z]/g, ''), by = {}, tot = {};
+  for (const [k, v] of Object.entries(J(path.join(d, 'ma25.json')))) by[key(k)] = v;
+  for (const [k, v] of Object.entries(J(path.join(d, 'tot.json')))) tot[key(k)] = v;
+  const NAME = { 'Fixed Costs': 'Fixed costs, such as health insurance and pensions', 'Intergov Assessments': 'Charges from the state and regional agencies', 'Other Expenditures': 'Other', 'Culture and Recreation': 'Culture and recreation', 'General Government': 'General government', 'Public Safety': 'Public safety', 'Public Works': 'Public works', 'Human Services': 'Human services', 'Debt Service': 'Debt payments' };
+  let n = 0; const miss = [];
+  for (const g of Object.keys(out)) if (g.startsWith('25')) for (const t of out[g]) {
+    const r = (by[key(t.name)] || {})['2025']; if (!r) { miss.push(t.name); continue; }
+    const past = Object.entries(tot[key(t.name)] || {}).filter(([y]) => +y < 2025).map(([y, v]) => [+y, v]).sort((a, b) => b[0] - a[0]);
+    t.state = { year: 2025, total: r.total, by: Object.fromEntries(Object.entries(r.by).filter(x => x[1] > 0).map(([k, v]) => [NAME[k] || k, v])), dept: [], past };
+    n++;
+  }
+  console.log('Massachusetts state figures added for ' + n + ' towns' + (miss.length ? '; missing: ' + miss.join(', ') : ''));
+}
+
 function main(dir, cogDir) {
   const { record } = require('./lib-cog')(cogDir);
   const N = J(path.join(NAT, 'counties.json')).counties;
@@ -118,6 +137,7 @@ function main(dir, cogDir) {
     for (const t of a) t.slug = slug(t.name) + (a.filter(o => slug(o.name) === slug(t.name)).length > 1 ? '-' + t.kind : '');
   }
   connecticut(out, dir);
+  massachusetts(out, dir);
   fs.writeFileSync(path.join(NAT, 'towns.json'), JSON.stringify({ generated: new Date().toISOString().slice(0, 10), money_year: 2022, pop_year: 2024,
     sources: [{ label: 'U.S. Census Bureau, 2022 list of governments', url: 'https://www.census.gov/data/datasets/2022/econ/gus/public-use-files.html' }, { label: '2024 population estimates', url: 'https://www.census.gov/data/datasets/time-series/demo/popest/2020s-total-cities-and-towns.html' }, { label: '2022 Census of Governments: Finance', url: 'https://www.census.gov/data/datasets/2022/econ/local/public-use-datasets.html' }], counties: out }, null, 1));
   console.log(`${n} cities and towns in ${Object.keys(out).length} counties; no population: ${noPop.join(', ') || 'none'}; no money record: ${noMoney}; with a website: ${Object.values(out).flat().filter(t => t.web).length}`);

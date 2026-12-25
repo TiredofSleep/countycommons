@@ -13,6 +13,7 @@ const big = (x) => x >= 1e9 ? '$' + (x / 1e9).toFixed(2) + ' billion' : x >= 1e6
 const num = (x) => Math.round(x).toLocaleString('en-US');
 const REV = { property: 'Property tax', sales: 'Sales and similar taxes', other_tax: 'Other taxes', charges: 'Fees and charges', misc: 'Interest and other income', federal: 'Federal grants', state: 'State aid', local: 'From other local governments' };
 const FN = { schools: 'Schools', police: 'Police', fire: 'Fire', roads: 'Roads and streets', parks: 'Parks', libraries: 'Libraries', health: 'Health', hospitals: 'Hospitals', welfare: 'Help for people in need', trash: 'Trash', sewer: 'Sewer', housing: 'Housing', courts: 'Courts', jail: 'Jail', admin: 'Running the government', utilities: 'Water, power and other utilities', other: 'Everything else' };
+const DLS = 'https://dlsgateway.dor.state.ma.us/reports/rdPage.aspx?rdReport=ScheduleA.GeneralFund';
 const OPM = { spend: 'https://data.ct.gov/d/e2qt-k238', pen: 'https://data.ct.gov/d/73q3-sgr8', bud: 'https://data.ct.gov/d/pcg4-s5rc' };
 const day = (d) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { timeZone: 'UTC', month: 'long', day: 'numeric', year: 'numeric' });
 const isCt = (g) => g.startsWith('09');
@@ -30,9 +31,10 @@ function unread(c, t) { return ((read('town-checks.json') || {}).unread || {})[c
 function get(c, t) {
   const k = ((read('town-checks.json') || {}).towns || {})[c.geoid + ':' + t.slug];
   const items = { ...((k && k.items) || {}) };
-  if (t.state && !items.actual) items.actual = { v: 'partly', note: `The state publishes what the town spent in fiscal ${t.state.year}, department by department: ${big(t.state.total)} in all. It is the state’s compiled file, not the town’s own year-end report.`, url: OPM.spend };
+  const ma = c.geoid.startsWith('25'), stateUrl = ma ? DLS : OPM.spend;
+  if (t.state && !items.actual) items.actual = { v: 'partly', note: `The state publishes what the ${t.kind} spent in fiscal ${t.state.year}, ${ma ? 'purpose by purpose' : 'department by department'}: ${big(t.state.total)}${ma ? ' from its general fund' : ' in all'}. It is the state’s compiled file, not the ${t.kind}’s own year-end report.`, url: stateUrl };
   if (t.state && t.state.pensions && t.state.pensions.length && !items.pensions) { const [l, a] = t.state.pensions.reduce((s, p) => [s[0] + p[1], s[1] + p[2]], [0, 0]); items.pensions = { v: 'partly', note: `The state lists ${t.state.pensions.length === 1 ? 'the town’s own pension plan' : `the town’s ${t.state.pensions.length} pension plans`} for fiscal ${t.state.year}: ${big(l)} promised and ${big(a)} set aside. We haven’t found a newer schedule yet.`, url: OPM.pen }; }
-  if (t.state && !items.open_data) items.open_data = { v: 'yes', note: `The state posts what every Connecticut town spent, department by department, as a file anyone can download. ${t.name} is in it for fiscal ${t.state.year}.`, url: OPM.spend };
+  if (t.state && !items.open_data) items.open_data = { v: 'yes', note: `The state posts what every ${ma ? 'Massachusetts' : 'Connecticut'} city and town spent, ${ma ? 'purpose by purpose' : 'department by department'}, as a file anyone can download. ${t.name} is in it for fiscal ${t.state.year}.`, url: stateUrl };
   if (t.budget && t.budget.past.length >= 4 && !items.history) items.history = { v: 'partly', note: `The state lists the ${t.kind}’s adopted budget totals for fiscal ${t.budget.past[t.budget.past.length - 1][0]} through ${t.budget.year}. Those are totals, not full budgets, and not lists of payments.`, url: OPM.bud };
   if (!Object.keys(items).length) return null;
   return { items, checked: k && k.checked };
@@ -95,13 +97,14 @@ ${peers(c, t)}
 <p class="src" style="max-width:none">${t.est ? `The Census Bureau estimated ${t.est}% of these figures because the government didn’t report them. ` : ''}Spending includes big building projects, so one year can look unusual. Source: <a href="https://www.census.gov/data/datasets/2022/econ/local/public-use-datasets.html" rel="noopener">2022 Census of Governments: Finance</a>.</p></section>`);
   }
   if (t.state) {
-    const s = t.state, by = Object.entries(s.by).filter(x => x[1] > 0).sort((a, b) => (a[0] === 'Other') - (b[0] === 'Other') || b[1] - a[1]);
-    sec.push(`<section id="state-figures"><h2>What the state says it spent <span class="sub">— fiscal ${s.year}, by department</span></h2>
-<p>Connecticut collects every town’s spending in the same categories. For fiscal ${s.year} it lists <b>${big(s.total)}</b>. The Census figures above count some things differently, so the totals won’t match.</p>
-${table(by.map(([k, v]) => [k, v, s.total]), 'Function')}
+    const s = t.state, ma = c.geoid.startsWith('25'), by = Object.entries(s.by).filter(x => x[1] > 0).sort((a, b) => /^Other/.test(a[0]) - /^Other/.test(b[0]) || b[1] - a[1]);
+    sec.push(`<section id="state-figures"><h2>What the state says it spent <span class="sub">— fiscal ${s.year}, by ${ma ? 'purpose' : 'department'}</span></h2>
+<p>${ma ? `Massachusetts collects every city and town’s year-end spending in the same categories. For fiscal ${s.year}, July ${s.year - 1} to June ${s.year}, it lists <b>${big(s.total)}</b> from the general fund. Water, sewer and grant money is often in other funds, so it isn’t all here.` : `Connecticut collects every town’s spending in the same categories. For fiscal ${s.year} it lists <b>${big(s.total)}</b>.`} The Census figures above count some things differently, so the totals won’t match.</p>
+${table(by.map(([k, v]) => [k, v, s.total]), 'Purpose')}
+${s.past && s.past.length ? `<p class="src" style="max-width:none">Earlier totals: ${s.past.map(([y, v]) => `${y}, ${big(v)}`).join(' · ')}.</p>` : ''}
 ${s.dept.length ? `<details><summary>See the departments</summary>${table(s.dept.map(([k, v]) => [k, v, s.total]), 'Department')}</details>` : ''}
 ${s.pensions && s.pensions.length ? `<h3>Pension plans the ${esc(t.kind)} runs</h3><div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>Plan</th><th class="num">Promised</th><th class="num">Set aside</th><th class="num">Funded</th></tr></thead><tbody>${s.pensions.map(([n, l, a]) => `<tr><td>${esc(n)}</td><td class="num">$${num(l)}</td><td class="num">$${num(a)}</td><td class="num">${Math.round(a / l * 100)}%</td></tr>`).join('')}</tbody></table></div>` : ''}
-<p class="src" style="max-width:none">Source: Connecticut Office of Policy and Management, <a href="${OPM.spend}" rel="noopener">spending by department</a>${s.pensions && s.pensions.length ? ` and <a href="${OPM.pen}" rel="noopener">pension plans</a>` : ''}.</p></section>`);
+<p class="src" style="max-width:none">Source: ${ma ? `Massachusetts Division of Local Services, <a href="${DLS}" rel="noopener">general fund spending by purpose</a>` : `Connecticut Office of Policy and Management, <a href="${OPM.spend}" rel="noopener">spending by department</a>`}${s.pensions && s.pensions.length ? ` and <a href="${OPM.pen}" rel="noopener">pension plans</a>` : ''}.</p></section>`);
   }
   sec.push(`<section id="transparency"><h2>Transparency meter <span class="sub">— what ${esc(t.name)} puts online about its money and its work</span></h2>
 <p><b>${esc(M.summary)}</b> <span class="soft">A perfect score is all ${TR.ITEMS.length}: every dollar traced to its receipt, and every meeting and vote on the record.</span></p>
