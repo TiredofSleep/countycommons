@@ -163,7 +163,7 @@ function kentucky(out) {
       const orig = dd.reduce((s, r) => s + n(r.Budget_Original), 0);
       // Say what was left out, so the figure can be matched to the county's own budget total.
       const held = (D.get(num) || []).filter((r) => /^92/.test(r.Code_MajorObject)).reduce((s, r) => s + n(r.Budget_Original), 0);
-      const heldNote = held >= 50000 ? ` That first figure leaves out ${big(held)} set aside in reserve lines, to be moved later if needed.` : '';
+      const heldNote = held >= 50000 ? ` These figures leave out money held in reserve lines, which started the year at ${big(held)}.` : '';
       const spent = dd.reduce((s, r) => s + n(r.Claims_Allowed), 0);
       const q = quarter(dd);
       const lines = dd.length.toLocaleString('en-US');
