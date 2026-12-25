@@ -148,7 +148,7 @@ function main(dir, cogDir) {
     const m = record(g.slice(0, 2) + r.UNIT_TYPE[0] + g.slice(2) + r.CENSUS_ID_PID6); if (!m) noMoney++; // the finance file's id: state, type, county, unit
     const w = found[r.CENSUS_ID_GIDID] ? found[r.CENSUS_ID_GIDID].url : (web[r.CENSUS_ID_GIDID] || {}).u;
     const t = { name, kind, pop: e ? e.pop : null };
-    if (w) t.web = w;
+    if (w) t.web = w; // out-of-date Census addresses are corrected below, once the page address is known
     if (m) { t.spend = m.spend; t.revenue = m.revenue; t.debt = m.debt; t.schools = (m.fn.schools || 0); t.rev = m.rev; t.fn = m.fn; if (m.interest) t.interest = m.interest; if (m.estimated >= 50) t.est = m.estimated; }
     if (walk[g + name.toLowerCase()]) t.walk = walk[g + name.toLowerCase()];
     (out[g] = out[g] || []).push(t); n++;
@@ -157,6 +157,7 @@ function main(dir, cogDir) {
     a.sort((x, y) => (y.pop || 0) - (x.pop || 0) || x.name.localeCompare(y.name));
     const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     for (const t of a) t.slug = slug(t.name) + (a.filter(o => slug(o.name) === slug(t.name)).length > 1 ? '-' + t.kind : '');
+    const FIX = J(path.join(ROOT, 'config', 'town-web-fixes.json')).web; for (const t of a) if (FIX[g + ':' + t.slug]) t.web = FIX[g + ':' + t.slug];
   }
   connecticut(out, dir);
   massachusetts(out, dir);
