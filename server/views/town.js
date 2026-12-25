@@ -32,6 +32,25 @@ function get(c, t) {
 }
 function score(c, t) { const g = get(c, t); if (!g || !g.checked) return null; const v = Object.values(g.items).map(x => x.v); return { yes: v.filter(x => x === 'yes').length, done: v.length, checked: g.checked }; }
 
+// Beside towns of a like size in the same state that sent the Census their own
+// figures. Schools, utilities and hospitals come out first, because some towns
+// run them and some don't; so do payments to other governments, which are mostly
+// what a town pays its regional school district.
+const core = (t) => Object.entries(t.fn || {}).reduce((s, [k, v]) => s + (['schools', 'utilities', 'hospitals'].includes(k) ? 0 : v), 0) + (t.interest || 0);
+const reported = (t) => t.kind !== 'borough' && t.pop && t.spend && (t.est || 0) < 50 && (t.rev || {}).property > 0 && core(t) > 0;
+function peers(c, t) {
+  if (!reported(t)) return '';
+  const T = (read('towns.json') || {}).counties || {}, list = [];
+  for (const g in T) if (g.slice(0, 2) === c.geoid.slice(0, 2)) for (const x of T[g]) if (!(g === c.geoid && x.slug === t.slug) && reported(x) && x.pop >= t.pop / 2 && x.pop <= t.pop * 2) list.push(x);
+  if (list.length < 8) return '';
+  const mid = (f) => { const a = list.map(f).sort((x, y) => x - y), m = a.length >> 1; return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2; };
+  const rows = [['Everyday spending (not schools, utilities or hospitals)', x => core(x) / x.pop], ['Property tax collected', x => x.rev.property / x.pop], ['Debt owed', x => (x.debt || 0) / x.pop]];
+  return `<h3>Beside places its size</h3>
+<p>These are dollars per person, next to the middle of ${list.length} other ${esc(require('./national').stateName(c.st))} places with ${num(t.pop / 2)} to ${num(t.pop * 2)} people. Half are above the middle and half are below.</p>
+<div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>Per person</th><th class="num">${esc(t.name)}</th><th class="num">Middle place</th></tr></thead><tbody>${rows.map(([l, f]) => `<tr><td>${esc(l)}</td><td class="num">$${num(f(t))}</td><td class="num">$${num(mid(f))}</td></tr>`).join('')}</tbody></table></div>
+<p class="src" style="max-width:none">A higher or lower number isn’t good or bad by itself. A place with more jobs, visitors or older pipes can spend more for each resident. Payments to other governments, such as a regional school district, are left out too. Only places that sent the Census Bureau their own figures are counted.</p>`;
+}
+
 function table(rows, head) { return `<div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>${head}</th><th class="num">Amount</th><th class="num">Share</th></tr></thead><tbody>${rows.map(([l, v, tot]) => `<tr><td>${esc(l)}</td><td class="num">$${num(v)}</td><td class="num">${tot ? (v / tot * 100 < 0.5 ? 'under 1' : Math.round(v / tot * 100)) + '%' : ''}</td></tr>`).join('')}</tbody></table></div>`; }
 
 function townPage(st, countySlug, slug) {
@@ -52,11 +71,12 @@ function townPage(st, countySlug, slug) {
     const rev = Object.entries(t.rev || {}).filter(([k, v]) => REV[k] && v > 0).sort((a, b) => b[1] - a[1]);
     const fn = Object.entries(t.fn || {}).filter(([k, v]) => FN[k] && v > 0).sort((a, b) => (a[0] === 'other') - (b[0] === 'other') || b[1] - a[1]);
     const rest = t.spend - fn.reduce((s, x) => s + x[1], 0) - (t.interest || 0);
-    const rows = fn.map(([k, v]) => [FN[k], v, t.spend]); if (t.interest) rows.push(['Interest on debt', t.interest, t.spend]); if (rest > 0) rows.push(['Payments to other governments', rest, t.spend]);
+    const rows = fn.map(([k, v]) => [FN[k], v, t.spend]); if (t.interest) rows.push(['Interest on debt', t.interest, t.spend]); if (rest > 0) rows.push(['Payments to other governments, such as a regional school district', rest, t.spend]);
     sec.push(`<section id="money"><h2>What it takes in, spends and owes <span class="sub">— ${yr}, the newest year the Census Bureau has for every government</span></h2>
 <p>It spent <b>${big(t.spend)}</b>${t.pop ? ` (about ${per(t.spend)})` : ''} and owed <b>${t.debt ? big(t.debt) : 'nothing'}</b>${t.debt && t.pop ? ` (about ${per(t.debt)})` : ''}.${t.fn && !t.fn.schools ? ' Schools here are run by a separate district, or weren’t reported with the ' + esc(t.kind) + ', so they aren’t in these figures.' : ''}</p>
 <h3>Where the money went</h3>${table(rows, 'Purpose')}
 ${rev.length ? `<h3>Where the money came from</h3>${table(rev.map(([k, v]) => [REV[k], v, t.revenue]), 'Source')}${t.rev.utility ? `<p class="src">Customers also paid $${num(t.rev.utility)} for utility service, which the Census Bureau counts apart.</p>` : ''}` : ''}
+${peers(c, t)}
 <p class="src" style="max-width:none">${t.est ? `The Census Bureau estimated ${t.est}% of these figures because the government didn’t report them. ` : ''}Spending includes big building projects, so one year can look unusual. Source: <a href="https://www.census.gov/data/datasets/2022/econ/local/public-use-datasets.html" rel="noopener">2022 Census of Governments: Finance</a>.</p></section>`);
   }
   if (t.state) {
