@@ -153,7 +153,7 @@ function main(dir, cogDir) {
     if (walk[g + name.toLowerCase()]) t.walk = walk[g + name.toLowerCase()];
     (out[g] = out[g] || []).push(t); n++;
   }
-  for (const a of Object.values(out)) {
+  for (const [g, a] of Object.entries(out)) {
     a.sort((x, y) => (y.pop || 0) - (x.pop || 0) || x.name.localeCompare(y.name));
     const slug = (x) => x.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     for (const t of a) t.slug = slug(t.name) + (a.filter(o => slug(o.name) === slug(t.name)).length > 1 ? '-' + t.kind : '');
