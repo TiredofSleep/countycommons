@@ -291,6 +291,7 @@ const WHY = {
   partway: 'opened some pages for our checker, then turned it away',
   files: 'opened for our checker, but the files we needed didn’t',
   filesrules: 'opened for our checker, but its budget files and meeting papers sit on sites that ask automated readers like ours to stay out, so we did',
+  papersrules: 'opened for our checker, but its meeting papers sit on a site that asks automated readers like ours to stay out, so we did',
   rules: 'asks automated readers like ours to stay out, so we did',
   rulespart: 'asks automated readers like ours to skip many of its pages, so we did',
   norules: 'didn’t give our checker clear rules for automated readers, so we stayed out',
