@@ -26,6 +26,9 @@ function find(c, slug) { return NG.towns(c).find(t => t.slug === slug) || null; 
 
 // Town websites our checker could not read: say so and link them.
 const WHY = { refused: 'turns away automated readers', rules: 'asks automated readers to stay out', norules: 'doesn’t give clear rules for automated readers', error: 'didn’t load for us', part: 'keeps some of its records where our automated reader can’t go' };
+// A town whose terms of use ask people not to link to it: we link its public
+// records anyway, and say so on the page.
+function termsNote(c, t) { const u = ((read('town-checks.json') || {}).terms || {})[c.geoid + ':' + t.slug]; return u ? `<div class="issue" style="display:block"><b>A plain note about our links.</b> ${esc(u.note)} <a href="${esc(u.url)}" rel="noopener">Read the ${esc(t.kind)}’s terms</a>.</div>` : ''; }
 function unread(c, t) { return ((read('town-checks.json') || {}).unread || {})[c.geoid + ':' + t.slug] || null; }
 
 // Answers for one town: the website check, plus what a state file proves.
@@ -120,7 +123,7 @@ ${s.pensions && s.pensions.length ? `<h3>Pension plans the ${esc(t.kind)} runs</
   sec.push(`<section id="transparency"><h2>Transparency meter <span class="sub">— what ${esc(t.name)} puts online about its money and its work</span></h2>
 <p><b>${esc(M.summary)}</b> <span class="soft">A perfect score is all ${TR.ITEMS.length}: every dollar traced to its receipt, and every meeting and vote on the record.</span></p>
 ${M.bars}
-${(() => { const u = unread(c, t); return u ? `<div class="issue" style="display:block"><b>We couldn’t read ${u.why === 'part' ? 'all of ' : ''}this ${esc(t.kind)}’s website.</b> It ${esc(WHY[u.why] || WHY.error)}, so boxes that depend on it stay blank. That isn’t a mark against the ${esc(t.kind)}. <a href="${esc(u.url)}" rel="noopener">Open the site yourself</a>.</div>` : ''; })()}
+${termsNote(c, t)}${(() => { const u = unread(c, t); return u ? `<div class="issue" style="display:block"><b>We couldn’t read ${u.why === 'part' ? 'all of ' : ''}this ${esc(t.kind)}’s website.</b> It ${esc(WHY[u.why] || WHY.error)}, so boxes that depend on it stay blank. That isn’t a mark against the ${esc(t.kind)}. <a href="${esc(u.url)}" rel="noopener">Open the site yourself</a>.</div>` : ''; })()}
 <details${M.done ? '' : ' open'}><summary>See each item</summary>${M.table}</details>
 <p class="src" style="max-width:none">Each item is a fact with a link, not a grade. “Not checked yet” never counts against a ${esc(t.kind)}. ${g && g.checked ? `Website checked ${esc(g.checked)}. ` : ''}<a href="/us/transparency">How the meter works</a></p></section>`);
   const i = all.indexOf(t), near = all.slice(Math.max(0, i - 3), i + 4).filter(x => x !== t);
