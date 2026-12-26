@@ -26,4 +26,12 @@ function phrase(n, goal) {
   return `${num(n)} signed · next milestone ${num(next(n, goal))}`;
 }
 
-module.exports = { block, phrase, next };
+// A shared ask's total, without letting the founder's own signature on every
+// copy pass for thousands of people.
+function shared(total, starter, copies) {
+  const others = Math.max(0, Number(total || 0) - Number(starter || 0));
+  if (!starter) return `${num(total)} signature${total === 1 ? '' : 's'} in all`;
+  return `${others ? `signed by ${num(others)} ${others === 1 ? 'person' : 'people'}` : 'not signed yet by anyone'} besides Brayden Sanders, who started it and signed ${copies === 1 ? 'it' : starter >= copies ? 'each copy' : `${num(starter)} of the copies`}`;
+}
+
+module.exports = { block, phrase, next, shared };

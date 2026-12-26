@@ -404,7 +404,8 @@ function actionCard(c, stateName, st, slug) {
   const btn = 'font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 16px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;display:inline-block;background:var(--card)';
   const dark = btn + ';background:var(--ink);color:var(--paper)';
   const tl = require('./termlimits').cfg() ? `<p class="src" style="max-width:none;margin:10px 0 0">Also, one ask for the whole country: <a href="/us/term-limits?from=${encodeURIComponent(base)}" style="font-weight:600">term limits for Congress →</a></p>` : '';
-  return `<section id="change"><div style="border:2px solid var(--ink);background:var(--card);padding:14px 16px">
+  const focus = (() => { try { if (!c.site) return ''; const k = A.tenantOf(c), cty = require('../lib/corpus').load(k).county, f = require('./checkbook').focusOf(cty); return f ? require('./checkbook').banner(cty, require('../priorities').getPublic(f.petition), `https://${k}.countycommons.us`) : ''; } catch (e) { return ''; } })();
+  return `<section id="change">${focus}<div style="border:2px solid var(--ink);background:var(--card);padding:14px 16px">
 <b style="font-size:20px">Change something in ${esc(c.name)}</b>
 <p style="margin:4px 0 10px">${hasCounty ? `Sign petitions to ${esc(A.addressee(c))}, see your name added, and print the count to hand in. Or start your own, to the county, your town, your school board or the state.` : `Petition your town, your school board, the state or Congress, and print the count to hand in.`}</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap">${hasCounty ? `<a href="#common-ground" style="${dark}">Sign the four asks for ${esc(c.name)} ↓</a>` : ''}<a href="${base}/petition" style="${hasCounty ? btn : dark}">Petition at every level</a><a href="${base}/write" style="${btn}">Write your own</a></div>${tl}
@@ -629,7 +630,7 @@ function petitionsDirectory({ q, st }) {
   let results = '';
   if (q) {
     const r = P.searchPublic(q, { state: stateName });
-    const camp = (c) => { const meta = C.campaigns.find(x => x.id === c.campaign) || {}; return `<div class="issue" style="display:block"><span class="chip">${esc(LEVEL[meta.level] || 'Petition')}</span> <a href="/us/petitions/shared/${esc(c.campaign)}" style="color:inherit;text-decoration:none"><b>${esc(genericTitle(meta.title || c.sample.title))}</b></a><p class="src" style="margin:4px 0 0">Open in ${c.copies.toLocaleString('en-US')} place${c.copies === 1 ? '' : 's'}${stateName ? ` in ${esc(stateName)}` : ''} · ${c.support.toLocaleString('en-US')} signed · <a href="/us/petitions/shared/${esc(c.campaign)}${st ? `?state=${esc(st)}` : ''}">find yours →</a></p></div>`; };
+    const camp = (c) => { const meta = C.campaigns.find(x => x.id === c.campaign) || {}; return `<div class="issue" style="display:block"><span class="chip">${esc(LEVEL[meta.level] || 'Petition')}</span> <a href="/us/petitions/shared/${esc(c.campaign)}" style="color:inherit;text-decoration:none"><b>${esc(genericTitle(meta.title || c.sample.title))}</b></a><p class="src" style="margin:4px 0 0">Open in ${c.copies.toLocaleString('en-US')} place${c.copies === 1 ? '' : 's'}${stateName ? ` in ${esc(stateName)}` : ''} · ${require('../lib/milestone').shared(c.support, c.starter, c.copies)} · <a href="/us/petitions/shared/${esc(c.campaign)}${st ? `?state=${esc(st)}` : ''}">find yours →</a></p></div>`; };
     const one = (p) => `<div class="issue" style="display:block"><a href="${esc(petitionUrl(p))}" style="color:inherit;text-decoration:none"><b>${esc(p.title)}</b></a><p class="src" style="margin:4px 0 0">${esc(require('./petitions').placeName(p.tenant) || p.state || '')} · ${p.support.toLocaleString('en-US')} signed${p.by ? ` · started by ${esc(p.by)}` : ''}</p></div>`;
     results = `<section id="results"><h2>Results for “${esc(q)}”${stateName ? ` in ${esc(stateName)}` : ''} <span class="sub">— ${r.campaigns.length + r.petitions.length}</span></h2>
 ${r.campaigns.map(camp).join('')}${r.petitions.map(one).join('')}
@@ -685,7 +686,7 @@ function sharedRollupPage(campId, st) {
   const body = `
 <header class="page"><div class="eyebrow">County Commons · shared petition</div>
 <h1>${esc(genericTitle(meta.title))}</h1>
-<div class="src">${esc(LEVEL[meta.level] || '')}. Open in <b>${r.copies.length.toLocaleString('en-US')}</b> place${r.copies.length === 1 ? '' : 's'} — <b>${r.total.toLocaleString('en-US')}</b> signed in all. Each copy goes to that place’s own officials and counts toward its own goal. Started by ${esc(C.started_by || 'County Commons')}.</div></header>
+<div class="src">${esc(LEVEL[meta.level] || '')}. Open in <b>${r.copies.length.toLocaleString('en-US')}</b> place${r.copies.length === 1 ? '' : 's'} — ${require('../lib/milestone').shared(r.total, r.starter, r.copies.length)}. Each copy goes to that place’s own officials and counts toward its own goal. Started by ${esc(C.started_by || 'County Commons')}.</div></header>
 ${meta.level === 'national' ? `<section><p><a href="/us/petitions/${esc(r.copies[0].id)}"><b>Read and sign →</b></a></p></section>` : ''}
 ${pick ? `<section><h2>${esc(stName)} <span class="sub">— ${pick.n} place${pick.n === 1 ? '' : 's'}</span></h2>
 <div style="overflow-x:auto;max-width:100%"><table class="plain"><tbody>${pick.list.sort((a, b) => a.w.name.localeCompare(b.w.name)).map(x => `<tr><td><a href="${esc(petitionUrl(x.p))}">${esc(x.w.name)}</a></td><td class="num">${x.p.support} signed</td></tr>`).join('')}</tbody></table></div>
@@ -694,7 +695,7 @@ ${meta.level !== 'national' ? `<section><h2>By state <span class="sub">— pick 
 <div style="overflow-x:auto;max-width:100%"><table class="plain"><thead><tr><th>State</th><th class="num">Places</th><th class="num">Signed</th></tr></thead><tbody>${Object.entries(byState).sort((a, b) => a[0].localeCompare(b[0])).map(([s, x]) => { const code = Object.keys(N.states).find(k => N.states[k].name === s); return `<tr><td>${code ? `<a href="/us/petitions/shared/${esc(campId)}?state=${esc(code)}">${esc(s)}</a>` : esc(s)}</td><td class="num">${x.n}</td><td class="num">${x.sig}</td></tr>`; }).join('')}</tbody></table></div></section>` : ''}
 <section><p class="src">${(meta.src || []).length ? `Sources for the facts in this petition: ${meta.src.map(s => `<a href="${esc(/^\//.test(s.url) ? NET.siteUrl(NET.net().flagship) + s.url : s.url)}" rel="noopener">${esc(s.label || s.url)}</a>`).join(' · ')}. ` : ''}<a href="/us/petitions">All petitions</a> · This is a petition to elected officials. It doesn’t put anything on the ballot.</p></section>`;
   return page({ title: `${genericTitle(meta.title)} — shared petition · County Commons`,
-    description: `A shared petition open in ${r.copies.length} places, ${r.total} signed so far: ${genericTitle(meta.title)}. Find your county’s or state’s copy.`,
+    description: `A shared petition open in ${r.copies.length} places: ${genericTitle(meta.title)}. Find your county’s or state’s copy.`,
     canonical: `https://countycommons.us/us/petitions/shared/${campId}${pick ? `?state=${st}` : ''}`, body });
 }
 

@@ -214,6 +214,8 @@ const real = (p) => require('./lib/spam').looksReal(p);
 
 // Early copies were addressed to "the X County County Commission"; show the county's name once.
 const once = (s) => s ? String(s).replace(/\b(County|Parish|Borough) \1\b/g, '$1').replace(/Do\u00c3\u00b1a Ana/g, 'Do\u00f1a Ana') : s;
+// The founder signs every petition he starts; shared totals say so plainly.
+const FOUNDER = 'founder-brayden-sanders';
 function enrich(p) {
   return {
     id: p.id, kind: p.kind, title: once(p.title), why: once(p.why), node_ref: p.node_ref,
@@ -222,7 +224,7 @@ function enrich(p) {
     support: Object.keys(p.supporters || {}).length,
     reasons: Object.values(p.supporters || {}).filter(x => x.why).map(x => x.why),
     towns: townCounts(p),
-    names: shownSigners(p),
+    names: shownSigners(p), starter: !!(p.supporters || {})[FOUNDER],
     timeline: p.timeline || [], phase: phaseOf(p)
   };
 }
@@ -277,7 +279,7 @@ function campaignRollup(campaign) {
       by[site] = (by[site] || 0) + 1; total++;
     }
   }
-  return { campaign, copies: copies.map(enrich), total, bySite: Object.entries(by).sort((a, b) => b[1] - a[1]), sitesSigning: Object.keys(by).filter(k => k !== 'elsewhere').length };
+  return { campaign, copies: copies.map(enrich), total, starter: copies.filter(p => (p.supporters || {})[FOUNDER]).length, bySite: Object.entries(by).sort((a, b) => b[1] - a[1]), sitesSigning: Object.keys(by).filter(k => k !== 'elsewhere').length };
 }
 function findCampaignCopy(campaign, { tenant, level, state }) {
   return Object.values(view().priorities).find(p => p.campaign === campaign && levelOf(p) === level &&
@@ -377,7 +379,7 @@ function searchPublic(q, opts = {}) {
   for (const p of allPublic()) {
     if (opts.state && p.level !== 'national' && p.state !== opts.state) continue;
     if (!hit(p)) continue;
-    if (p.campaign) { const c = camps[p.campaign] = camps[p.campaign] || { campaign: p.campaign, level: p.level, copies: 0, support: 0, sample: p }; c.copies++; c.support += p.support; }
+    if (p.campaign) { const c = camps[p.campaign] = camps[p.campaign] || { campaign: p.campaign, level: p.level, copies: 0, support: 0, starter: 0, sample: p }; c.copies++; c.support += p.support; if (p.starter) c.starter++; }
     else singles.push(p);
   }
   return { campaigns: Object.values(camps).sort((a, b) => b.support - a.support || b.copies - a.copies), petitions: singles.sort((a, b) => b.support - a.support).slice(0, 100) };

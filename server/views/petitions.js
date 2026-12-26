@@ -67,7 +67,7 @@ function sharedStrip(p) {
     return `<div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>Signed from ${r.sitesSigning} count${r.sitesSigning === 1 ? 'y' : 'ies'} so far</b>${rows.length ? `<p class="src" style="max-width:none;margin:4px 0 0">${rows.map(([k, n]) => `${esc(k)} <b>${n}</b>`).join(' · ')}</p>` : '<p class="src" style="margin:4px 0 0">Be the first from your county.</p>'}</div>`;
   }
   const states = new Set(r.copies.map(c => (S[c.tenant] || {}).state || (/^us:/.test(c.tenant) ? (require('./national').countyByGeoid(c.tenant.slice(3)) || {}).state : null)).filter(Boolean));
-  return `<div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>The same ask is open in ${r.copies.length} counties in ${states.size} state${states.size === 1 ? '' : 's'}</b> — ${r.total.toLocaleString('en-US')} signature${r.total === 1 ? '' : 's'} across all of them. Each county's petition goes to its own officials and counts toward its own goal; together they show how many places want the same thing. <a href="/petitions/shared/${esc(p.campaign)}">See every county →</a></div>`;
+  return `<div class="issue" style="display:block;border-left:3px solid var(--accent)"><b>The same ask is open in ${r.copies.length} counties in ${states.size} state${states.size === 1 ? '' : 's'}</b> — ${require('../lib/milestone').shared(r.total, r.starter, r.copies.length)}. Each county's petition goes to its own officials and counts toward its own goal; together they show how many places want the same thing. <a href="/petitions/shared/${esc(p.campaign)}">See every county →</a></div>`;
 }
 
 // A petition's sources: its own, or its shared campaign's (config/campaigns.json).
@@ -308,7 +308,7 @@ function sharedPage(data, camp, r) {
 <header class="page">
   <div class="eyebrow">County Commons · a shared petition</div>
   <h1>${esc(title)}</h1>
-  <div class="src">The same ask, open in <b>${st.length}</b> states — <b>${r.total.toLocaleString('en-US')}</b> signature${r.total === 1 ? '' : 's'} in all. Each state’s petition goes to its own lawmakers and is written for its own laws. Started by ${esc(camp.by || 'County Commons')}.</div>
+  <div class="src">The same ask, open in <b>${st.length}</b> states — ${require('../lib/milestone').shared(r.total, r.starter, r.copies.length)}. Each state’s petition goes to its own lawmakers and is written for its own laws. Started by ${esc(camp.by || 'County Commons')}.</div>
 </header>
 <section>
 <h2>Every state</h2>
@@ -324,7 +324,7 @@ ${st.map(x => `<tr><td><a href="${x.url || siteUrl(x.c.tenant, x.c.id)}">${esc(x
 <header class="page">
   <div class="eyebrow">County Commons · a shared petition</div>
   <h1>${esc(title)}</h1>
-  <div class="src">The same ask, open in <b>${rows.length}</b> counties in <b>${Object.keys(states).length}</b> states — <b>${r.total.toLocaleString('en-US')}</b> signature${r.total === 1 ? '' : 's'} in all. Each county's petition goes to that county's own officials and counts toward its own goal. Started by ${esc(camp.by || 'County Commons')}.</div>
+  <div class="src">The same ask, open in <b>${rows.length}</b> counties in <b>${Object.keys(states).length}</b> states — ${require('../lib/milestone').shared(r.total, r.starter, r.copies.length)}. Each county's petition goes to that county's own officials and counts toward its own goal. Started by ${esc(camp.by || 'County Commons')}.</div>
 </header>
 <section>
 <h2>By state</h2>
@@ -340,7 +340,7 @@ ${rows.length > 200 ? `<p class="src">Showing the 200 with the most signatures; 
 </section>`;
   return layout({ title: `Shared petition: ${title} · County Commons`, current: '/petitions', body, county,
     canonical: `https://countycommons.us/us/petitions/shared/${camp.id}`,
-    description: `The same petition open in ${rows.length} counties in ${Object.keys(states).length} states, ${r.total} signatures so far: ${title}.` });
+    description: `The same petition open in ${rows.length} counties in ${Object.keys(states).length} states: ${title}.` });
 }
 
 // Under a county's board: the statewide and national petitions it can also sign.

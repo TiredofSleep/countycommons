@@ -622,6 +622,7 @@ app.get(['/sitemap.xml', '/sitemap-index.xml'], (req, res) => {
     let cfg = {}; try { cfg = load(r.key).county; } catch (e) {}
     const base = `https://${host}`;
     const paths = ['/', '/tour', '/budget', '/petitions', '/building', '/issues', '/outcomes', '/help', '/calendar', '/participate', '/docket', '/documents', '/vendors', '/audits', '/verify', '/methodology', '/guide', '/stance', '/story', '/counties', '/cases', '/research', '/receipts', '/food', '/sovereignty', '/engine', '/almanac', '/feed', '/frontier', '/growops', '/water', '/justice', '/surveillance', '/offices', '/atlas', '/compare', '/what-works', '/coverage', '/elections', '/turnout', '/grants', '/kindred', '/field', '/never', '/security', '/traffic', '/copy', '/license'];
+    if (CB.focusOf(cfg)) paths.push('/' + cfg.focus.path);
     if (cfg.has_municipalities) paths.push('/places');
     if (cfg.has_compare) paths.push('/compare/counties', '/compare/spending');
     if (cfg.has_taxes_debt) paths.push('/taxes');
@@ -892,6 +893,7 @@ app.use('/files', express.static(path.join(__dirname, '..', 'inbox'), { maxAge: 
 
 // ---- pages ----
 const { homePage } = require('./views/home');
+const CB = require('./views/checkbook');
 app.get('/', (req, res) => {
   const participant = participantOf(req);
   const data = load(req.tenantKey);
@@ -902,6 +904,7 @@ app.get('/', (req, res) => {
     announceChecked: !!(participant && open.length && require('./signatures').mySignature(participant, open[0].id)),
     petitions: require('./priorities').listByLevel({ tenant: req.tenantKey, state: data.county.state, level: 'county' }).slice(0, 3),
     common: require('./lib/common').blockForSite(req.tenantKey),
+    focus: (() => { const f = CB.focusOf(data.county); return f ? CB.banner(data.county, priorities.getPublic(f.petition)) : ''; })(),
     now: require('./views/now').nowCard(require('./lib/places').nowFor(req.tenantKey))
   }));
 });
@@ -1541,10 +1544,23 @@ app.get('/petitions/:id/print', (req, res, next) => {
     body: require('./views/printcount').single(p, { to: PT.addressee(data, lvl), place: `${data.county.name}, ${data.county.state}`, ref: 'CC-' + String(req.tenantKey).toUpperCase() + '-' + String(p.id).split('-').pop().toUpperCase(), link, qr: q, back: `/petitions/${p.id}` }) })), next);
 });
 
+// The one ask this county is working on now (config `focus`), on a short page.
+app.get('/checkbook', (req, res) => {
+  const data = load(req.tenantKey), f = CB.focusOf(data.county);
+  const p = f && f.path === 'checkbook' && priorities.getPublic(f.petition);
+  if (!p) return res.redirect('/petitions');
+  const participant = participantOf(req);
+  const sup = priorities.get(p.id).supporters || {}, own = participant && sup[participant], mine = !!(own && own.signed);
+  const rank = mine ? Object.values(sup).filter(x => String(x.at) <= String(own.at)).length : null;
+  traffic.step('focus', req);
+  res.send(CB.page(data, p, { places: places.placesFor(req.tenantKey), mine, rank, error: String(req.query.error || '').slice(0, 20) }));
+});
+
 app.post('/petitions/:id/sign', writeLimit, express.urlencoded({ extended: false }), (req, res) => {
   const b = req.body || {};
   const id = req.params.id;
-  const here = '/petitions/' + encodeURIComponent(id);
+  const focus = b.from === 'focus' && CB.focusOf(load(req.tenantKey).county);
+  const here = focus && focus.petition === id ? '/' + focus.path : '/petitions/' + encodeURIComponent(id);
   if (!priorities.getPublic(id)) return res.redirect('/petitions');
   if (b.website) return res.redirect(here);
   const name = String(b.name || '').trim(), town = String(b.town || '').trim();
@@ -1556,7 +1572,7 @@ app.post('/petitions/:id/sign', writeLimit, express.urlencoded({ extended: false
   require('./identity').register(participant, { name, city: town, email });
   priorities.support(participant, id, why, { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: req.tenantKey });
   traffic.step('signed', req);
-  res.redirect(here + '?signed=1#share');
+  res.redirect(here + (focus ? '?signed=1#sign' : '?signed=1#share'));
 });
 
 app.get('/petitions/:id/flyer', async (req, res, next) => {

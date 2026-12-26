@@ -97,6 +97,7 @@ function homePage(data, opts = {}) {
   <p style="font-family:var(--mono);font-size:clamp(12px,2vw,14px);letter-spacing:.04em;margin:10px 0 2px"><b>${copyText(data, 'home.strip')}</b></p>
   <p class="src" style="max-width:60ch">Every dollar shown where it came from. Every voice counted honestly. Every claim you can check yourself — including this one.</p>
   ${vOk ? `<a href="/verify" style="text-decoration:none"><div class="stamp" title="Every branch of the budget re-adds to its stated total">${budgetPassed}/${budgetChecks.length} budget checks pass ✓</div></a>` : ''}
+  ${opts.focus ? opts.focus : ''}
   <div style="margin:16px 0 2px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
     <a href="/petitions" style="display:inline-block;font-family:var(--mono);font-size:clamp(15px,2.4vw,18px);font-weight:600;padding:16px 26px;background:var(--ink);color:var(--paper);border:2px solid var(--ink);text-decoration:none;text-wrap:balance">Sign or start a petition →</a>
     ${openQs.length ? `<a href="/issues/${esc(openQs[0].id)}" style="font-family:var(--mono);font-size:14px;font-weight:600;padding:14px 18px;border:2px solid var(--ink);color:var(--ink);text-decoration:none">or answer the open question →</a>` : ''}
