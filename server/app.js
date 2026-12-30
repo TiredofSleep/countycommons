@@ -622,7 +622,7 @@ app.get(['/sitemap.xml', '/sitemap-index.xml'], (req, res) => {
     let cfg = {}; try { cfg = load(r.key).county; } catch (e) {}
     const base = `https://${host}`;
     const paths = ['/', '/tour', '/budget', '/petitions', '/building', '/issues', '/outcomes', '/help', '/calendar', '/participate', '/docket', '/documents', '/vendors', '/audits', '/verify', '/methodology', '/guide', '/stance', '/story', '/counties', '/cases', '/research', '/receipts', '/food', '/sovereignty', '/engine', '/almanac', '/feed', '/frontier', '/growops', '/water', '/justice', '/surveillance', '/offices', '/atlas', '/compare', '/what-works', '/coverage', '/elections', '/turnout', '/grants', '/kindred', '/field', '/never', '/security', '/traffic', '/copy', '/license'];
-    if (CB.focusOf(cfg)) paths.push('/' + cfg.focus.path);
+    for (const f of FOCUS.listOf(cfg)) paths.push('/' + f.path);
     if (cfg.has_municipalities) paths.push('/places');
     if (cfg.has_compare) paths.push('/compare/counties', '/compare/spending');
     if (cfg.has_taxes_debt) paths.push('/taxes');
@@ -893,7 +893,7 @@ app.use('/files', express.static(path.join(__dirname, '..', 'inbox'), { maxAge: 
 
 // ---- pages ----
 const { homePage } = require('./views/home');
-const CB = require('./views/checkbook');
+const FOCUS = require('./views/focus');
 app.get('/', (req, res) => {
   const participant = participantOf(req);
   const data = load(req.tenantKey);
@@ -904,7 +904,7 @@ app.get('/', (req, res) => {
     announceChecked: !!(participant && open.length && require('./signatures').mySignature(participant, open[0].id)),
     petitions: require('./priorities').listByLevel({ tenant: req.tenantKey, state: data.county.state, level: 'county' }).slice(0, 3),
     common: require('./lib/common').blockForSite(req.tenantKey),
-    focus: (() => { const f = CB.focusOf(data.county); return f ? CB.banner(data.county, priorities.getPublic(f.petition)) : ''; })(),
+    focus: FOCUS.banner(data.county),
     now: require('./views/now').nowCard(require('./lib/places').nowFor(req.tenantKey))
   }));
 });
@@ -1544,23 +1544,33 @@ app.get('/petitions/:id/print', (req, res, next) => {
     body: require('./views/printcount').single(p, { to: PT.addressee(data, lvl), place: `${data.county.name}, ${data.county.state}`, ref: 'CC-' + String(req.tenantKey).toUpperCase() + '-' + String(p.id).split('-').pop().toUpperCase(), link, qr: q, back: `/petitions/${p.id}` }) })), next);
 });
 
-// The one ask this county is working on now (config `focus`), on a short page.
-app.get('/checkbook', (req, res) => {
-  const data = load(req.tenantKey), f = CB.focusOf(data.county);
-  const p = f && f.path === 'checkbook' && priorities.getPublic(f.petition);
+// The asks this county is working on now (config `focus`), each on a short page.
+app.get(['/checkbook', '/seeds'], (req, res) => {
+  const data = load(req.tenantKey), f = FOCUS.byPath(data.county, req.path.replace(/\W/g, ''));
+  const p = f && priorities.getPublic(f.petition);
   if (!p) return res.redirect('/petitions');
   const participant = participantOf(req);
   const sup = priorities.get(p.id).supporters || {}, own = participant && sup[participant], mine = !!(own && own.signed);
   const rank = mine ? Object.values(sup).filter(x => String(x.at) <= String(own.at)).length : null;
   traffic.step('focus', req);
-  res.send(CB.page(data, p, { places: places.placesFor(req.tenantKey), mine, rank, error: String(req.query.error || '').slice(0, 20) }));
+  res.send(FOCUS.page(data, f, p, { places: places.placesFor(req.tenantKey), mine, rank, error: String(req.query.error || '').slice(0, 20) }));
+});
+
+// A page for signatures in ink, for a petition on a county site.
+app.get('/petitions/:id/sheet', (req, res, next) => {
+  const p = priorities.getPublic(req.params.id);
+  if (!p || p.tenant !== req.tenantKey || ['national', 'state'].includes(p.level)) return next();
+  traffic.step('print', req);
+  const data = load(req.tenantKey), link = require('./lib/reqctx').url(`/petitions/${p.id}`);
+  res.send(require('./views/paperwork').inkSheetPage(require('./views/national'), { title: p.title, to: PT.addressee(data, PT.levelOf(data, places.placesFor(req.tenantKey), p.level)),
+    ask: p.why.length > 300 ? p.why.slice(0, 297).replace(/\s+\S*$/, '') + '…' : p.why, place: `${data.county.name}, ${data.county.state}`, link: link.replace(/^https?:\/\//, ''), back: `/petitions/${p.id}`, canonical: link + '/sheet' }));
 });
 
 app.post('/petitions/:id/sign', writeLimit, express.urlencoded({ extended: false }), (req, res) => {
   const b = req.body || {};
   const id = req.params.id;
-  const focus = b.from === 'focus' && CB.focusOf(load(req.tenantKey).county);
-  const here = focus && focus.petition === id ? '/' + focus.path : '/petitions/' + encodeURIComponent(id);
+  const focus = b.from === 'focus' && FOCUS.byPetition(load(req.tenantKey).county, id);
+  const here = focus ? '/' + focus.path : '/petitions/' + encodeURIComponent(id);
   if (!priorities.getPublic(id)) return res.redirect('/petitions');
   if (b.website) return res.redirect(here);
   const name = String(b.name || '').trim(), town = String(b.town || '').trim();

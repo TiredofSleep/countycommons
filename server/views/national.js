@@ -404,7 +404,7 @@ function actionCard(c, stateName, st, slug) {
   const btn = 'font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 16px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none;display:inline-block;background:var(--card)';
   const dark = btn + ';background:var(--ink);color:var(--paper)';
   const tl = require('./termlimits').cfg() ? `<p class="src" style="max-width:none;margin:10px 0 0">Also, one ask for the whole country: <a href="/us/term-limits?from=${encodeURIComponent(base)}" style="font-weight:600">term limits for Congress →</a></p>` : '';
-  const focus = (() => { try { if (!c.site) return ''; const k = A.tenantOf(c), cty = require('../lib/corpus').load(k).county, f = require('./checkbook').focusOf(cty); return f ? require('./checkbook').banner(cty, require('../priorities').getPublic(f.petition), `https://${k}.countycommons.us`) : ''; } catch (e) { return ''; } })();
+  const focus = (() => { try { if (!c.site) return ''; const k = A.tenantOf(c); return require('./focus').banner(require('../lib/corpus').load(k).county, `https://${k}.countycommons.us`); } catch (e) { return ''; } })();
   return `<section id="change">${focus}<div style="border:2px solid var(--ink);background:var(--card);padding:14px 16px">
 <b style="font-size:20px">Change something in ${esc(c.name)}</b>
 <p style="margin:4px 0 10px">${hasCounty ? `Sign petitions to ${esc(A.addressee(c))}, see your name added, and print the count to hand in. Or start your own, to the county, your town, your school board or the state.` : `Petition your town, your school board, the state or Congress, and print the count to hand in.`}</p>

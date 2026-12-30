@@ -202,7 +202,7 @@ function officialFor(p) {
   const c = TENANTS.get(String(p.tenant)); if (!c) return null;
   const NET = require('../lib/network'); const base = NET.apex() + '/us/' + c.st.toLowerCase() + '/' + c.slug; // absolute: county sites link here too
   const camp = p.campaign && withOrdinance().find(x => x.id === p.campaign);
-  const sheet = String(p.tenant).startsWith('us:') ? NET.apex() + '/us/petitions/' + p.id + '/sheet' : null;
+  const sheet = String(p.tenant).startsWith('us:') ? NET.apex() + '/us/petitions/' + p.id + '/sheet' : '/petitions/' + p.id + '/sheet';
   return camp ? { href: base + '/paperwork/packet/' + camp.id, packet: true, county: c.name, sheet } : { href: base + '/paperwork', packet: false, county: c.name, sheet };
 }
 

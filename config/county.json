@@ -278,34 +278,88 @@
   "has_mybill": true,
   "has_now": true,
   "has_municipalities": true,
-  "focus": {
-    "path": "checkbook",
-    "campaign": "open-checkbook",
-    "petition": "post-every-county-payment-online-every-m-8816",
-    "county_slug": "clark",
-    "state_code": "ar",
-    "meeting": "quorum-court",
-    "title": "Put Clark County’s checkbook online",
-    "ask": "Post every county payment each month where anyone can read it: who was paid, how much, and what for.",
-    "hook": "Craighead County, Arkansas already does.",
-    "share": "I signed to put Clark County’s checkbook online: who was paid, how much, and what for.",
-    "nearby_title": "Other Arkansas counties already do it",
-    "nearby": [
-      {
-        "name": "Craighead County (Jonesboro)",
-        "what": "The county clerk’s online checkbook lists each payment with who was paid, the date, the amount and the budget line. It says it is updated on the 15th and 30th of each month.",
-        "url": "https://craigheadclerk.com/report",
-        "label": "Craighead County online checkbook"
-      },
-      {
-        "name": "Faulkner County (Conway)",
-        "what": "The county clerk posts a list of payments for each month, with who was paid, the amount, the check number and the date. When we looked in December 2026, the newest was for July 2026.",
-        "url": "https://www.faulknercountyar.gov/government/departments/county-clerk/faulkner-county-monthly-expenditures/2026-expenditures/",
-        "label": "Faulkner County 2026 expenditures"
+  "focus": [
+    {
+      "path": "checkbook",
+      "campaign": "open-checkbook",
+      "petition": "post-every-county-payment-online-every-m-8816",
+      "meeting": "quorum-court",
+      "title": "Put Clark County’s checkbook online",
+      "ask": "Post every county payment each month where anyone can read it: who was paid, how much, and what for.",
+      "hook": "Craighead County, Arkansas already does.",
+      "share": "I signed to put Clark County’s checkbook online: who was paid, how much, and what for.",
+      "nearby_title": "Other Arkansas counties already do it",
+      "nearby": [
+        {
+          "name": "Craighead County (Jonesboro)",
+          "what": "The county clerk’s online checkbook lists each payment with who was paid, the date, the amount and the budget line. It says it is updated on the 15th and 30th of each month.",
+          "url": "https://craigheadclerk.com/report",
+          "label": "Craighead County online checkbook"
+        },
+        {
+          "name": "Faulkner County (Conway)",
+          "what": "The county clerk posts a list of payments for each month, with who was paid, the amount, the check number and the date. When we looked in December 2026, the newest was for July 2026.",
+          "url": "https://www.faulknercountyar.gov/government/departments/county-clerk/faulkner-county-monthly-expenditures/2026-expenditures/",
+          "label": "Faulkner County 2026 expenditures"
+        }
+      ],
+      "status": "We have not found a list of the county’s payments online. We couldn’t search all of the county clerk’s document library, so there may be one we missed.",
+      "checked": "December 2026",
+      "say": "Good evening. I live in Clark County. {who} a petition asking the county to post its payments online each month: who was paid, how much, and what for. Craighead County’s clerk already does this, twice a month. Would the court put this on a future agenda? Thank you.",
+      "note": {
+        "text": "A budget is the plan; a checkbook shows what was paid.",
+        "url": "/budget",
+        "label": "See the county’s budget, line by line"
       }
-    ],
-    "status": "We have not found a list of the county’s payments online. We couldn’t search all of the county clerk’s document library, so there may be one we missed.",
-    "checked": "December 2026",
-    "say": "Good evening. I live in Clark County. {who} a petition asking the county to post its payments online each month: who was paid, how much, and what for. Craighead County’s clerk already does this, twice a month. Would the court put this on a future agenda? Thank you."
-  }
+    },
+    {
+      "path": "seeds",
+      "campaign": "seed-library",
+      "petition": "start-a-community-seed-library-in-the-co-79c2b1",
+      "title": "Start a seed library in Clark County",
+      "ask": "Borrow seeds at planting time, grow food, and bring a few seeds back at harvest. Free, at the public library.",
+      "hook": "Conway, Little Rock and Fayetteville libraries already have one.",
+      "share": "I signed to start a free seed library in Clark County: borrow seeds, grow food, bring a few back.",
+      "nearby_title": "Other Arkansas libraries already do it",
+      "nearby": [
+        {
+          "name": "Faulkner County Library (Conway)",
+          "what": "It keeps a seed cart by the front desk and calls it “Arkansas’ oldest seed library.”",
+          "url": "https://fcl.org/departments/garden/",
+          "label": "Faulkner County Library"
+        },
+        {
+          "name": "Central Arkansas Library System (Little Rock)",
+          "what": "Its seed library is free and runs on the honor system. Take seeds, plant them, and bring some back if you can.",
+          "url": "https://cals.org/library-of-things/",
+          "label": "CALS Library of Things"
+        },
+        {
+          "name": "Fayetteville Public Library",
+          "what": "It turned an old card catalog into a seed library. In spring 2026 the seeds were free, donated through a food bank.",
+          "url": "https://www.kuaf.com/show/ozarks-at-large/2026-04-23/fayetteville-public-librarys-seed-bank-offers-free-seeds-this-spring",
+          "label": "KUAF, April 23, 2026"
+        }
+      ],
+      "tell": "Tell us what you find out",
+      "checked": "December 30, 2026",
+      "early": "But a library can say yes any day, so don’t wait for that.",
+      "note": {
+        "text": "The state licenses people who distribute farm seed. The rule we read counts garden beans, peas, spinach, mustard and turnips as farm seed only in containers of 25 pounds or more. The library can check with the state’s Seed Section.",
+        "url": "https://www.law.cornell.edu/regulations/arkansas/003-11-06-Ark-Code-R-004",
+        "label": "Read the state seed rule"
+      },
+      "status": "We don’t know yet whether the Clark County Library already lends seeds. Its website didn’t open for us. The library is at 609 Caddo Street in Arkadelphia, and its phone is 870-246-2271.",
+      "status_src": {
+        "url": "https://library.arkansas.gov/facilities/clark-county-library/",
+        "label": "Arkansas State Library listing"
+      },
+      "first": {
+        "title": "Ask at the front desk.",
+        "text": "Find out if the library has seeds already, and what it would need to start: a drawer, some envelopes, and a person or two to help."
+      },
+      "meeting": "quorum-court",
+      "say": "I live in Clark County. {who} a petition asking for a free seed library: borrow seeds, grow food, and bring a few back. Conway’s library keeps a seed cart by its front desk. Fayetteville’s uses an old card catalog. Would the county and its library look at starting one here? Thank you."
+    }
+  ]
 }

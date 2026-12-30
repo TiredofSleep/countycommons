@@ -1,5 +1,5 @@
-// The one ask a county is working on right now (config `focus`), on one short
-// page: what it is, who nearby already does it, sign, bring neighbors, carry it
+// An ask a county is working on right now (config `focus`: a list, the first one
+// leads the home page), each on one short page: what it is, who nearby already does it, sign, bring neighbors, carry it
 // to a meeting, and what has happened so far. It is a front door to an ordinary
 // petition: signatures land on the petition itself, never in a second count.
 const { esc } = require('../lib/corpus');
@@ -9,21 +9,25 @@ const { layout } = require('./layout');
 const B = 'display:inline-block;font-family:var(--mono);font-size:15px;font-weight:600;padding:11px 17px;border:1.5px solid var(--ink);text-decoration:none';
 const DARK = B + ';background:var(--ink);color:var(--paper)', LIGHT = B + ';background:var(--card);color:var(--ink)';
 
-const focusOf = (county) => (county && county.focus && county.focus.path && county.focus.petition) ? county.focus : null;
+const listOf = (county) => [].concat((county && county.focus) || []).filter(f => f.path && f.petition);
+const byPath = (county, path) => listOf(county).find(f => f.path === path) || null;
+const byPetition = (county, id) => listOf(county).find(f => f.petition === id) || null;
 
-// The body's next regular meeting, from the county's own calendar rule.
-function nextMeeting(calendar, id, from) {
-  const ev = ((calendar && calendar.recurring) || []).find(x => x.id === id); if (!ev) return null;
+// The body's next regular meeting, from the county calendar (an id) or a rule
+// written in the focus itself ({ name, time, rule: { weekday, nth, months? } }).
+function nextMeeting(calendar, meeting, from) {
+  const ev = meeting && typeof meeting === 'object' ? meeting : ((calendar && calendar.recurring) || []).find(x => x.id === meeting); if (!ev) return null;
   const now = from || new Date();
-  for (let add = 0; add < 70; add++) {
+  for (let add = 0; add < 100; add++) {
     const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + add);
+    if (ev.rule.months && !ev.rule.months.includes(d.getMonth() + 1)) continue;
     if (d.getDay() === ev.rule.weekday && ev.rule.nth.includes(Math.ceil(d.getDate() / 7))) return { date: d, ev };
   }
   return null;
 }
 
-function page(data, p, opts) {
-  const o = opts || {}, { county } = data, f = focusOf(county);
+function page(data, f, p, opts) {
+  const o = opts || {}, { county } = data;
   const PT = require('./petitions'), PV = require('./priorities');
   const lvl = PT.levelOf(data, o.places, p.level), to = PT.addressee(data, lvl), goal = PV.levelThreshold(lvl, county);
   const towns = (o.places && o.places.places || []).map(x => x.name);
@@ -33,7 +37,7 @@ function page(data, p, opts) {
   const share = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a href="sms:?&body=${encodeURIComponent(msg + ' ' + link + '?via=text')}" style="${DARK}">Text it to two neighbors</a><a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener" style="${LIGHT}">Share on Facebook</a><a href="mailto:?subject=${encodeURIComponent(f.title)}&body=${encodeURIComponent(msg + ' ' + link + '?via=email')}" style="${LIGHT}">Email it</a><a href="/petitions/${esc(p.id)}/flyer" style="${LIGHT}">Print a flyer</a></div>
   <label class="src" style="display:block;margin-top:8px">Or copy the link: <input readonly value="${esc(link + '?via=copy')}" style="width:100%;max-width:420px;font-size:14px;padding:6px"></label>`;
   const m = nextMeeting(data.calendar, f.meeting);
-  const st = String(county.state_code || f.state_code || '').toLowerCase();
+  const off = require('./paperwork').officialFor(p) || {};
   const fld = 'width:100%;font-size:16px;padding:9px;box-sizing:border-box';
   const body = `
 <header class="page">
@@ -65,18 +69,19 @@ ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
 <h2>${esc(f.nearby_title)}</h2>
 ${f.nearby.map(x => `<div class="issue" style="display:block;border-left:3px solid var(--sourced)"><b>${esc(x.name)}</b><p style="margin:4px 0 0">${esc(x.what)} <a href="${esc(x.url)}" rel="noopener">${esc(x.label)} ↗</a></p></div>`).join('')}
 <h3>Where ${esc(county.name)} stands</h3>
-<p>${esc(f.status)} <a href="/feedback?kind=add">Tell us if you know of one</a>.</p>
-<p class="src">Checked ${esc(f.checked)}. The county’s <a href="/budget">budget</a> is here, line by line. A budget is the plan; a checkbook shows what was paid.</p>
+<p>${esc(f.status)}${f.status_src ? ` <a href="${esc(f.status_src.url)}" rel="noopener">${esc(f.status_src.label)} ↗</a>` : ''} <a href="/feedback?kind=add">${esc(f.tell || 'Tell us if you know of one')}</a>.</p>
+<p class="src">Checked ${esc(f.checked)}.${f.note ? ' ' + esc(f.note.text) : ''}${f.note && f.note.url ? ` <a href="${esc(f.note.url)}">${esc(f.note.label)}</a>.` : ''}</p>
 </section>
 <section>
 <h2>How we get it done</h2>
 <ol style="line-height:1.6;padding-left:22px">
-<li><b>Sign, and bring two neighbors.</b> The goal is ${goal.toLocaleString('en-US')} signatures. You can hand in the count before then.</li>
-<li><b>Carry it to a meeting.</b> ${m ? `${esc(m.ev.name.split(' — ')[0])} meets next on <b>${esc(m.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}</b>, ${esc(m.ev.time)}, going by its regular schedule. Call the county clerk to confirm the day and room.` : 'Call the county clerk for the next meeting.'}</li>
+<li><b>Sign, and bring two neighbors.</b> The goal is ${goal.toLocaleString('en-US')} signatures. ${esc(f.early || 'You can hand in the count before then.')}</li>
+${f.first ? `<li><b>${esc(f.first.title)}</b> ${esc(f.first.text)}</li>` : ''}
+<li><b>Carry it to a meeting.</b> ${m ? `${esc(m.ev.name.split(' — ')[0])} meets next on <b>${esc(m.date.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }))}</b>, ${esc(m.ev.time)}, going by its regular schedule. ${esc(f.meet_note || 'Call the county clerk to confirm the day and room.')}` : esc(f.meet_note || 'Call the county clerk for the next meeting.')}${m && f.meet_src ? ` <a href="${esc(f.meet_src.url)}" rel="noopener">${esc(f.meet_src.label)} ↗</a>` : ''}</li>
 <li><b>Their answer goes here,</b> whatever it is, for everyone who signed.</li>
 </ol>
-<div style="display:flex;gap:8px;flex-wrap:wrap"><a href="https://countycommons.us/us/${esc(st)}/${esc(f.county_slug)}/paperwork/packet/${esc(f.campaign)}" style="${DARK}">Print everything to bring</a><a href="/petitions/${esc(p.id)}/print" style="${LIGHT}">Just the count</a></div>
-<p class="src">The full print has a checklist, the count, a page for ink signatures, a draft ordinance and a request for time on the agenda.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap">${off.packet ? `<a href="${esc(off.href)}" style="${DARK}">Print everything to bring</a><a href="/petitions/${esc(p.id)}/print" style="${LIGHT}">Just the count</a>` : `<a href="/petitions/${esc(p.id)}/print" style="${DARK}">Print the count to bring</a>`}<a href="/petitions/${esc(p.id)}/sheet" style="${LIGHT}">Print a paper sign-up sheet</a></div>
+<p class="src">${off.packet ? 'The full print has a checklist, the count, a page for ink signatures, a draft ordinance and a request for time on the agenda.' : 'The paper sheet is for people who would rather sign with a pen. Sign once, on paper or online, not both.'}</p>
 <h3>What you could say, in under a minute</h3>
 <blockquote style="border-left:3px solid var(--accent);margin:0;padding:2px 0 2px 14px;font-size:17px;line-height:1.55;max-width:60ch">${esc(f.say).replace('{who}', p.support >= 10 ? `I’m one of ${p.support.toLocaleString('en-US')} people who signed` : 'I signed')}</blockquote>
 </section>
@@ -89,13 +94,16 @@ ${p.timeline && p.timeline.length ? PV.trailHtml(p) : '<p class="src" style="mar
   return layout({ title: `${f.title} · petition`, current: '/petitions', body, county, description: `${f.ask} Sign it, bring two neighbors, and see what the county says.` });
 }
 
-// The banner on the county's home page and its national page.
-function banner(county, p, base) {
-  const f = focusOf(county); if (!f || !p) return '';
+// The banner on the county's home page and its national page: the first ask in
+// full, any others as one line under it.
+function banner(county, base) {
+  const P = require('../priorities');
+  const L = listOf(county).map(f => ({ f, p: P.getPublic(f.petition) })).filter(x => x.p); if (!L.length) return '';
+  const { f, p } = L[0];
   return `<div style="border:2px solid var(--ink);background:var(--card);padding:16px 18px;margin:16px 0 4px">
 <b style="font-size:clamp(20px,3.6vw,26px);line-height:1.2">${esc(f.title)}</b>
 <p style="margin:6px 0 10px;max-width:60ch">${esc(f.ask)} ${esc(f.hook)}</p>
-<a href="${base || ''}/${esc(f.path)}" style="${DARK};font-size:16px;padding:13px 22px">Sign it →</a> <span class="src" style="display:inline-block;margin-left:8px">${esc(require('../lib/milestone').phrase(p.support, 1e9))}</span></div>`;
+<a href="${base || ''}/${esc(f.path)}" style="${DARK};font-size:16px;padding:13px 22px">Sign it →</a> <span class="src" style="display:inline-block;margin-left:8px">${esc(require('../lib/milestone').phrase(p.support, 1e9))}</span>${L.slice(1).map(x => `<p style="margin:12px 0 0;border-top:1px solid var(--rule);padding-top:10px">Also: <a href="${base || ''}/${esc(x.f.path)}" style="font-weight:600">${esc(x.f.title)} →</a></p>`).join('')}</div>`;
 }
 
-module.exports = { page, banner, focusOf, nextMeeting };
+module.exports = { page, banner, listOf, byPath, byPetition, nextMeeting };
