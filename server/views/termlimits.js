@@ -61,7 +61,7 @@ function page(nv, o) {
   const by = byState(); const states = Object.keys(by).length;
   const N = nv.stateList();
   const f = 'font-size:16px;padding:8px;width:100%;box-sizing:border-box';
-  const err = { name: 'Please add your name — like signing a paper petition.', town: 'Please add your town.', junk: 'That didn’t look like a real signature.', county: 'We couldn’t find that county. Check the state and the spelling, like “Pulaski”.' }[o.error] || '';
+  const err = { ...require('../lib/signer').ERR, county: 'We couldn’t find that county. Check the state and the spelling, like “Pulaski”.' }[o.error] || '';
   const sName = o.st ? nv.stateName(o.st) : '';
   const done = o.st && applied(o.st);
   const fm = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(o.from || ''); const cName = fm ? nv.countyName(fm[1], fm[2]) : null;
@@ -75,19 +75,14 @@ function page(nv, o) {
   const form = `<form id="sign" method="post" action="/us/term-limits/sign" style="display:grid;gap:8px;max-width:540px;border:2px solid var(--ink);background:var(--card);padding:14px 16px">
   <b style="font-size:19px">Sign for term limits</b>
   ${err ? `<p class="src" style="color:var(--dead);margin:0">${esc(err)}</p>` : ''}
-  <label><b>Your name</b><input name="name" required maxlength="60" autocomplete="name" style="${f}"></label>
-  <label><b>Your town</b><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
   <label><b>State</b><select name="st" required style="${f}"><option value="">State…</option>${N.map(s => `<option value="${esc(s.st.toLowerCase())}"${o.st === s.st ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
   <label><b>County</b><input name="county" required maxlength="60" placeholder="Like “Pulaski”" style="${f}"></label></div>
-  <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
-  ${require('./local').fields(f + ';display:block', 'the county you typed above')}
+  ${require('./local').ask({ f: f + ';display:block', askState: false, place: 'the county you typed above' })}
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="state" value="1" checked style="margin-top:4px"> <span><b>Also ask my state legislature</b> to apply for a convention limited to congressional term limits. <span class="soft">(If your state already applied, you’re counted for Congress only.)</span></span></label>
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copies delivered to officials. <span class="soft">(Unchecked: counted by town only.)</span></span></label>
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”).</span></label>
-  <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+  ${require('../lib/support').box()}
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0">Sign</button>
-  <p class="src" style="margin:0">Your email is never shown; your name only if you check the box.</p>
+  ${require('./local').SMALL}
 </form>`;
   // The table: every state, its count, where its legislature stands.
   const row = (s) => {
@@ -135,18 +130,18 @@ function print(nv, st, qrSvg) {
   const nat = P.get(NAT_ID); const all = nat ? Object.keys(nat.supporters || {}).length : 0;
   const mine = Object.values((nat && nat.supporters) || {}).filter(s => stateOf(s.site) === st);
   const stP = P.get(stId(st)); const stSigners = Object.values((stP && stP.supporters) || {});
-  const shown = (list) => list.filter(x => x.show).sort((a, b) => String(b.at).localeCompare(String(a.at))).map(x => `${x.show}${x.town ? ', ' + x.town.toLowerCase().replace(/\b\w/g, c => c.toUpperCase()) : ''}`);
+  const shown = (list) => P.shownList(list).map(P.signerText);
   const a = applied(st); const sc = stateCount(st);
   const L = require('../lib/civiclaw').law(st);
   const legis = L && L.legislators ? L.legislators : { url: 'https://openstates.org/find_your_legislator/', label: 'Open States: find your state legislators' };
   const today = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
   const qr = qrSvg ? `<div style="width:1.1in;height:1.1in;flex:none">${qrSvg.replace('<svg ', '<svg width="100%" height="100%" ')}</div>` : '';
-  const foot = (ref) => `<div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.4">${qr}<div><b>Reference: ${esc(ref)}</b><br>Scan or visit to see the live count, by state, and every source: countycommons.us/us/term-limits<br>Signatures are counted, not verified: one per browser. Started by ${esc(k.congress.by)}. County Commons is independent and not a government website.</div></div>`;
-  const nameList = (names) => names.length ?`<p style="margin:10px 0 2px"><b>Signers in ${esc(S)} who chose to show their name</b></p><ul style="list-style:none;padding:0;margin:0;columns:2 220px;font-size:13px">${names.slice(0, 400).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
+  const foot = (ref) => `<div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.4">${qr}<div><b>Reference: ${esc(ref)}</b><br>${require('../lib/support').PRINT} Scan or visit to see the live count, by state, and every source: countycommons.us/us/term-limits<br>Signatures are counted, not verified: one per browser. Started by ${esc(k.congress.by)}. County Commons is independent and not a government website.</div></div>`;
+  const nameList = (names) => names.length ?`<p style="margin:10px 0 2px"><b>Signers in ${esc(S)} who chose to be shown</b></p><ul style="list-style:none;padding:0;margin:0;columns:2 220px;font-size:13px">${names.slice(0, 400).map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   const sheet = (ref, to, title, why, count, extra, names) => `<div class="sheet" style="margin:0 0 18px">
 <p style="margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase">Petition · ${esc(S)} · as of ${today}</p>
 <h2>${esc(title)}</h2><p><b>To:</b> ${esc(to)}</p><p>${esc(why)}</p>
-<p style="font-size:18px"><b>${num(count)}</b> resident${count === 1 ? '' : 's'} of ${esc(S)} ${count === 1 ? 'has' : 'have'} signed as of ${today}${extra ? `, and <b>${num(extra)}</b> across the country` : ''}.</p>${nameList(names)}${foot(ref)}</div>`;
+<p style="font-size:18px"><b>${num(count)}</b> ${count === 1 ? 'person' : 'people'} in ${esc(S)} ${count === 1 ? 'has' : 'have'} signed as of ${today}${extra ? `, and <b>${num(extra)}</b> across the country` : ''}.</p>${nameList(names)}${foot(ref)}</div>`;
   const css = `<style>.sheet{border:1px solid var(--rule);background:var(--card);padding:22px 26px;max-width:720px;font-size:15px;line-height:1.5}.sheet h2{font-size:22px;margin:4px 0 8px;text-transform:none;letter-spacing:0;font-family:var(--sans)}
 @media print{body *{visibility:hidden}.sheets,.sheets *{visibility:visible}.sheets{position:absolute;left:0;top:0}.sheet{border:0;padding:0;max-width:none;background:#fff;color:#000;break-after:page}}</style>`;
   const fill = (t) => String(t).replace(/\{state\}/g, S);

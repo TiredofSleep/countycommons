@@ -42,7 +42,7 @@ if (cmd === 'find') {
 <h2 style="font-size:18px">Signatures by town</h2><table><tbody>${k.by_town.map(([t, n]) => `<tr><td>${esc(t)}</td><td style="text-align:right">${n}</td></tr>`).join('')}</tbody></table>
 <h2 style="font-size:18px">Signers who asked to be named (${k.names.length})</h2>
 ${k.names.length ? `<table><thead><tr><th>Name</th><th>Town</th><th>Street address</th><th>Checked as local</th></tr></thead><tbody>${k.names.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.town)}</td><td>${esc(x.address)}</td><td>${x.local === 'street' ? 'street address' : x.local === 'zip' ? 'ZIP code' : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="small">None asked to be named; all are counted by town above.</p>'}
-<p class="small" style="margin-top:.3in">How it was counted: one signature per browser, as typed by each signer, not verified against voter rolls. ${k.duplicates_removed} duplicate${k.duplicates_removed === 1 ? '' : 's'} (same email, phone, or name and town) removed. Names appear only for signers who checked the box to be named.</p>
+<p class="small" style="margin-top:.3in">${require('../server/lib/support').PRINT} How it was counted: one signature per browser, as typed by each signer, not verified against voter rolls. ${k.duplicates_removed} duplicate${k.duplicates_removed === 1 ? '' : 's'} (same email, phone, or name and town) removed. Names appear only for signers who checked the box to be named.</p>
 </body></html>\n`);
 } else if (cmd === 'outcome') {
   need(P.getPublic(id));

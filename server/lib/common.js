@@ -45,7 +45,7 @@ function block(c, opts) {
     return `<div class="issue" style="display:block"><div class="eyebrow" style="margin:0 0 2px">${esc(t.name)}</div><a href="${abs}${base}/ask/${esc(t.camp)}" style="color:inherit;text-decoration:none"><b>${esc(title)}</b></a>${fact(t.key, c) ? `<p class="src" style="margin:4px 0 0;max-width:none">${fact(t.key, c)}</p>` : ''}${(t.c.best || []).length ? `<p class="src" style="margin:4px 0 0;max-width:none">Already done in ${esc(t.c.best.slice(0, 3).map(b => b.name).join('; '))}${t.c.best.length > 3 ? ' and more' : ''}.</p>` : ''}<p style="margin:6px 0 0"><a href="${abs}${base}/ask/${esc(t.camp)}" style="font-weight:600">Read it or sign just this one →</a> <span class="soft" style="font-size:13px">${esc(M.phrase(n, goal))}</span></p></div>`;
   }).join('');
   const f = 'font-size:16px;padding:8px;width:100%;box-sizing:border-box';
-  const err = { name: 'Please add your name — like signing a paper petition.', town: 'Please add your town.', junk: 'That didn’t look like a real signature.' }[o.cg] || '';
+  const err = { ...require('./signer').ERR }[o.cg] || '';
   const link = `https://countycommons.us${base}/common-ground`;
   const btn = 'font-family:var(--mono);font-size:14px;font-weight:600;padding:8px 14px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none';
   const form = o.cg === 'signed'
@@ -54,15 +54,10 @@ function block(c, opts) {
     : `<form method="post" action="${abs}${base}/common-ground/sign" style="display:grid;gap:8px;max-width:520px;border:2px solid var(--ink);background:var(--card);padding:14px 16px">
   <b style="font-size:18px">Sign all four for ${esc(c.name)}</b>
   ${err ? `<p class="src" style="color:var(--dead);margin:0">${esc(err)}</p>` : ''}
-  <label><b>Your name</b><input name="name" required maxlength="60" autocomplete="name" style="${f}"></label>
-  <label><b>Your town</b> <span class="soft">(in ${esc(c.name)})</span><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
-  <label>Email <span class="soft">(optional — to hear when they’re delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
-  ${LC.covers(c.geoid) ? require('../views/local').fields(f + ';display:block', c.name) : ''}
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copies delivered to officials. <span class="soft">(Unchecked: counted by town only.)</span></span></label>
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
-  <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+  ${require('../views/local').ask({ f: f + ';display:block', state: sn, place: c.name, check: LC.covers(c.geoid) })}
+  ${require('./support').box(sn)}
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0">Sign all four</button>
-  <p class="src" style="margin:0">Your email is never shown; your name only if you check the box. Or sign just the ones you want, below.</p>
+  ${require('../views/local').SMALL}
 </form>`;
   return `
 <section id="common-ground">
@@ -70,7 +65,7 @@ function block(c, opts) {
 <p class="src" style="max-width:none">Four petitions to ${esc(A.addressee(c))}: clean water, every dollar in the open, grants shown start to finish, and the facts before any data center vote. Each is counted in ${esc(c.name)} and delivered at its goal, with the answer posted. <a href="${abs}/us/common-ground">Across the country →</a></p>
 ${form}
 <p style="margin:8px 0 0"><a href="${abs}${base}/petition" style="font-weight:600">Petition at every level: your city, the county, the state and Congress →</a></p>
-<p style="margin:4px 0 12px"><a href="${abs}${base}/paperwork" style="font-weight:600">Make it official: draft ordinances, letters and an agenda request to print →</a></p>
+<p style="margin:4px 0 12px"><a href="${abs}${base}/paperwork" style="font-weight:600">Take it further: draft ordinances, letters and an agenda request to print →</a></p>
 ${rows}
 </section>`;
 }

@@ -181,8 +181,8 @@ ${L && L.notice ? `<p><b>Meeting notice in ${esc(S)}:</b> ${esc(L.notice.text)}<
 <p>${esc(String(x.why).replace(/\{county\}/g, c.name))}</p>
 <p style="font-size:18px"><b>${t.n.toLocaleString('en-US')}</b> ${t.n === 1 ? 'person has' : 'people have'} signed as of ${today}.${t.towns.length ? ` By town: ${t.towns.map(([w, n]) => `${esc(w)} ${n}`).join(', ')}.` : ''}</p>
 ${pet ? require('./local').printed(pet) : ''}
-${names.length ? `<p style="margin:0 0 4px"><b>Signers who chose to show their name</b></p><p style="columns:2 220px;font-size:13px">${names.slice(0, 300).map(n => `${esc(n.name)}${n.town ? ', ' + esc(n.town) : ''}`).join('<br>')}</p>` : ''}
-<p style="font-size:12.5px">Towns with fewer than 3 signers are counted but not listed. Signatures are counted one per browser. Started by ${esc(A.campaigns().started_by)}.</p>
+${names.length ? `<p style="margin:0 0 4px"><b>Signers who chose to be shown</b></p><p style="columns:2 220px;font-size:13px">${names.slice(0, 300).map(n => esc(P.signerText(n))).join('<br>')}</p>` : ''}
+<p style="font-size:12.5px">Towns with fewer than 3 signers are counted but not listed. ${require('../lib/support').PRINT} Signatures are counted one per browser. Started by ${esc(A.campaigns().started_by)}.</p>
 ${ST.block(c, campId, qrSvg)}</div>`;
   const html = `${RV.PRINT_CSS}<style>@media print{.letter{position:static}.pb{page-break-before:always}}</style>
 <header class="page"><div class="eyebrow">${esc(c.name)} · delivery packet</div>

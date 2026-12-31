@@ -12,9 +12,7 @@ const LOC = require('./local');
 // kept in public on /outcomes. Public pages show counts and towns, never names;
 // a signer's name goes on the copy handed to officials only if they ask.
 
-const HONEST = 'This is a petition to your elected officials — like the clipboard at the courthouse door. It does not put anything on the ballot; in Arkansas and most states that takes ink signatures from registered voters.';
-const HONEST_GENERIC = 'This is a petition to your elected officials — like the clipboard at the courthouse door. It does not put anything on the ballot; that takes the state’s official petition process.';
-const honest = (county) => county.state === 'Arkansas' ? HONEST : HONEST_GENERIC;
+const honest = (county) => require('../lib/support').line(county.state);
 
 // Who a petition at a level goes to, by name where we have it.
 function addressee(data, lvl) {
@@ -191,7 +189,7 @@ function petitionPage(data, p, opts) {
   const to = addressee(data, lvl);
   const goal = PV.levelThreshold(lvl, county);
   const towns = (o.places && o.places.places || []).map(x => x.name);
-  const err = { name: 'Please add your name — like signing a paper petition.', town: 'Please add the town you live in.', junk: 'That didn’t look like a real signature.' }[o.error] || '';
+  const err = { ...require('../lib/signer').ERR }[o.error] || '';
   const who = LOC.levels(p).includes(o.who) ? o.who : null;
   const sols = require('../solutions').listForPetition(p.id);
   const body = `
@@ -209,17 +207,12 @@ ${o.mine ? `<p style="font-size:17px"><b>✓ You’ve signed this petition.</b> 
 <h2 style="text-transform:none;letter-spacing:0">Sign</h2>
 ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
 <form method="post" action="/petitions/${esc(p.id)}/sign" style="display:grid;gap:8px;max-width:520px">
-  <label><b>Your name</b><br><input name="name" required maxlength="60" autocomplete="name" style="width:100%;font-size:16px;padding:8px"></label>
-  <label><b>Your town</b><br><input name="town" required maxlength="60" list="towns" autocomplete="address-level2" style="width:100%;font-size:16px;padding:8px"></label>
+  ${LOC.askFor(p, { f: 'width:100%;font-size:16px;padding:9px;box-sizing:border-box;display:block', state: county.state, towns: 'towns' })}
   <datalist id="towns">${towns.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
-  <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><br><input name="email" type="email" maxlength="120" autocomplete="email" style="width:100%;font-size:16px;padding:8px"></label>
-  ${LOC.fieldsFor(p, 'width:100%;font-size:16px;padding:8px;display:block;box-sizing:border-box')}
-  <label>A sentence of your own <span class="soft">(optional)</span><br><input name="why" maxlength="300" style="width:100%;font-size:15px;padding:8px"></label>
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy handed to the officials. <span class="soft">(Leave it unchecked and you’re counted by town only.)</span></span></label>
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
-  <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <label>A sentence of your own <span class="soft">(optional)</span><input name="why" maxlength="300" style="width:100%;font-size:15px;padding:8px;box-sizing:border-box;display:block"></label>
+  ${require('../lib/support').box(county.state)}
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Sign the petition</button>
-  <p class="src" style="margin:0">Your email is never shown. Your name and town are shown only if you check the box above, and only as first name, last initial and town. Nothing is sold or shared. One signature per person.</p>
+  ${require('./local').SMALL}
 </form>`}
 </section>
 ${require('./printcount').trail({ official: require('./paperwork').officialFor(p), mine: !!o.mine, to, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + reqctx.url(`/petitions/${p.id}`) + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(reqctx.url(`/petitions/${p.id}`) + '?via=email')}">Email</a>`, print: `/petitions/${p.id}/print`, solutions: { href: `/petitions/${p.id}/solutions`, count: sols.length } })}
@@ -293,7 +286,7 @@ ${LOC.levels(p).length ? `<h2 style="font-size:18px">Signers who showed they’r
 <table><tbody>${packet.by_town.map(([t, n]) => `<tr><td>${esc(t)}</td><td style="text-align:right">${n}</td></tr>`).join('')}</tbody></table>
 <h2 style="font-size:18px">Signers who asked to be named (${packet.names.length})</h2>
 ${packet.names.length ? `<table><thead><tr><th>Name</th><th>Town</th><th>Street address</th><th>Checked as local</th></tr></thead><tbody>${packet.names.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.town)}</td><td>${esc(x.address)}</td><td>${x.local === 'street' ? 'street address' : x.local === 'zip' ? 'ZIP code' : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="small">None asked to be named; all are counted by town above.</p>'}
-<p class="small" style="margin-top:.3in">How it was counted: one signature per browser, as typed by each signer — not verified against voter rolls. ${packet.duplicates_removed} duplicate${packet.duplicates_removed === 1 ? '' : 's'} (same email, phone, or name and town) removed. Names and street addresses appear only for signers who checked the box for each. The officials’ answer will be posted at ${esc(reqctx.url('/outcomes'))}.</p>
+<p class="small" style="margin-top:.3in">${require('../lib/support').PRINT} How it was counted: one signature per browser, as typed by each signer — not verified against voter rolls. ${packet.duplicates_removed} duplicate${packet.duplicates_removed === 1 ? '' : 's'} (same email, phone, or name and town) removed. Names and street addresses appear only for signers who checked the box for each. The officials’ answer will be posted at ${esc(reqctx.url('/outcomes'))}.</p>
 </body></html>`;
 }
 

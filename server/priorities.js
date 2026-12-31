@@ -108,6 +108,8 @@ function support(participant, id, why, sig) {
   if (sig) {
     const town = String(sig.town || '').trim().replace(/\s+/g, ' ').slice(0, 60);
     if (town) entry.town = town;
+    if (sig.state) entry.state = String(sig.state).slice(0, 40);
+    if (sig.place !== undefined) entry.place = !!sig.place; // may the city and state be shown? (older signatures: shown with the name)
     if (sig.deliver) entry.deliver = true;
     if (sig.deliver_address) entry.deliver_address = true; // the choice only; the address itself is in the identity store
     if (sig.show) entry.show = String(sig.show).slice(0, 40); // "Maria G." — only when the signer chose to show it
@@ -196,10 +198,14 @@ function shownName(full) {
   return w.length === 1 ? cap(w[0]).slice(0, 30) : cap(w[0]).slice(0, 30) + ' ' + w[w.length - 1].charAt(0).toUpperCase() + '.';
 }
 // Signers who chose to show their name, newest first.
+const townCase = (t) => String(t).toLowerCase().replace(/(^|[\s-])\p{L}/gu, (c) => c.toUpperCase());
+const placeText = (x) => [x.town ? townCase(x.town) : '', x.state || ''].filter(Boolean).join(', ');
+// One signer in a list: "Maria G., Dover, Arkansas", "Maria G." or "Someone in Dover, Arkansas".
+const signerText = (x) => x.name ? [x.name, x.town].filter(Boolean).join(', ') : 'Someone in ' + x.town;
 const shownSigners = (p) => shownList(Object.values(p.supporters || {}));
 function shownList(list) {
-  return list.filter(x => x.show).sort((a, b) => String(b.at).localeCompare(String(a.at)))
-    .map(x => ({ name: x.show, town: x.town ? x.town.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : '', at: x.at }));
+  return list.filter(x => x.show || x.place).sort((a, b) => String(b.at).localeCompare(String(a.at)))
+    .map(x => ({ name: x.show || '', town: x.place === false ? '' : placeText(x), at: x.at }));
 }
 function townCounts(p) {
   const raw = {};
@@ -396,4 +402,4 @@ function deliverAddress(participant, id, on) {
   save(s); return true;
 }
 
-module.exports = { deliverAddress, shownList, reword, setSolution, bulkSupport, shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };
+module.exports = { deliverAddress, shownList, signerText, reword, setSolution, bulkSupport, shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };

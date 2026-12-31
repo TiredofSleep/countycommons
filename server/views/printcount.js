@@ -37,7 +37,7 @@ ${LOC.printed(p)}
 ${towns.length ? `<table><tbody>${towns.map(([t, n]) => `<tr><td>${esc(t)}</td><td style="text-align:right">${n}</td></tr>`).join('')}</tbody></table><p style="font-size:12.5px;margin-top:4px">Towns with fewer than 3 signers are counted in the total but not listed, so no one stands out.</p>` : ''}
 ${signers(LOC.narrow(p, meta.who), { print: true, limit: 400 })}
 <div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.4">${qrBox(meta.qr)}
-<div><b>Reference: ${esc(meta.ref)}</b><br>Scan or visit to see the live count and every document about this petition: ${esc(meta.link.replace(/^https:\/\//, ''))}<br>Signatures are counted one per browser. Started by ${esc(p.by || 'a resident')}. County Commons is independent and not a government website.</div></div>
+<div><b>Reference: ${esc(meta.ref)}</b><br>Scan or visit to see the live count and every document about this petition: ${esc(meta.link.replace(/^https:\/\//, ''))}<br>${require('../lib/support').PRINT} Signatures are counted one per browser. Started by ${esc(p.by || 'a resident')}. County Commons is independent and not a government website.</div></div>
 </div>
 <p><button type="button" data-print hidden style="font-family:var(--mono);font-size:15px;font-weight:600;padding:10px 18px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Print this sheet</button></p>
 <h2 style="margin-top:18px">How to deliver it</h2>${DELIVER(meta.to)}
@@ -62,7 +62,7 @@ function commonGround(c, nv, qrSvg) {
 <h2>Four things residents of ${esc(c.name)} are asking for</h2>
 <p><b>To:</b> ${esc(to)}</p>
 <table><tbody><tr><td><b>Petition</b></td><td style="text-align:right"><b>Signed</b></td></tr>${rows}</tbody></table>
-<p style="font-size:12.5px;margin-top:4px">Signatures are counted, not verified: one per browser. Towns with fewer than 3 signers are counted but not listed.</p>
+<p style="font-size:12.5px;margin-top:4px">${require('../lib/support').PRINT} Signatures are counted, not verified: one per browser. Towns with fewer than 3 signers are counted but not listed.</p>
 <div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:12px;padding-top:10px;font-size:13px;line-height:1.4">${qrBox(qrSvg)}
 <div><b>See the live count, the full text of each petition, and the sources:</b><br>countycommons.us${esc(base)}/common-ground<br>Started by Brayden Sanders, founder of County Commons, an independent public-records project. Not a government website.</div></div>
 </div>
@@ -85,7 +85,7 @@ ${step(n++, mine, mine ? 'You signed' : 'Sign it', mine ? '' : '<a href="#sign">
 ${solutions ? step(n++, false, 'See solutions', sol) : ''}
 ${step(n++, false, 'Share it', share)}
 ${step(n++, false, 'Print the current count, any time', `<a href="${esc(print)}" style="${btn}">Print the count to hand in →</a> <span class="src">It updates as people sign. No names are printed.</span>`)}
-${official ? step(n++, false, 'Make it official', official.packet
+${official ? step(n++, false, 'Take it further', official.packet
   ? `<a href="${esc(official.href)}" style="${btn}">Print the delivery packet →</a> <span class="src">One print with everything to hand in: a checklist, the count, a draft for the county to adopt, a letter asking a member to sponsor it, and a request for time on the agenda.</span>${official.sheet ? ` <a href="${esc(official.sheet)}">Or just a page for signatures in ink</a>.` : ''}`
   : `<a href="${esc(official.href)}" style="${btn}">Paperwork for ${esc(official.county)} →</a> <span class="src">A request for time on the meeting agenda, a formal letter with the count, and records requests, with where each one goes.</span>${official.sheet ? ` <a href="${esc(official.sheet)}">Print a page for signatures in ink →</a>` : ''}`) : ''}
 ${step(n++, false, 'Deliver it', `Hand it to ${esc(to)} at a public meeting or the clerk’s office, and ask for a date stamp.${how ? ` <br><span class="src">${how}</span>` : ""}${write ? ` Or <a href="${esc(write)}">write your own letter with the count printed in</a>.` : ''}`)}
@@ -97,14 +97,14 @@ ${step(n++, false, 'Tell us', '<a href="/us/feedback?kind=add">Tell us you deliv
 function signers(p, opts) {
   const o = opts || {};
   const names = p.names || [], level = p.narrowed && require('./local').NAME[p.narrowed].toLowerCase();
-  if (!names.length) return level ? `<p style="margin:10px 0 0">No one with a ${esc(level.replace(' checked', ''))} that passed the check has chosen to show their name${o.print ? '' : ' yet'}. They still count.</p>` : '';
+  if (!names.length) return level ? `<p style="margin:10px 0 0">No one with a ${esc(level.replace(' checked', ''))} that passed the check has chosen to be shown${o.print ? '' : ' yet'}. They still count.</p>` : '';
   const lim = o.limit || 12;
   const when = (at) => { const d = new Date(at); return isNaN(d) ? '' : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); };
   const shown = names.slice(0, lim);
   const rest = Math.max(0, (p.support || 0) - shown.length);
-  return `<div style="margin:10px 0 0"><b>${o.print ? 'Signers who chose to show their name' : 'Signed by'}${level ? `, ${esc(level)}` : ''}</b>
-<ul style="list-style:none;padding:0;margin:4px 0 0;${o.print ? 'columns:2 220px;font-size:13px' : 'font-size:15px'}">${shown.map(x => `<li style="margin:0 0 3px">${esc(x.name)}${x.town ? ', ' + esc(x.town) : ''}${o.print ? '' : ` <span class="soft" style="font-size:12.5px">· ${esc(when(x.at))}</span>`}</li>`).join('')}</ul>
-${level ? '<p class="src" style="margin:2px 0 0">Only people who chose to show their name are listed.</p>' : rest ? `<p class="src" style="margin:2px 0 0">${names.length > lim ? `and ${(names.length - lim).toLocaleString('en-US')} more who showed their names, plus ` : 'and '}${(p.support - names.length).toLocaleString('en-US')} who signed without showing their name.</p>` : ''}</div>`;
+  return `<div style="margin:10px 0 0"><b>${o.print ? 'Signers who chose to be shown' : 'Signed by'}${level ? `, ${esc(level)}` : ''}</b>
+<ul style="list-style:none;padding:0;margin:4px 0 0;${o.print ? 'columns:2 220px;font-size:13px' : 'font-size:15px'}">${shown.map(x => `<li style="margin:0 0 3px">${esc(require('../priorities').signerText(x))}${o.print ? '' : ` <span class="soft" style="font-size:12.5px">· ${esc(when(x.at))}</span>`}</li>`).join('')}</ul>
+${level ? '<p class="src" style="margin:2px 0 0">Only people who chose to be shown are listed.</p>' : rest ? `<p class="src" style="margin:2px 0 0">${names.length > lim ? `and ${(names.length - lim).toLocaleString('en-US')} more who chose to be shown, plus ` : 'and '}${(p.support - names.length).toLocaleString('en-US')} who signed without being shown.</p>` : ''}</div>`;
 }
 
 module.exports = { single, commonGround, trail, signers };

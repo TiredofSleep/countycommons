@@ -71,12 +71,13 @@ function issuesPage(data, opts) {
   <div class="eyebrow">${esc(county.name)}, ${esc(county.state)}</div>
   <h1>Open questions — at every level</h1>
   <div class="src"><b>The counting room — where residents’ answers become a published count.</b> There's a question board for every level of government, from your town up to the nation. Each one is advisory signal carried to the body that decides — and it informs the government we have; it never replaces it. No account needed, one voice per sitting, changeable while your window stays open.</div>
+  <div style="margin-top:10px">${require('../lib/support').box(county.state, 'question')}</div>
 </header>
 
 <div id="board">${levelFunnel(levels, current.id, '')}</div>
 
 <div class="issue" style="display:block;border-left:3px solid var(--accent)">
-  <div class="eyebrow" style="color:var(--accent)">the <b>${esc(current.label)}</b> questions — their own count, their own votes</div>
+  <div class="eyebrow" style="color:var(--accent)">the <b>${esc(current.label)}</b> questions — their own count</div>
   <p class="src" style="margin:4px 0 0">These are questions for what ${current.kind === 'national' ? 'the country' : current.kind === 'state' ? esc(county.state) : esc(current.label)} should do. Each is answered by ${isLocal ? 'people here' : 'people across the whole network'}, and at <b>${threshold}</b> responses the result is carried to <b>${esc(current.body)}</b>.${!isLocal ? ' National and state boards pool answers from every county on the platform.' : ''}</p>
 </div>
 
@@ -161,6 +162,7 @@ ${t.connections ? `<p class="src">Who's answering, self-reported (not verified):
   <div class="eyebrow">${esc(county.name)} · open question · open sentiment (Tier 0) · opened ${esc(draft.opened)}</div>
   <h1 style="font-size:clamp(18px,3.5vw,26px)">${esc(draft.final_wording)}</h1>
   <p style="margin:6px 0 0">${scopeBadge(draft, county)} <span class="src">— advisory signal to ${scopeBody(draft.scope, county, draft)}.</span></p>
+  <div style="margin-top:10px">${require('../lib/support').box(county.state, 'question')}</div>
   ${justVoted ? `<div class="stamp" style="position:static;display:inline-block;transform:none;margin-top:10px">Counted ✓ — you answered ${esc(justVoted.toUpperCase())}</div>` : ''}
 </header>
 
@@ -185,7 +187,7 @@ ${rulesDialog(county)}
 <h2>The count so far <span class="sub">— aggregate only, always</span></h2>
 ${results}
 <div style="max-width:520px;margin:6px 0 10px">${require('./priorities').progressBar(t.total, threshold, 'the body that decides')}</div>
-<p class="src" style="margin:0">Every answer moves this bar in real time — including yours. At <b>${threshold}</b>, the result is printed and hand-delivered.</p>${justVoted ? '<p class="src" style="color:var(--sourced);margin:4px 0 0"><b>Your vote is in the count above.</b></p>' : ''}
+<p class="src" style="margin:0">Every answer moves this bar in real time — including yours. At <b>${threshold}</b>, the result is printed and hand-delivered.</p>${justVoted ? '<p class="src" style="color:var(--sourced);margin:4px 0 0"><b>Your answer is in the count above.</b></p>' : ''}
 <p class="src">Tier 0 means open sentiment: it shows how visitors lean, and it is never cited as verified resident opinion. Phone, residency, and voter verification tiers arrive with the full voting layer — and results will always display every tier's count separately.</p>
 <p class="src">These counts are unofficial: gathered by an independent community platform, not by any government. This is not an election, a referendum, or a legal petition — its only weight is that the counting is published and checkable.</p>
 <p class="src"><b>Plainly:</b> because a Tier 0 answer takes no verification, a determined person can pad this number — that is exactly the weakness the verification tiers (phone, residency, voter-file) are built to close. Until then, treat these as open sentiment, not proof. Public signatures (real names, by choice) and the raw count are shown separately.</p>

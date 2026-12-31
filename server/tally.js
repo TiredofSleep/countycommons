@@ -89,7 +89,7 @@ function petitionPacket(id) {
     if (l) { local.zip++; if (l.how === 'street') local.street++; }
     const town = s.town || 'Town not given';
     byTown[town] = (byTown[town] || 0) + 1;
-    if ((s.deliver || s.deliver_address) && r.name) names.push({ name: String(r.name).trim(), town: s.town || '', address: s.deliver_address && own.address ? own.address + (own.zip ? ', ' + own.zip : '') : '', local: l ? l.how : null });
+    if ((s.deliver || s.deliver_address) && r.name) names.push({ name: String(r.name).trim(), town: [s.town, s.state].filter(Boolean).join(', '), address: s.deliver_address && own.address ? own.address + (own.zip ? ', ' + own.zip : '') : '', local: l ? l.how : null });
   }
   names.sort((a, b) => a.town.localeCompare(b.town) || a.name.localeCompare(b.name));
   return { id, total, duplicates_removed: removed, by_town: Object.entries(byTown).sort((a, b) => b[1] - a[1]), names, local };
@@ -118,7 +118,7 @@ function localTally(id) {
   for (const [part, s] of Object.entries(p.supporters || {})) {
     const l = (regs[part] || {}).local; if (!l || !here(l.geoid)) continue;
     if (l.code) { if (seen.has(l.code)) continue; seen.add(l.code); }
-    for (const k of l.how === 'street' ? ['zip', 'street'] : ['zip']) { out[k]++; if (s.show) out.names[k].push(s); }
+    for (const k of l.how === 'street' ? ['zip', 'street'] : ['zip']) { out[k]++; out.names[k].push(s); }
   }
   for (const k of ['zip', 'street']) out.names[k] = P.shownList(out.names[k]);
   return out;

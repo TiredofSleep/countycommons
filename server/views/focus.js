@@ -34,7 +34,7 @@ function page(data, f, p, opts) {
   const towns = (o.places && o.places.places || []).map(x => x.name);
   const link = reqctx.url('/' + f.path);
   const msg = `${f.share} Takes a minute:`;
-  const err = { name: 'Please add your name, like signing a paper petition.', town: 'Please add the town you live in.', junk: 'That didn’t look like a real signature.' }[o.error] || '';
+  const err = { ...require('../lib/signer').ERR }[o.error] || '';
   const share = `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><a href="sms:?&body=${encodeURIComponent(msg + ' ' + link + '?via=text')}" style="${DARK}">Text it to two neighbors</a><a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener" style="${LIGHT}">Share on Facebook</a><a href="mailto:?subject=${encodeURIComponent(f.title)}&body=${encodeURIComponent(msg + ' ' + link + '?via=email')}" style="${LIGHT}">Email it</a><a href="/petitions/${esc(p.id)}/flyer" style="${LIGHT}">Print a flyer</a></div>
   <label class="src" style="display:block;margin-top:8px">Or copy the link: <input readonly value="${esc(link + '?via=copy')}" style="width:100%;max-width:420px;font-size:14px;padding:6px"></label>`;
   const m = nextMeeting(data.calendar, f.meeting);
@@ -57,16 +57,11 @@ ${o.mine ? `<div class="issue" style="display:block;border-left:3px solid var(--
 ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
 <form method="post" action="/petitions/${esc(p.id)}/sign" style="display:grid;gap:9px;max-width:520px;border:2px solid var(--ink);background:var(--card);padding:14px 16px;margin-top:12px">
   <input type="hidden" name="from" value="focus">
-  <label><b>Your name</b><input name="name" required maxlength="60" autocomplete="name" style="${fld}"></label>
-  <label><b>Your town</b><input name="town" required maxlength="60" list="towns" autocomplete="address-level2" style="${fld}"></label>
+  ${LOC.askFor(p, { f: fld + ';display:block', state: county.state, towns: 'towns' })}
   <datalist id="towns">${towns.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
-  <label>Email <span class="soft">(optional, to hear the answer)</span><input name="email" type="email" maxlength="120" autocomplete="email" style="${fld}"></label>
-  ${LOC.fieldsFor(p, fld + ';display:block')}
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy handed to the officials.</span></label>
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span>Show my name here, as first name, last initial and town.</span></label>
-  <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>
+  ${require('../lib/support').box(county.state)}
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:17px;font-weight:600;padding:13px 24px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Sign it</button>
-  <p class="src" style="margin:0">Your email is never shown. Leave both boxes empty and you’re only counted. Nothing is sold or shared.</p>
+  ${require('./local').SMALL}
 </form>`}
 </section>
 <section>

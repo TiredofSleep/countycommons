@@ -465,15 +465,10 @@ function countyChooser(p, f) {
   ${st ? `<input type="hidden" name="st" value="${esc(st)}">` : `<label><b>Your state</b><select name="st" required style="${f}"><option value="">Choose…</option>${states.map(([k, s]) => `<option value="${esc(k)}">${esc(s.name)}</option>`).join('')}</select></label>`}
   <label><b>Your county</b>${st ? ` <span class="soft">(in ${esc(p.state)})</span>` : ''}<input name="county_name" required maxlength="60" list="cc-counties" placeholder="e.g. Pulaski County" style="${f}"></label>
   ${names.length ? `<datalist id="cc-counties">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : ''}
-  <label><b>Your name</b><input name="name" required maxlength="60" autocomplete="name" style="${f}"></label>
-  <label><b>Your town</b><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
-  <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
-  ${require('./local').fieldsFor(p, f + ';display:block', p.level === 'national' || p.level === 'state' ? 'your county' : null)}
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy delivered to officials. <span class="soft">(Unchecked: counted by county only.)</span></span></label>
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
-  <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+  ${require('./local').askFor(p, { f: f + ';display:block', askState: false })}
+  ${require('../lib/support').box(p.state)}
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0">Sign the petition</button>
-  <p class="src" style="margin:0">Your email is never shown. Your name and town are shown only if you check the box above, and only as first name, last initial and town. Nothing is sold or shared.</p>
+  ${require('./local').SMALL}
 </form>`;
 }
 // "/us/ar/pulaski" from a state code and a typed county name ("Pulaski", "Pulaski County").
@@ -570,7 +565,7 @@ function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver, 
   const f = 'font-size:16px;padding:8px;width:100%;box-sizing:border-box';
   const btn = 'font-family:var(--mono);font-size:14px;font-weight:600;padding:8px 14px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none';
   const sols = require('../solutions').listForPetition(p.id);
-  const err = { name: 'Please add your name — like signing a paper petition.', town: 'Please add your town.', county: 'We couldn’t find that county in that state — check the spelling, like “Pulaski County”.', junk: 'That didn’t look like a real signature.' }[error] || '';
+  const err = { ...require('../lib/signer').ERR, county: 'We couldn’t find that county in that state — check the spelling, like “Pulaski County”.' }[error] || '';
   const body = `
 <header class="page"><div class="eyebrow">County Commons · ${isCounty && home ? esc(home.name + ', ' + home.state) + ' petition' : p.level === 'national' ? 'national petition' : esc(p.state) + ' petition'}</div>
 <h1>${esc(p.title)}</h1>
@@ -586,15 +581,10 @@ ${mine ? `<p style="font-size:17px"><b>✓ You’ve signed this petition.</b> ${
 ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
 ${fromName ? `<form method="post" action="${esc(action || '/us/petitions/' + p.id + '/sign')}" style="display:grid;gap:8px;max-width:520px">
   <input type="hidden" name="from" value="${esc(from)}">
-  <label><b>Your name</b><input name="name" required maxlength="60" autocomplete="name" style="${f}"></label>
-  <label><b>Your town</b> <span class="soft">(in ${esc(fromName)})</span><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
-  <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
-  ${require('./local').fieldsFor(p, f + ';display:block', p.level === 'national' || p.level === 'state' ? 'your county' : null)}
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy delivered to officials. <span class="soft">(Unchecked: counted by county only.)</span></span></label>
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
-  <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+  ${require('./local').askFor(p, { f: f + ';display:block', state: fromName.split(', ').pop() })}
+  ${require('../lib/support').box(p.state)}
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0">Sign the petition</button>
-  <p class="src" style="margin:0">Your email is never shown. Your name and town are shown only if you check the box above, and only as first name, last initial and town. Nothing is sold or shared.</p>
+  ${require('./local').SMALL}
 </form>` : countyChooser(p, f)}`}
 </section>
 ${require('./printcount').trail({ official: require('./paperwork').officialFor(p), mine, to, how: deliverHow(p, home), write: home && isCounty ? `${home.path}/write?p=${encodeURIComponent(p.id)}` : null, share: `<a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener">Facebook</a> · <a href="sms:?&body=${encodeURIComponent('Sign: ' + p.title + ' ' + link + '?via=text')}">Text</a> · <a href="mailto:?subject=${encodeURIComponent('Sign: ' + p.title)}&body=${encodeURIComponent(link + '?via=email')}">Email</a>`, print: p.campaign && home && require('../lib/asks').byId(p.campaign) ? `${home.path}/ask/${p.campaign}/print` : `/us/petitions/${p.id}/print`, solutions: { href: `/us/petitions/${p.id}/solutions`, count: sols.length } })}

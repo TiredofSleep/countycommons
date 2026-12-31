@@ -28,16 +28,44 @@ const means = (p, k) => wide(p) ? 'gave a ZIP code that fits their county' : k =
 
 const METHOD = 'We look up the ZIP code and the street in public U.S. Census files kept on our own server, so nothing is sent anywhere. What you share is saved with your signature, locked, and never shown on this site. Your street address is printed for officials only if you check that box. A match shows the address is real and in the right place. It does not prove who typed it, and it is not a check against the voter list. Checked counts under 20 are shown as a range, so no one stands out.';
 
-// The optional boxes on every sign form: share as much or as little as you like.
-function fields(f, place) {
-  return `<fieldset style="border:1.5px solid var(--rule);padding:8px 12px 10px;margin:0;display:grid;gap:8px;min-width:0"><legend style="font-weight:600;padding:0 4px">Make your signature stronger <span class="soft" style="font-weight:400">(optional)</span></legend>
-  <p class="src" style="margin:0">Share as much or as little as you want. A ZIP code or street address in ${esc(place)} shows you’re local. It’s saved with your signature and never shown on this site. If you show your name, people can see that it passed the check.</p>
-  <label>Street address<input name="address" maxlength="120" autocomplete="street-address" style="${f}"></label>
+// The optional details, for "share more" on a sign form and for adding later.
+function details(f, place) {
+  return `<p class="src" style="margin:0">Every box is optional. A ZIP code or street address in ${esc(place)} shows officials you’re local. It’s saved with your signature and never shown on this site. If you show your name or city, people can see that it passed the check.</p>
   <label>ZIP code<input name="zip" maxlength="10" inputmode="numeric" autocomplete="postal-code" style="${f};max-width:9em"></label>
-  <label>Phone<input name="phone" type="tel" maxlength="25" autocomplete="tel" style="${f};max-width:14em"></label>
-  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver_address" value="1" style="margin-top:4px"> <span>Put my name and street address on the copy handed to officials. <span class="soft">(Papers they receive can become public records.)</span></span></label></fieldset>`;
+  <label>Street address<input name="address" maxlength="120" autocomplete="street-address" style="${f}"></label>
+  <label>Phone<input name="phone" type="tel" maxlength="25" autocomplete="tel" style="${f};max-width:14em"></label>`;
 }
-const fieldsFor = (p, f, place) => { const l = levels(p); return l.length ? fields(f, place || placeOf(p)) : ''; };
+const check = (name, html) => `<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="${name}" value="1" style="margin-top:4px;flex:none"> <span>${html}</span></label>`;
+const PAPER = '<span class="soft">(Papers they receive can become public records.)</span>';
+const addrBox = () => check('deliver_address', `Put my name and street address on the copy handed to officials. ${PAPER}`);
+function fields(f, place) {
+  return `<fieldset style="border:1.5px solid var(--rule);padding:8px 12px 10px;margin:0;display:grid;gap:8px;min-width:0"><legend style="font-weight:600;padding:0 4px">Share more <span class="soft" style="font-weight:400">(optional)</span></legend>
+  ${details(f, place)}
+  ${addrBox()}</fieldset>`;
+}
+// Everything a sign form asks, in one place. A city or a name is enough.
+// o: { f: input style, state: the state to start on, askState, towns: a datalist id, place, check: offer the local check }
+function ask(o) {
+  const { f } = o, S = require('../lib/signer');
+  return `<p style="margin:0">Share as much or as little as you like. Your city and state is enough.</p>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px">
+  <label><b>Your city or town</b><input name="town" maxlength="60" ${o.towns ? `list="${o.towns}" ` : ''}autocomplete="address-level2" style="${f}"></label>
+  ${o.askState === false ? '' : `<label><b>State</b><select name="home_state" autocomplete="address-level1" style="${f}"><option value="">Choose…</option>${S.states().map(x => `<option${x.name === o.state ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>`}</div>
+  <label><b>Your name</b> <span class="soft">(optional)</span><input name="name" maxlength="60" autocomplete="name" style="${f}"></label>
+  <fieldset style="border:0;padding:0;margin:0;display:grid;gap:6px;min-width:0"><legend style="font-weight:600;padding:0">What can we show on this page?</legend>
+  ${check('show_place', 'My city and state')}
+  ${check('show', 'My first name and last initial (like “Maria G.”)')}
+  <span class="soft" style="font-size:13.5px">Leave both empty and you’re counted, but nothing about you is shown.</span></fieldset>
+  <details style="border:1.5px solid var(--rule);padding:8px 12px"><summary style="cursor:pointer;font-weight:600">+ Share more to strengthen your signature <span class="soft" style="font-weight:400">(optional)</span></summary>
+  <div style="display:grid;gap:9px;margin-top:8px">
+  ${o.check === false ? '' : details(f, o.place)}
+  <label>Email <span class="soft">(to hear the answer)</span><input name="email" type="email" maxlength="120" autocomplete="email" style="${f}"></label>
+  ${check('deliver', `Put my name and city on the copy handed to officials. ${PAPER}`)}
+  ${o.check === false ? '' : addrBox()}</div></details>
+  <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>`;
+}
+const askFor = (p, o) => ask(Object.assign({ place: placeOf(p), check: levels(p).length > 0 }, o));
+const SMALL = '<p class="src" style="margin:0">Only what you check is shown. Your email, phone and address never are. Nothing is sold.</p>';
 
 // After signing: what the check found, and a way to add an address later.
 const SAID = {
@@ -94,4 +122,4 @@ function sentence(p) {
   return k ? ` Of those, ${range(T[k])} ${means(p, k)}, checked against Census files.` : '';
 }
 
-module.exports = { fields, fieldsFor, saidBox, after, counts, narrow, printed, sentence, who, levels, range, placeOf, NAME };
+module.exports = { ask, askFor, SMALL, fields, saidBox, after, counts, narrow, printed, sentence, who, levels, range, placeOf, NAME };

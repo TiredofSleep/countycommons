@@ -26,7 +26,7 @@ const today = () => new Date().toLocaleDateString('en-US', { month: 'long', day:
 function block(c, campId, qrSvg, kind) {
   const t = tally(c, campId);
   const count = t.n
-    ? `As of ${today()}, <b>${t.n.toLocaleString('en-US')}</b> ${t.n === 1 ? 'person has' : 'people have'} signed the ${esc(c.name)} petition for this${t.towns.length ? `, from ${t.towns.map(([w, n]) => `${esc(w)} (${n})`).join(', ')}` : ''}.${esc(t.checked)} Signatures are counted one per browser, not checked against voter rolls.`
+    ? `As of ${today()}, <b>${t.n.toLocaleString('en-US')}</b> ${t.n === 1 ? 'person has' : 'people have'} signed the ${esc(c.name)} petition for this${t.towns.length ? `, from ${t.towns.map(([w, n]) => `${esc(w)} (${n})`).join(', ')}` : ''}.${esc(t.checked)} ${require('./support').PRINT} Signatures are counted one per browser, not checked against voter rolls.`
     : `As of ${today()}, the petition for this is open for ${esc(c.name)} residents to sign.`;
   return `<div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:14px;padding-top:10px;font-size:13px;line-height:1.4">
 ${qrSvg ? `<div style="width:1.05in;height:1.05in;flex:none">${qrSvg.replace('<svg ', '<svg width="100%" height="100%" ')}</div>` : ''}
@@ -43,7 +43,7 @@ function forPetition(c, pet) {
 }
 function render(c, k, qrSvg) {
   const line = k.n
-    ? `As of ${today()}, ${k.n.toLocaleString('en-US')} ${k.n === 1 ? 'person has' : 'people have'} signed the ${c.name} petition for this${k.towns.length ? ', from ' + k.towns.map(([w, n]) => w + ' (' + n + ')').join(', ') : ''}.${k.checked || ''} Signatures are counted one per browser, not checked against voter rolls.`
+    ? `As of ${today()}, ${k.n.toLocaleString('en-US')} ${k.n === 1 ? 'person has' : 'people have'} signed the ${c.name} petition for this${k.towns.length ? ', from ' + k.towns.map(([w, n]) => w + ' (' + n + ')').join(', ') : ''}.${k.checked || ''} ${require('./support').PRINT} Signatures are counted one per browser, not checked against voter rolls.`
     : `As of ${today()}, the petition for this is open for ${c.name} residents to sign.`;
   const where = 'See the live count and every document about this: ' + k.link.replace(/^https:\/\//, '');
   return {
