@@ -9,7 +9,7 @@ const readJSON = (p) => { try { return JSON.parse(fs.readFileSync(path.join(ROOT
 
 // The pillars, in the order the site reads.
 const PILLARS = [
-  { id: 'votes', label: 'The votes', href: '/issues' },
+  { id: 'votes', label: 'Questions', href: '/issues' },
   { id: 'elections', label: 'Elections', href: '/elections' },
   { id: 'turnout', label: 'Voter turnout', href: '/turnout' },
   { id: 'budget', label: 'The budget', href: '/budget' },

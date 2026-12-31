@@ -80,7 +80,7 @@ ${local}
 <section id="check">
 <h2>Check your own registration</h2>
 <ul>${(t.check || []).map(x => `<li>${esc(x.text)} <span class="src">${cite(x)}</span></li>`).join('')}</ul>
-<p class="src">Related: <a href="/issues">The votes on this site</a> · <a href="/calendar">The calendar</a> · <a href="/taxes">Taxes &amp; debt</a>. Spot an error? <a href="/feedback">Report it</a>.</p>
+<p class="src">Related: <a href="/issues">Open questions on this site</a> · <a href="/calendar">The calendar</a> · <a href="/taxes">Taxes &amp; debt</a>. Spot an error? <a href="/feedback">Report it</a>.</p>
 </section>`;
   }
 

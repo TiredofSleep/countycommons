@@ -32,7 +32,7 @@ function registrationForm({ county, action, registeredFields = [], justRegistere
   // primary button becomes the vote, and updating the file steps aside.
   const buttons = (registeredFields.length && voteHref)
     ? `<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-  <a href="${esc(voteHref)}" style="font-family:var(--mono);font-size:14px;font-weight:600;padding:10px 20px;background:var(--ink);color:var(--paper);border:2px solid var(--ink);text-decoration:none">Let me VOTE →</a>
+  <a href="${esc(voteHref)}" style="font-family:var(--mono);font-size:14px;font-weight:600;padding:10px 20px;background:var(--ink);color:var(--paper);border:2px solid var(--ink);text-decoration:none">Answer the question →</a>
   <button type="submit" style="font-family:var(--mono);font-size:12.5px;padding:8px 12px;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);cursor:pointer">Update my file</button>
 </div>`
     : `<button type="submit" style="font-family:var(--mono);font-size:14px;padding:10px 18px;background:var(--ink);color:var(--paper);border:2px solid var(--ink);cursor:pointer;align-self:flex-start">Put me on the record</button>`;
@@ -47,7 +47,7 @@ ${justRegistered ? `<p class="src" style="color:var(--sourced)"><b>You're on the
   ${announceBox}
   ${buttons}
 </form>
-<p class="src" style="margin:12px 0 0;max-width:60ch"><b>The only use of this information, in full:</b> it stays in a private file on our server, separate from the votes, and is never published anywhere — with one exception that is always yours to choose: the announce box puts your name, town, and answer on the question page, until you uncheck it. The one other use — the reason registration exists — is to let a count be verified as real people the way a petition's signatures can be checked: if an official questions whether a result is genuine, we can confirm the registrations behind it are real, and only that. Never sold, never handed to anyone for any other purpose, never used for marketing. Remove yours any time: ${county.contact_email ? `<a href="mailto:${esc(county.contact_email)}">${esc(county.contact_email)}</a>` : 'see the footer'}.</p>
+<p class="src" style="margin:12px 0 0;max-width:60ch"><b>The only use of this information, in full:</b> it stays in a private file on our server, separate from the answers, and is never published anywhere — with one exception that is always yours to choose: the announce box puts your name, town, and answer on the question page, until you uncheck it. The one other use — the reason registration exists — is to let a count be verified as real people the way a petition's signatures can be checked: if an official questions whether a result is genuine, we can confirm the registrations behind it are real, and only that. Never sold, never handed to anyone for any other purpose, never used for marketing. Remove yours any time: ${county.contact_email ? `<a href="mailto:${esc(county.contact_email)}">${esc(county.contact_email)}</a>` : 'see the footer'}.</p>
 ${onFile}`;
 }
 

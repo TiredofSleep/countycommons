@@ -9,7 +9,7 @@ const network = require('../lib/network');
 // "Every page" panel below it.
 const NAV = [
   ['/', 'Home'],
-  ['/issues', 'Votes'],
+  ['/issues', 'Questions'],
   ['/petitions', 'Petitions'],
   ['/budget', 'Budget'],
   ['/grants', 'Grants'],
@@ -32,7 +32,7 @@ function siteMap(county, current) {
   const cmp = county && county.has_compare;
   // The six pillars every county is built on, then the network and the rules.
   const groups = [
-    ['The votes', [
+    ['Questions and elections', [
       county && county.has_now ? ['/now', 'What’s happening now'] : null,
       ['/issues', 'Open questions'],
       ['/elections', 'Elections — when, where, how'],

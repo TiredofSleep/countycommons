@@ -466,7 +466,7 @@ function countyChooser(p, f) {
   <label><b>Your county</b>${st ? ` <span class="soft">(in ${esc(p.state)})</span>` : ''}<input name="county_name" required maxlength="60" list="cc-counties" placeholder="e.g. Pulaski County" style="${f}"></label>
   ${names.length ? `<datalist id="cc-counties">${names.map(n => `<option value="${esc(n)}">`).join('')}</datalist>` : ''}
   ${require('./local').askFor(p, { f: f + ';display:block', askState: false })}
-  ${require('../lib/support').box(p.state)}
+  ${require('../lib/support').box(p.state, '', p.campaign)}
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0">Sign the petition</button>
   ${require('./local').SMALL}
 </form>`;
@@ -582,7 +582,7 @@ ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
 ${fromName ? `<form method="post" action="${esc(action || '/us/petitions/' + p.id + '/sign')}" style="display:grid;gap:8px;max-width:520px">
   <input type="hidden" name="from" value="${esc(from)}">
   ${require('./local').askFor(p, { f: f + ';display:block', state: fromName.split(', ').pop() })}
-  ${require('../lib/support').box(p.state)}
+  ${require('../lib/support').box(p.state, '', p.campaign)}
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0">Sign the petition</button>
   ${require('./local').SMALL}
 </form>` : countyChooser(p, f)}`}

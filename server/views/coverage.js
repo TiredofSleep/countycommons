@@ -45,7 +45,7 @@ function coveragePage(data, tenantKey) {
 
   return layout({
     title: `How complete is this county? — ${county.platform_name}`, current: '/coverage', body, county,
-    description: `Which pillars — the votes, turnout, the budget, grants, water, jails and prisons, dead ends and open questions, and research — are filled in for ${county.name}, and for every county in the network.`
+    description: `Which pillars — open questions, turnout, the budget, grants, water, jails and prisons, dead ends, and research — are filled in for ${county.name}, and for every county in the network.`
   });
 }
 

@@ -61,7 +61,7 @@ function issuesPage(data, opts) {
     return `
 <div class="issue" style="display:block">
   <b>${esc(p.final_wording)}</b>
-  <p class="src">${n} of ${PROMOTE_AT} supporters — ${PROMOTE_AT - n > 0 ? `${PROMOTE_AT - n} more puts it to a live vote` : 'ready to open'}. Signals <b>${esc(current.body)}</b>.</p>
+  <p class="src">${n} of ${PROMOTE_AT} supporters — ${PROMOTE_AT - n > 0 ? `${PROMOTE_AT - n} more opens it for answers` : 'ready to open'}. Signals <b>${esc(current.body)}</b>.</p>
   <form method="POST" action="/issues/${esc(p.id)}/support" style="margin:6px 0 0"><input type="hidden" name="level" value="${esc(current.id)}"><button type="submit" class="chip c-ok" style="cursor:pointer;border:1.5px solid var(--sourced);background:var(--sourced-bg)">Support this →</button></form>
 </div>`;
   }).join('');
@@ -85,8 +85,8 @@ ${items || `<p class="src">No questions are open on the <b>${esc(current.label)}
 
 <section id="ask">
 <h2>Ask a question <span class="sub">— on the ${esc(current.label)} board</span></h2>
-${opts.asked ? `<p style="color:var(--sourced)"><b>Proposed ✓</b> — your question is up for support below. When it reaches ${PROMOTE_AT} supporters, it opens for a live vote.</p>` : ''}
-${opts.blocked ? `<div class="issue" style="display:block;border-color:var(--dead)"><b style="color:var(--dead)">That question can't be asked.</b><p class="src" style="margin:6px 0 0">A charter bright line was matched (${esc(opts.blocked)}). County Commons never runs a vote on who should win a race or on a measure already on the ballot, never carries campaign language, and never targets non-elected staff. Questions about an elected official's conduct are welcome — just don't make it a vote on a race.</p></div>` : ''}
+${opts.asked ? `<p style="color:var(--sourced)"><b>Proposed ✓</b> — your question is up for support below. When it reaches ${PROMOTE_AT} supporters, it opens for answers.</p>` : ''}
+${opts.blocked ? `<div class="issue" style="display:block;border-color:var(--dead)"><b style="color:var(--dead)">That question can't be asked.</b><p class="src" style="margin:6px 0 0">A charter bright line was matched (${esc(opts.blocked)}). County Commons never asks who should win a race or how to vote on a measure already on the ballot, never carries campaign language, and never targets non-elected staff. Questions about an elected official's conduct are welcome — just don't make it about who should win a race.</p></div>` : ''}
 <p>Ask it in your own words. It's checked against the <a href="/never">bright lines</a>, then goes up for support; at ${PROMOTE_AT} supporters it opens for the whole level to answer.</p>
 <form method="POST" action="/issues/ask" style="display:flex;flex-direction:column;gap:8px;max-width:60ch">
   <input type="hidden" name="level" value="${esc(current.id)}">
@@ -100,7 +100,7 @@ ${opts.blocked ? `<div class="issue" style="display:block;border-color:var(--dea
 </section>
 
 ${proposals.length ? `<section id="proposed">
-<h2>Proposed on this board — support to put them to a vote <span class="sub">— ${proposals.length}</span></h2>
+<h2>Proposed on this board — support to open them <span class="sub">— ${proposals.length}</span></h2>
 ${propItems}
 </section>` : ''}
 
@@ -137,7 +137,7 @@ function issuePage(data, draft, participant, justVoted, registeredFields = [], j
 <tr><td>No</td><td class="num">${t.counts.no}</td></tr>
 <tr><td>Skip</td><td class="num">${t.counts.skip}</td></tr>
 </tbody></table>
-<p class="src">${t.total} total · all Tier 0 (open sentiment) · all via web · updates instantly${t.duplicates_removed ? ` · ${t.duplicates_removed} double vote${t.duplicates_removed === 1 ? '' : 's'} cleared by registered email or phone` : ''}</p>
+<p class="src">${t.total} total · all Tier 0 (open sentiment) · all via web · updates instantly${t.duplicates_removed ? ` · ${t.duplicates_removed} double answer${t.duplicates_removed === 1 ? '' : 's'} cleared by registered email or phone` : ''}</p>
 ${t.connections ? `<p class="src">Who's answering, self-reported (not verified): ${t.connections.resident} live in ${esc(county.name)} · ${t.connections['works-here']} work here · ${t.connections['family-here']} have family here · ${t.connections.elsewhere + t.connections.unsaid} other or unsaid</p>` : ''}`;
 
   const bigBtn = (v, label) => `<button type="submit" name="value" value="${v}"
@@ -188,7 +188,7 @@ ${rulesDialog(county)}
 ${results}
 <div style="max-width:520px;margin:6px 0 10px">${require('./priorities').progressBar(t.total, threshold, 'the body that decides')}</div>
 <p class="src" style="margin:0">Every answer moves this bar in real time — including yours. At <b>${threshold}</b>, the result is printed and hand-delivered.</p>${justVoted ? '<p class="src" style="color:var(--sourced);margin:4px 0 0"><b>Your answer is in the count above.</b></p>' : ''}
-<p class="src">Tier 0 means open sentiment: it shows how visitors lean, and it is never cited as verified resident opinion. Phone, residency, and voter verification tiers arrive with the full voting layer — and results will always display every tier's count separately.</p>
+<p class="src">Tier 0 means open sentiment: it shows how visitors lean, and it is never cited as verified resident opinion. Phone, residency, and voter verification tiers come later — and results will always display every tier's count separately.</p>
 <p class="src">These counts are unofficial: gathered by an independent community platform, not by any government. This is not an election, a referendum, or a legal petition — its only weight is that the counting is published and checkable.</p>
 <p class="src"><b>Plainly:</b> because a Tier 0 answer takes no verification, a determined person can pad this number — that is exactly the weakness the verification tiers (phone, residency, voter-file) are built to close. Until then, treat these as open sentiment, not proof. Public signatures (real names, by choice) and the raw count are shown separately.</p>
 </section>
@@ -217,7 +217,7 @@ ${mine ? `
 <p class="src" style="max-width:60ch">The count above is anonymous and stays that way. Signing is the separate, louder act — your name and your answer, on the page, like a petition on a counter. ${mine ? '' : 'Answer the question first, then sign it if you want to be heard by name.'}</p>
 ${signState === 'ok' ? `<p class="src" style="color:var(--sourced)"><b>Announced ✓</b> — your name is on the page below. Uncheck the announce box any time to take it down.</p>` : ''}
 ${signState === 'removed' ? `<p class="src" style="color:var(--sourced)"><b>Announcement taken down</b> — your name is off the page. The withdrawal is on the public log, without the name.</p>` : ''}
-${signState === 'novote' ? `<p class="src" style="color:var(--dead)"><b>Answer first</b> — an announcement announces your answer, and you haven't cast one this sitting. Vote above, then check the box again.</p>` : ''}
+${signState === 'novote' ? `<p class="src" style="color:var(--dead)"><b>Answer first</b> — an announcement announces your answer, and you haven't cast one this sitting. Answer above, then check the box again.</p>` : ''}
 ${signState === 'noname' ? `<p class="src" style="color:var(--dead)"><b>An announcement needs a name</b> — add at least a name in the envelope above, keep the box checked, and register again.</p>` : ''}
 ${mine ? `<p class="src" style="max-width:60ch">To put your name here, check <b>Announce me publicly</b> in the envelope above — registering and announcing are one motion.</p>` : ''}
 ${sigs.length ? (() => {
@@ -261,7 +261,7 @@ ${draft.background ? `<p>${draft.background}</p>` : `<p>${esc(draft.context)}</p
 <section>
 <h2>Disclosures <span class="sub">— the platform holds itself to its own standard</span></h2>
 ${draft.disclosure ? `<p class="src">${draft.disclosure}</p>` : ''}
-<p class="src">Bright lines that apply to every question here: no votes on races or on live ballot measures, no campaign language, and nothing aimed at non-elected staff. Elected officials can be named. The raw submission and any wording history are logged in the platform's public repository.</p>
+<p class="src">Bright lines that apply to every question here: no questions about who should win a race or how to vote on a live ballot measure, no campaign language, and nothing aimed at non-elected staff. Elected officials can be named. The raw submission and any wording history are logged in the platform's public repository.</p>
 </section>`;
 
   const q1 = String(draft.final_wording || '').replace(/\s+/g, ' ').trim();

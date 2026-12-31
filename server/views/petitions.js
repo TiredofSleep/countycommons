@@ -210,7 +210,7 @@ ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
   ${LOC.askFor(p, { f: 'width:100%;font-size:16px;padding:9px;box-sizing:border-box;display:block', state: county.state, towns: 'towns' })}
   <datalist id="towns">${towns.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
   <label>A sentence of your own <span class="soft">(optional)</span><input name="why" maxlength="300" style="width:100%;font-size:15px;padding:8px;box-sizing:border-box;display:block"></label>
-  ${require('../lib/support').box(county.state)}
+  ${require('../lib/support').box(county.state, '', p.campaign)}
   <button type="submit" style="justify-self:start;font-family:var(--mono);font-size:16px;font-weight:600;padding:12px 22px;background:var(--ink);color:var(--paper);border:0;cursor:pointer">Sign the petition</button>
   ${require('./local').SMALL}
 </form>`}

@@ -37,7 +37,7 @@ function solutionCard(s, myVote, qid, opts) {
   ${o.brief ? `<p class="src" style="margin:6px 0 0">→ <a href="${esc(o.brief)}"><b>Read the full brief</b></a>, with every precedent and the honest limits.</p>` : ''}
   <form method="POST" action="/issues/${esc(qid)}/solutions/${esc(s.id)}/vote" style="margin:10px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     ${btn('yes', 'Yes', '▲')} ${btn('no', 'No', '▼')}
-    <span class="src">${s.total} ${s.total === 1 ? 'vote' : 'votes'}${myVote ? ` · you voted <b>${esc(myVote.toUpperCase())}</b> — change it anytime` : ' · yes or no, no comment needed'}</span>
+    <span class="src">${s.total} ${s.total === 1 ? 'answer' : 'answers'}${myVote ? ` · you said <b>${esc(myVote.toUpperCase())}</b> — change it anytime` : ' · yes or no, no comment needed'}</span>
   </form>
 </div>`;
 }
@@ -65,7 +65,7 @@ function solutionsSection(county, qid, solutions, opts) {
 
   return `
 <section id="solutions">
-<h2>Proposed solutions <span class="sub">— cited, and voted yes or no</span></h2>
+<h2>Proposed solutions <span class="sub">— cited, and answered yes or no</span></h2>
 <p class="src" style="max-width:66ch">This is where the question turns into proposals. Anyone can file a clear, concise <b>solution moving forward</b> — backed by documents, research, or a worked-out idea, <b>with its sources</b>. Everyone else clicks yes or no. No comment threads: ideas rise on their sources and their count, not on who argues loudest.</p>
 ${flash}
 ${founding}
