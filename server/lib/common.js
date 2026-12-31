@@ -5,6 +5,7 @@
 // started by the founder (config/campaigns.json, `common`), opened in a county
 // on its first signature through the ask routes.
 const { esc } = require('./corpus');
+const LC = require('./localcheck');
 
 const THEMES = [
   { key: 'water', name: 'Clean water', camp: 'clean-water-online' },
@@ -48,7 +49,7 @@ function block(c, opts) {
   const link = `https://countycommons.us${base}/common-ground`;
   const btn = 'font-family:var(--mono);font-size:14px;font-weight:600;padding:8px 14px;border:1.5px solid var(--ink);color:var(--ink);text-decoration:none';
   const form = o.cg === 'signed'
-    ? `<div class="issue" style="display:block;border-left:3px solid var(--sourced)"><b>✓ Thank you. You signed all four for ${esc(c.name)}.</b> <span class="src">Each is counted here and delivered at its goal. The fastest way to reach it: send this to a few neighbors.</span>
+    ? `<div class="issue" style="display:block;border-left:3px solid var(--sourced)"><b>✓ Thank you. You signed all four for ${esc(c.name)}.</b> <span class="src">Each is counted here and delivered at its goal. The fastest way to reach it: send this to a few neighbors.</span>${require('../views/local').saidBox(o.local, c.name)}
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link + '?via=fb')}" rel="noopener" style="${btn};background:var(--ink);color:var(--paper)">Share on Facebook</a><a href="sms:?&body=${encodeURIComponent('Four things most of us in ' + c.name + ' can agree on. Takes a minute: ' + link + '?via=text')}" style="${btn}">Text it</a><a href="${abs}${base}/post" style="${btn}">Get the image to post</a><a href="${abs}${base}/common-ground/print" style="${btn}">Print the count to hand in</a><a href="${abs}${base}/paperwork" style="${btn}">Take it further: paperwork to print</a></div></div>`
     : `<form method="post" action="${abs}${base}/common-ground/sign" style="display:grid;gap:8px;max-width:520px;border:2px solid var(--ink);background:var(--card);padding:14px 16px">
   <b style="font-size:18px">Sign all four for ${esc(c.name)}</b>
@@ -56,6 +57,7 @@ function block(c, opts) {
   <label><b>Your name</b><input name="name" required maxlength="60" autocomplete="name" style="${f}"></label>
   <label><b>Your town</b> <span class="soft">(in ${esc(c.name)})</span><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
   <label>Email <span class="soft">(optional — to hear when they’re delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
+  ${LC.covers(c.geoid) ? require('../views/local').fields(f + ';display:block', c.name, LC.hasStreets(c.geoid)) : ''}
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copies delivered to officials. <span class="soft">(Unchecked: counted by town only.)</span></span></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>

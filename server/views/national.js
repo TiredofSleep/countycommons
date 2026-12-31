@@ -468,6 +468,7 @@ function countyChooser(p, f) {
   <label><b>Your name</b><input name="name" required maxlength="60" autocomplete="name" style="${f}"></label>
   <label><b>Your town</b><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
   <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
+  ${require('./local').fieldsFor(p, f + ';display:block', p.level === 'national' || p.level === 'state' ? 'your county' : null)}
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy delivered to officials. <span class="soft">(Unchecked: counted by county only.)</span></span></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
@@ -550,7 +551,8 @@ function deliverHow(p, home) {
   return t ? esc(t) + ' <a href="' + (home ? home.path + '/petition' : '/us/how') + '">The full rules →</a>' : '';
 }
 
-function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver, rank }) {
+function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver, rank, participant, local, who }) {
+  const LOC = require('./local'); who = LOC.levels(p).includes(who) ? who : null;
   const P = require('../priorities');
   const r = p.campaign ? P.campaignRollup(p.campaign) : null;
   const isCity = /^city-/.test(String(p.level)), isSchool = /^school-/.test(String(p.level));
@@ -577,8 +579,9 @@ ${require('../lib/share').bar(link, `Sign this petition: ${p.title}`, { label: '
 <section id="sign">
 ${require('../lib/milestone').block(p.support, goal, `At the goal it’s printed, with the count by ${isCounty ? 'town' : 'county'}, and ${isCounty ? `sent by mail and email to ${esc(to)}` : `delivered to the offices of ${esc(to)}`}, and their answer is posted here.`)}
 ${places.length ? `<p class="src" style="max-width:none">Signed from: ${places.map(([k, n]) => `${esc(k)} <b>${n}</b>`).join(' · ')}</p>` : ''}
-${require('./printcount').signers(p)}
-${mine ? `<p style="font-size:17px"><b>✓ You’ve signed this petition.</b> ${signed ? `You’re signer #${(rank || p.support).toLocaleString('en-US')}. Thank you — now pass it on.` : ''}</p>` : `
+${LOC.counts(p, { here: `/us/petitions/${p.id}${from ? '?from=' + encodeURIComponent(from) : ''}`, who, print: p.campaign && home && require('../lib/asks').byId(p.campaign) ? `${home.path}/ask/${p.campaign}/print` : `/us/petitions/${p.id}/print` })}
+${require('./printcount').signers(LOC.narrow(p, who))}
+${mine ? `<p style="font-size:17px"><b>✓ You’ve signed this petition.</b> ${signed ? `You’re signer #${(rank || p.support).toLocaleString('en-US')}. Thank you — now pass it on.` : ''}</p>${LOC.after(p, { participant, status: local, action: `/us/petitions/${p.id}/local`, back: linkOver && action ? action.replace(/\/sign$/, '') : '', from, f: f + ';display:block', dark: btn + ';background:var(--ink);color:var(--paper)' })}` : `
 <h2 style="text-transform:none;letter-spacing:0">Sign${fromName ? ` from ${esc(fromName)}` : ''}</h2>
 ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
 ${fromName ? `<form method="post" action="${esc(action || '/us/petitions/' + p.id + '/sign')}" style="display:grid;gap:8px;max-width:520px">
@@ -586,6 +589,7 @@ ${fromName ? `<form method="post" action="${esc(action || '/us/petitions/' + p.i
   <label><b>Your name</b><input name="name" required maxlength="60" autocomplete="name" style="${f}"></label>
   <label><b>Your town</b> <span class="soft">(in ${esc(fromName)})</span><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
   <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
+  ${require('./local').fieldsFor(p, f + ';display:block', p.level === 'national' || p.level === 'state' ? 'your county' : null)}
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy delivered to officials. <span class="soft">(Unchecked: counted by county only.)</span></span></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>

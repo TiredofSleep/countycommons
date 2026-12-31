@@ -15,6 +15,7 @@
 
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const chain = require('./lib/chain');
 
 const STORE = path.join(__dirname, '..', 'data', 'identity-registrations.json');
@@ -35,7 +36,7 @@ function register(participant, body) {
     store.registrations[participant] || {}, given,
     { updated_at: new Date().toISOString() });
   const tmp = STORE + '.tmp';
-  fs.writeFileSync(tmp, JSON.stringify(store, null, 2));
+  fs.writeFileSync(tmp, JSON.stringify(store, null, 2), { mode: 0o600 });
   fs.renameSync(tmp, STORE);
   return Object.keys(given);
 }
@@ -67,7 +68,7 @@ function publicValuesOf(participant) {
 // apart from the volunteered fields above, so it is never used for anything
 // else. Only the operator's command (pipeline/petition.js answers) reads it.
 const readStore = () => { try { return JSON.parse(fs.readFileSync(STORE, 'utf8')); } catch (e) { return { registrations: {} }; } };
-function writeStore(store) { const tmp = STORE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(store, null, 2)); fs.renameSync(tmp, STORE); }
+function writeStore(store) { const tmp = STORE + '.tmp'; fs.writeFileSync(tmp, JSON.stringify(store, null, 2), { mode: 0o600 }); fs.renameSync(tmp, STORE); }
 function askAnswer(petitionId, email) {
   const e = String(email || '').trim();
   if (!petitionId || e.length > 120 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return false;
@@ -86,4 +87,28 @@ function answerTold(petitionId) {
   return true;
 }
 
-module.exports = { register, fieldsOf, publicValuesOf, askAnswer, answerAsks, answerTold };
+// "Show you're local": a signer's address is checked against public Census files
+// (server/lib/localcheck.js) and never stored. What stays is one record per
+// person: the county, how well it matched, and a one-way code of name + address
+// that keeps the same person, on a second phone, from counting twice. One person
+// is local to one county; a new address replaces the old record.
+const KEY = path.join(__dirname, '..', 'data', 'identity-key');
+function secret() {
+  try { return fs.readFileSync(KEY); }
+  catch (e) { fs.writeFileSync(KEY, crypto.randomBytes(32), { mode: 0o600, flag: 'wx' }); return fs.readFileSync(KEY); }
+}
+function showLocal(participant, { geoid, address, zip, name }) {
+  const LC = require('./lib/localcheck');
+  const how = LC.check(geoid, address, zip);
+  if (how !== 'street' && how !== 'zip') return how || 'none';
+  const store = readStore(), rec = store.registrations[participant] = store.registrations[participant] || {};
+  if (how === 'zip' && rec.local && rec.local.geoid === geoid && rec.local.how === 'street') return 'street'; // never lose ground
+  const who = String(name || rec.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  rec.local = { geoid, how, at: new Date().toISOString().slice(0, 10) };
+  if (how === 'street' && who) rec.local.code = crypto.createHmac('sha256', secret()).update(who + '|' + LC.oneLine(address, zip)).digest('hex').slice(0, 24);
+  chain.append('local-check', {}); // that one happened; never whose, where or how it came out
+  writeStore(store);
+  return how;
+}
+
+module.exports = { register, showLocal, fieldsOf, publicValuesOf, askAnswer, answerAsks, answerTold };

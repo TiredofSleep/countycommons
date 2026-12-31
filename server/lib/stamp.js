@@ -15,7 +15,7 @@ function tally(c, campId) {
   const ex = A.existing(c, campId);
   const p = ex ? P.getPublic(ex.id) : null;
   const towns = p ? (p.towns || []).filter(([, n]) => n >= 3) : [];
-  return { n: p ? p.support : 0, towns, goal: p ? p.goal : null };
+  return { n: p ? p.support : 0, towns, goal: p ? p.goal : null, checked: p ? require('../views/local').sentence(p) : '' };
 }
 
 const qr = (target) => require('qrcode').toString(target, { type: 'svg', margin: 1, errorCorrectionLevel: 'M' });
@@ -26,7 +26,7 @@ const today = () => new Date().toLocaleDateString('en-US', { month: 'long', day:
 function block(c, campId, qrSvg, kind) {
   const t = tally(c, campId);
   const count = t.n
-    ? `As of ${today()}, <b>${t.n.toLocaleString('en-US')}</b> resident${t.n === 1 ? '' : 's'} of ${esc(c.name)} ${t.n === 1 ? 'has' : 'have'} signed the petition for this${t.towns.length ? `, from ${t.towns.map(([w, n]) => `${esc(w)} (${n})`).join(', ')}` : ''}. Signatures are counted, not verified.`
+    ? `As of ${today()}, <b>${t.n.toLocaleString('en-US')}</b> ${t.n === 1 ? 'person has' : 'people have'} signed the ${esc(c.name)} petition for this${t.towns.length ? `, from ${t.towns.map(([w, n]) => `${esc(w)} (${n})`).join(', ')}` : ''}.${esc(t.checked)} Signatures are counted one per browser, not checked against voter rolls.`
     : `As of ${today()}, the petition for this is open for ${esc(c.name)} residents to sign.`;
   return `<div style="display:flex;gap:14px;align-items:center;border-top:1px solid #999;margin-top:14px;padding-top:10px;font-size:13px;line-height:1.4">
 ${qrSvg ? `<div style="width:1.05in;height:1.05in;flex:none">${qrSvg.replace('<svg ', '<svg width="100%" height="100%" ')}</div>` : ''}
@@ -37,13 +37,13 @@ ${qrSvg ? `<div style="width:1.05in;height:1.05in;flex:none">${qrSvg.replace('<s
 // towns and live address, as html and as plain text for email or a saved file.
 function forPetition(c, pet) {
   const A = require('./asks');
-  if (pet.campaign && A.byId(pet.campaign)) { const t = tally(c, pet.campaign); return { ref: ref(c, pet.campaign), n: t.n, towns: t.towns, link: url(c, pet.campaign) }; }
+  if (pet.campaign && A.byId(pet.campaign)) { const t = tally(c, pet.campaign); return { ref: ref(c, pet.campaign), checked: t.checked, n: t.n, towns: t.towns, link: url(c, pet.campaign) }; }
   const link = /^us:/.test(String(pet.tenant)) || pet.level !== 'county' ? 'https://countycommons.us/us/petitions/' + pet.id : 'https://' + pet.tenant + '.countycommons.us/petitions/' + pet.id;
-  return { ref: 'CC-' + String(pet.id).split('-').pop().toUpperCase(), n: pet.support, towns: (pet.towns || []).filter(([, n]) => n >= 3), link };
+  return { ref: 'CC-' + String(pet.id).split('-').pop().toUpperCase(), checked: require('../views/local').sentence(pet), n: pet.support, towns: (pet.towns || []).filter(([, n]) => n >= 3), link };
 }
 function render(c, k, qrSvg) {
   const line = k.n
-    ? `As of ${today()}, ${k.n.toLocaleString('en-US')} resident${k.n === 1 ? '' : 's'} of ${c.name} ${k.n === 1 ? 'has' : 'have'} signed the petition for this${k.towns.length ? ', from ' + k.towns.map(([w, n]) => w + ' (' + n + ')').join(', ') : ''}. Signatures are counted, not verified.`
+    ? `As of ${today()}, ${k.n.toLocaleString('en-US')} ${k.n === 1 ? 'person has' : 'people have'} signed the ${c.name} petition for this${k.towns.length ? ', from ' + k.towns.map(([w, n]) => w + ' (' + n + ')').join(', ') : ''}.${k.checked || ''} Signatures are counted one per browser, not checked against voter rolls.`
     : `As of ${today()}, the petition for this is open for ${c.name} residents to sign.`;
   const where = 'See the live count and every document about this: ' + k.link.replace(/^https:\/\//, '');
   return {

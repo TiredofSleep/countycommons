@@ -79,7 +79,7 @@ function ordinance(c, nv, campId, qrSvg) {
 <p>I live in ${blank}, in ${esc(c.name)}, and I ask you to sponsor the attached draft ordinance and introduce it at an upcoming meeting of the ${esc(body(c))}.</p>
 <p>${esc(fill(x.why, c))}</p>
 ${best.length ? `<p>Other governments already do this. ${best.map(b => `<b>${esc(b.name)}:</b> ${esc(b.rule)}`).join(' ')}</p>` : ''}
-${n ? `<p>${n.toLocaleString('en-US')} residents have signed the petition asking for this, at countycommons.us${esc(base)}/common-ground.</p>` : ''}
+${n ? `<p>${n.toLocaleString('en-US')} ${n === 1 ? 'person has' : 'people have'} signed the petition asking for this, at countycommons.us${esc(base)}/common-ground.</p>` : ''}
 <p>The draft is a starting point. Please ask the county attorney to review it, and change whatever is needed to fit state law. If you can’t sponsor it, would you tell me what would need to change?</p>
 <p>Thank you,</p>
 <p>Signature: ${blank}<br>Printed name: ${blank}<br>Address: ${blank}<br>Phone or email: ${blank}</p>
@@ -179,9 +179,10 @@ ${L && L.notice ? `<p><b>Meeting notice in ${esc(S)}:</b> ${esc(L.notice.text)}<
 <h2 style="font-size:22px;margin:6px 0 10px;text-transform:none;letter-spacing:0;font-family:var(--sans)">${esc(title)}</h2>
 <p><b>To:</b> ${esc(A.addressee(c).replace(/^the /, 'The '))}</p>
 <p>${esc(String(x.why).replace(/\{county\}/g, c.name))}</p>
-<p style="font-size:18px"><b>${t.n.toLocaleString('en-US')}</b> resident${t.n === 1 ? ' has' : 's have'} signed as of ${today}.${t.towns.length ? ` By town: ${t.towns.map(([w, n]) => `${esc(w)} ${n}`).join(', ')}.` : ''}</p>
+<p style="font-size:18px"><b>${t.n.toLocaleString('en-US')}</b> ${t.n === 1 ? 'person has' : 'people have'} signed as of ${today}.${t.towns.length ? ` By town: ${t.towns.map(([w, n]) => `${esc(w)} ${n}`).join(', ')}.` : ''}</p>
+${pet ? require('./local').printed(pet) : ''}
 ${names.length ? `<p style="margin:0 0 4px"><b>Signers who chose to show their name</b></p><p style="columns:2 220px;font-size:13px">${names.slice(0, 300).map(n => `${esc(n.name)}${n.town ? ', ' + esc(n.town) : ''}`).join('<br>')}</p>` : ''}
-<p style="font-size:12.5px">Towns with fewer than 3 signers are counted but not listed. Signatures are counted, not verified: one per browser. Started by ${esc(A.campaigns().started_by)}.</p>
+<p style="font-size:12.5px">Towns with fewer than 3 signers are counted but not listed. Signatures are counted one per browser. Started by ${esc(A.campaigns().started_by)}.</p>
 ${ST.block(c, campId, qrSvg)}</div>`;
   const html = `${RV.PRINT_CSS}<style>@media print{.letter{position:static}.pb{page-break-before:always}}</style>
 <header class="page"><div class="eyebrow">${esc(c.name)} · delivery packet</div>

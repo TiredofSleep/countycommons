@@ -5,6 +5,7 @@
 const { esc } = require('../lib/corpus');
 const reqctx = require('../lib/reqctx');
 const { layout } = require('./layout');
+const LOC = require('./local');
 
 const B = 'display:inline-block;font-family:var(--mono);font-size:15px;font-weight:600;padding:11px 17px;border:1.5px solid var(--ink);text-decoration:none';
 const DARK = B + ';background:var(--ink);color:var(--paper)', LIGHT = B + ';background:var(--card);color:var(--ink)';
@@ -39,6 +40,7 @@ function page(data, f, p, opts) {
   const m = nextMeeting(data.calendar, f.meeting);
   const off = require('./paperwork').officialFor(p) || {};
   const fld = 'width:100%;font-size:16px;padding:9px;box-sizing:border-box';
+  const who = LOC.levels(p).includes(o.who) ? o.who : null;
   const body = `
 <header class="page">
   <div class="eyebrow">${esc(county.name)}, ${esc(county.state)} · a petition</div>
@@ -48,9 +50,10 @@ function page(data, f, p, opts) {
 </header>
 <section id="sign">
 ${require('../lib/milestone').block(p.support, goal, '')}
-${require('./printcount').signers(p)}
+${LOC.counts(p, { here: '/' + f.path, who, print: `/petitions/${p.id}/print` })}
+${require('./printcount').signers(LOC.narrow(p, who))}
 ${o.mine ? `<div class="issue" style="display:block;border-left:3px solid var(--sourced)"><b style="font-size:18px">✓ You’re signer number ${Number(o.rank || p.support).toLocaleString('en-US')}. Thank you.</b>
-<p style="margin:4px 0 0">Now bring two neighbors. That is how this grows.</p>${share}</div>` : `
+<p style="margin:4px 0 0">Now bring two neighbors. That is how this grows.</p>${share}</div>${LOC.after(p, { participant: o.participant, status: o.local, action: `/petitions/${p.id}/local`, from: 'focus', f: fld + ';display:block', dark: DARK })}` : `
 ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
 <form method="post" action="/petitions/${esc(p.id)}/sign" style="display:grid;gap:9px;max-width:520px;border:2px solid var(--ink);background:var(--card);padding:14px 16px;margin-top:12px">
   <input type="hidden" name="from" value="focus">
@@ -58,6 +61,7 @@ ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
   <label><b>Your town</b><input name="town" required maxlength="60" list="towns" autocomplete="address-level2" style="${fld}"></label>
   <datalist id="towns">${towns.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
   <label>Email <span class="soft">(optional, to hear the answer)</span><input name="email" type="email" maxlength="120" autocomplete="email" style="${fld}"></label>
+  ${LOC.fieldsFor(p, fld + ';display:block')}
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy handed to the officials.</span></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span>Show my name here, as first name, last initial and town.</span></label>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><label>Leave this empty <input name="website" tabindex="-1" autocomplete="off"></label></div>

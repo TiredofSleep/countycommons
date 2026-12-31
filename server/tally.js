@@ -70,6 +70,7 @@ function petitionPacket(id) {
   const p = (loadJson(PRIORITIES, { priorities: {} }).priorities || {})[id];
   if (!p) return null;
   const regs = loadJson(IDENTS, { registrations: {} }).registrations || {};
+  const here = scopeOf(p), local = { zip: 0, street: 0 };
   const seen = new Set(); const byTown = {}; const names = []; let total = 0, removed = 0;
   const entries = Object.entries(p.supporters || {}).sort((a, b) => String(a[1].at).localeCompare(String(b[1].at)));
   for (const [part, s] of entries) {
@@ -78,15 +79,52 @@ function petitionPacket(id) {
     if (normEmail(r.email)) keys.push('e:' + normEmail(r.email));
     if (normPhone(r.phone)) keys.push('p:' + normPhone(r.phone));
     if (r.name && s.town) keys.push('n:' + String(r.name).trim().toLowerCase() + '|' + String(s.town).trim().toLowerCase());
+    const l = r.local && here(r.local.geoid) ? r.local : null;
+    if (l && l.code) keys.push('a:' + l.code);
     if (keys.some(k => seen.has(k))) { removed++; continue; }
     keys.forEach(k => seen.add(k));
     total++;
+    if (l) { local.zip++; if (l.how === 'street') local.street++; }
     const town = s.town || 'Town not given';
     byTown[town] = (byTown[town] || 0) + 1;
-    if (s.deliver && r.name) names.push({ name: String(r.name).trim(), town: s.town || '' });
+    if (s.deliver && r.name) names.push({ name: String(r.name).trim(), town: s.town || '', local: l ? l.how : null });
   }
   names.sort((a, b) => a.town.localeCompare(b.town) || a.name.localeCompare(b.name));
-  return { id, total, duplicates_removed: removed, by_town: Object.entries(byTown).sort((a, b) => b[1] - a[1]), names };
+  return { id, total, duplicates_removed: removed, by_town: Object.entries(byTown).sort((a, b) => b[1] - a[1]), names, local };
 }
 
-module.exports = { tally, petitionPacket, FLOOR };
+// How many of a petition's signers showed they live there, and the names of those
+// who chose to be named. Signatures and local checks join here, in memory; the
+// result is counts per level plus names already public by choice. The registrations
+// are re-read only when the file changes.
+let IDS = { at: 0, regs: {} };
+function registrations() {
+  try { const at = fs.statSync(IDENTS).mtimeMs; if (at !== IDS.at) IDS = { at, regs: loadJson(IDENTS, {}).registrations || {} }; } catch (e) { IDS = { at: 0, regs: {} }; }
+  return IDS.regs;
+}
+// Which counties count as local: the petition's county, any in its state, or all.
+function scopeOf(p) {
+  const level = p.level || p.target || 'county', LC = require('./lib/localcheck');
+  if (level === 'national') return () => true;
+  if (level === 'state') { const S = require('../data/national/counties.json').counties, NV = require('./views/national'); const c = S.find(x => NV.stateName(x.st) === p.state); return (g) => !!c && g.slice(0, 2) === c.geoid.slice(0, 2); }
+  const home = LC.geoidOf(p.tenant); return (g) => !!home && g === home;
+}
+function localTally(id) {
+  const P = require('./priorities'), p = P.get(id), out = { zip: 0, street: 0, names: { zip: [], street: [] } };
+  if (!p) return out;
+  const regs = registrations(), here = scopeOf(p), seen = new Set();
+  for (const [part, s] of Object.entries(p.supporters || {})) {
+    const l = (regs[part] || {}).local; if (!l || !here(l.geoid)) continue;
+    if (l.code) { if (seen.has(l.code)) continue; seen.add(l.code); }
+    for (const k of l.how === 'street' ? ['zip', 'street'] : ['zip']) { out[k]++; if (s.show) out.names[k].push(s); }
+  }
+  for (const k of ['zip', 'street']) out.names[k] = P.shownList(out.names[k]);
+  return out;
+}
+// The level one signer reached on one petition, for their own page only.
+function localLevel(participant, id) {
+  const p = participant && require('./priorities').get(id), l = p && (registrations()[participant] || {}).local;
+  return l && scopeOf(p)(l.geoid) ? l.how : null;
+}
+
+module.exports = { tally, petitionPacket, localTally, localLevel, FLOOR };

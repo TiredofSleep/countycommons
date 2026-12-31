@@ -2,6 +2,7 @@ const { esc } = require('../lib/corpus');
 const { layout } = require('./layout');
 const reqctx = require('../lib/reqctx');
 const PV = require('./priorities');
+const LOC = require('./local');
 
 // Petitions — the digital clipboard. The same thing neighbors have always done
 // at the courthouse door: one sentence saying what we want, who it's going to,
@@ -191,6 +192,7 @@ function petitionPage(data, p, opts) {
   const goal = PV.levelThreshold(lvl, county);
   const towns = (o.places && o.places.places || []).map(x => x.name);
   const err = { name: 'Please add your name — like signing a paper petition.', town: 'Please add the town you live in.', junk: 'That didn’t look like a real signature.' }[o.error] || '';
+  const who = LOC.levels(p).includes(o.who) ? o.who : null;
   const sols = require('../solutions').listForPetition(p.id);
   const body = `
 <header class="page">
@@ -201,8 +203,9 @@ function petitionPage(data, p, opts) {
 </header>
 <section id="sign">
 ${require('../lib/milestone').block(p.support, goal, p.support >= goal ? '' : `At the goal it’s printed, with the count by ${lvl.kind === 'national' || lvl.kind === 'state' ? 'county' : 'town'}, and ${lvl.kind === 'national' || lvl.kind === 'state' ? `delivered to the offices of ${esc(to)}` : `handed to ${esc(to)} at a public meeting`}.`)}
-${require('./printcount').signers(p)}
-${o.mine ? `<p style="font-size:17px"><b>✓ You’ve signed this petition.</b> ${o.signed ? `You’re signer #${(o.rank || p.support).toLocaleString('en-US')}. Thank you — now pass it on.` : ''}</p>` : `
+${LOC.counts(p, { here: `/petitions/${p.id}`, who, print: `/petitions/${p.id}/print` })}
+${require('./printcount').signers(LOC.narrow(p, who))}
+${o.mine ? `<p style="font-size:17px"><b>✓ You’ve signed this petition.</b> ${o.signed ? `You’re signer #${(o.rank || p.support).toLocaleString('en-US')}. Thank you — now pass it on.` : ''}</p>${LOC.after(p, { participant: o.participant, status: o.local, action: `/petitions/${p.id}/local`, f: 'width:100%;font-size:16px;padding:8px;display:block;box-sizing:border-box', dark: 'font-family:var(--mono);font-size:15px;font-weight:600;padding:11px 18px;background:var(--ink);color:var(--paper)' })}` : `
 <h2 style="text-transform:none;letter-spacing:0">Sign</h2>
 ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
 <form method="post" action="/petitions/${esc(p.id)}/sign" style="display:grid;gap:8px;max-width:520px">
@@ -210,6 +213,7 @@ ${err ? `<p class="src" style="color:var(--dead)">${esc(err)}</p>` : ''}
   <label><b>Your town</b><br><input name="town" required maxlength="60" list="towns" autocomplete="address-level2" style="width:100%;font-size:16px;padding:8px"></label>
   <datalist id="towns">${towns.map(t => `<option value="${esc(t)}">`).join('')}</datalist>
   <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><br><input name="email" type="email" maxlength="120" autocomplete="email" style="width:100%;font-size:16px;padding:8px"></label>
+  ${LOC.fieldsFor(p, 'width:100%;font-size:16px;padding:8px;display:block;box-sizing:border-box')}
   <label>A sentence of your own <span class="soft">(optional)</span><br><input name="why" maxlength="300" style="width:100%;font-size:15px;padding:8px"></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copy handed to the officials. <span class="soft">(Leave it unchecked and you’re counted by town only.)</span></span></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
@@ -248,7 +252,7 @@ ${PV.trailHtml(p)}
     canonical: p.level === 'state' || p.level === 'national' ? `https://countycommons.us/us/petitions/${p.id}` : undefined,
     description: p.support < 5
       ? `A petition to ${to}. Be one of the first ${county.name} residents to sign — at ${goal.toLocaleString('en-US')} signatures it’s delivered at a public meeting.`
-      : `${p.support.toLocaleString('en-US')} ${county.name} residents have signed this petition to ${to}. Goal: ${goal.toLocaleString('en-US')}. Add your name.`
+      : `${p.support.toLocaleString('en-US')} people have signed this ${county.name} petition to ${to}. Goal: ${goal.toLocaleString('en-US')}. Add your name.`
   });
 }
 
@@ -284,10 +288,11 @@ function packetPage(data, p, packet, opts) {
 <p><b>To:</b> ${esc(to)}</p>
 <p><b>From:</b> ${packet.total.toLocaleString('en-US')} people who signed at ${esc(reqctx.url(`/petitions/${p.id}`))}, started ${esc(String(p.created_at).slice(0, 10))}.</p>
 <p style="white-space:pre-line">${esc(p.why)}</p>
+${LOC.levels(p).length ? `<h2 style="font-size:18px">Signers who showed they’re local</h2>${LOC.printed(p)}` : ''}
 <h2 style="font-size:18px">Signatures by town</h2>
 <table><tbody>${packet.by_town.map(([t, n]) => `<tr><td>${esc(t)}</td><td style="text-align:right">${n}</td></tr>`).join('')}</tbody></table>
 <h2 style="font-size:18px">Signers who asked to be named (${packet.names.length})</h2>
-${packet.names.length ? `<table><thead><tr><th>Name</th><th>Town</th></tr></thead><tbody>${packet.names.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.town)}</td></tr>`).join('')}</tbody></table>` : '<p class="small">None asked to be named; all are counted by town above.</p>'}
+${packet.names.length ? `<table><thead><tr><th>Name</th><th>Town</th><th>Checked as local</th></tr></thead><tbody>${packet.names.map(x => `<tr><td>${esc(x.name)}</td><td>${esc(x.town)}</td><td>${x.local === 'street' ? 'street address' : x.local === 'zip' ? 'ZIP code' : ''}</td></tr>`).join('')}</tbody></table>` : '<p class="small">None asked to be named; all are counted by town above.</p>'}
 <p class="small" style="margin-top:.3in">How it was counted: one signature per browser, as typed by each signer — not verified against voter rolls. ${packet.duplicates_removed} duplicate${packet.duplicates_removed === 1 ? '' : 's'} (same email, phone, or name and town) removed. Names appear only for signers who checked the box to be named. The officials’ answer will be posted at ${esc(reqctx.url('/outcomes'))}.</p>
 </body></html>`;
 }

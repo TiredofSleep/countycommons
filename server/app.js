@@ -125,6 +125,17 @@ app.use((req, res, next) => {
       });
     }
     // State and national petitions, signable from every national county page.
+    const usLocal = req.method === 'POST' && p.match(/^\/us\/petitions\/([a-z0-9-]{3,80})\/local$/);
+    if (usLocal) return writeLimit(req, res, () => express.urlencoded({ extended: false })(req, res, () => {
+      const b = req.body || {}, raw = priorities.getPublic(usLocal[1]) && priorities.get(usLocal[1]), participant = participantOf(req);
+      if (!raw) return res.redirect('/us/petitions');
+      const own = participant && (raw.supporters || {})[participant];
+      const back = /^\/us\/[a-z]{2}\/[a-z0-9-]+\/ask\/[a-z0-9-]+$/.test(String(b.back || '')) ? b.back : '/us/petitions/' + raw.id, from = geoidOfPath(b.from) ? b.from : '';
+      const go = (q) => res.redirect(back + '?signed=1' + (from ? '&from=' + encodeURIComponent(from) : '') + q + '#sign');
+      if (!own) return res.redirect(back + '#sign');
+      const geoid = require('./lib/localcheck').geoidOf(raw.tenant) || geoidOfPath(own.site) || geoidOfPath(from);
+      go(showedLocal(participant, ['national', 'state'].includes(raw.level) ? geoidOfPath(own.site) || geoid : geoid, b) || '&local=none');
+    }));
     const usPet =p.match(/^\/us\/petitions\/([a-z0-9-]{3,80})(\/sign|\/print|\/sheet)?$/);
     if (usPet) {
       const nv = require('./views/national');
@@ -144,18 +155,18 @@ app.use((req, res, next) => {
         traffic.note('__network__', req); traffic.step('print', req);
         const home = usCounty ? nv.countyByGeoid(String(pet.tenant).slice(3)) : null;
         const cRec = home ? nv.countyRec(home.path.split('/')[2], home.path.split('/')[3]) : null;
-        if (cRec && pet.campaign && require('./lib/asks').byId(pet.campaign)) return res.redirect(`/us/${cRec.st.toLowerCase()}/${cRec.slug}/ask/${pet.campaign}/print`);
+        if (cRec && pet.campaign && require('./lib/asks').byId(pet.campaign)) return res.redirect(`/us/${cRec.st.toLowerCase()}/${cRec.slug}/ask/${pet.campaign}/print` + (require('./views/local').who(req.query.who) ? '?who=' + req.query.who : ''));
         const to = usCounty ? (pet.to || 'the county’s governing body') : pet.level === 'national' ? 'Members of Congress' : `${pet.state} state legislators and the governor`;
         const link = 'https://countycommons.us' + here;
         return require('./lib/stamp').qr(printed(req, res, pet.id)(link + '?via=qr')).then(q => res.send(nv.page({ title: `Print the count: ${pet.title} · County Commons`, description: `The current count for this petition, ready to print and hand in.`, canonical: link + '/print',
-          body: require('./views/printcount').single(pet, { to, place: home ? home.name + ', ' + home.state : pet.level === 'national' ? 'Nationwide' : pet.state, ref: 'CC-' + String(pet.id).split('-').pop().toUpperCase(), link, qr: q, back: here }) })), next);
+          body: require('./views/printcount').single(pet, { to, place: home ? home.name + ', ' + home.state : pet.level === 'national' ? 'Nationwide' : pet.state, ref: 'CC-' + String(pet.id).split('-').pop().toUpperCase(), link, qr: q, back: here, who: req.query.who }) })), next);
       }
       if (!usPet[2] && req.method === 'GET') {
         traffic.note('__network__', req); traffic.step('petition', req);
         const participant = participantOf(req);
         const own = participant && (priorities.get(pet.id).supporters || {})[participant];
         const rank = own ? Object.values(priorities.get(pet.id).supporters || {}).filter(x => String(x.at) <= String(own.at)).length : null;
-        return res.send(nv.usPetitionPage(pet, { rank, from: countyPath(req.query.from), mine: !!(own && own.signed), signed: req.query.signed === '1', error: String(req.query.error || '').slice(0, 20) }));
+        return res.send(nv.usPetitionPage(pet, { rank, participant, local: localSaid(req.query), who: req.query.who, from: countyPath(req.query.from), mine: !!(own && own.signed), signed: req.query.signed === '1', error: String(req.query.error || '').slice(0, 20) }));
       }
       if (usPet[2] === '/sign' && req.method === 'POST') return writeLimit(req, res, () => express.urlencoded({ extended: false })(req, res, () => {
         const b = req.body || {};
@@ -172,7 +183,8 @@ app.use((req, res, next) => {
         require('./identity').register(participant, { name, city: town, email });
         priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: from });
         traffic.step('signed', req);
-        res.redirect(here + '?from=' + encodeURIComponent(from) + '&signed=1#share');
+        const loc = showedLocal(participant, geoidOfPath(from), b, name);
+        res.redirect(here + '?from=' + encodeURIComponent(from) + '&signed=1' + loc + (loc ? '#sign' : '#share'));
       }));
       return res.status(405).send('Method not allowed');
     }
@@ -305,7 +317,7 @@ app.use((req, res, next) => {
       const c = nv.countyRec(usCGp[1], usCGp[2]);
       if (!c || !require('./lib/asks').deliverable(c)) return res.status(404).send(gatePage('No county at that address.', '/us'));
       traffic.note('__network__', req); traffic.step('common_ground', req);
-      return res.send(require('./lib/common').countyPage(c, nv, { cg: String(req.query.cg || '').slice(0, 10) }));
+      return res.send(require('./lib/common').countyPage(c, nv, { cg: String(req.query.cg || '').slice(0, 10), local: localSaid(req.query) }));
     }
     // Sign all four common ground asks for a county with one form.
     const usCG = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/common-ground\/sign\/?$/);
@@ -327,8 +339,9 @@ app.use((req, res, next) => {
         const pet = A.ensure(c, camp, nv.stateName(c.st));
         if (pet) priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: countyPath });
       }
+      const loc = showedLocal(participant, c.geoid, b, name);
       traffic.step('signed_all', req);
-      back('signed');
+      back('signed' + loc);
     }));
     // A county's common ground asks as a 1080×1350 social media post.
     const usPost = p.match(/^\/us\/([a-z]{2})\/([a-z0-9-]+)\/post\/?$/);
@@ -366,7 +379,7 @@ app.use((req, res, next) => {
         const participant = participantOf(req); const pet = require('./priorities').get(TL.NAT_ID);
         const own = participant && pet && (pet.supporters || {})[participant];
         const rank = own ? Object.values(pet.supporters || {}).filter(x => String(x.at) <= String(own.at)).length : null;
-        return res.send(TL.page(nv, { from: own && own.site, signed: req.query.signed === '1' || !!own, rank, st: stQ || (own && /^\/us\/([a-z]{2})\//.test(own.site || '') ? own.site.split('/')[2].toUpperCase() : ''), error: String(req.query.error || '').slice(0, 20) }));
+        return res.send(TL.page(nv, { local: localSaid(req.query), from: own && own.site, signed: req.query.signed === '1' || !!own, rank, st: stQ || (own && /^\/us\/([a-z]{2})\//.test(own.site || '') ? own.site.split('/')[2].toUpperCase() : ''), error: String(req.query.error || '').slice(0, 20) }));
       }
       if (usTL[1] === '/print' && req.method === 'GET') {
         traffic.note('__network__', req); traffic.step('print', req);
@@ -394,7 +407,8 @@ app.use((req, res, next) => {
         const nat = TL.ensureNational(); if (nat) priorities.support(participant, nat.id, '', sig);
         if (b.state === '1' && !TL.applied(st)) { const sp = TL.ensureState(st, nv.stateName(st)); if (sp) priorities.support(participant, sp.id, '', sig); }
         traffic.step('signed', req);
-        res.redirect('/us/term-limits?signed=1&st=' + st.toLowerCase() + '#thanks');
+        const loc = showedLocal(participant, geoidOfPath(from), b, name);
+        res.redirect('/us/term-limits?signed=1&st=' + st.toLowerCase() + loc + '#thanks');
       }));
       return res.status(405).send('Method not allowed');
     }
@@ -463,7 +477,7 @@ app.use((req, res, next) => {
         const have = A.existing(c, camp.id);
         const pet = (have && priorities.getPublic(have.id)) || Object.assign({ support: 0, towns: [] }, A.draft(c, camp, S));
         return ST.qr(printed(req, res, c.geoid + ':' + camp.id)(ST.url(c, camp.id) + '?via=qr')).then(q => res.send(nv.page({ title: `Print the count: ${ctitle} · County Commons`, description: `The current count for this ${c.name} petition, ready to print and hand in.`, canonical: 'https://countycommons.us' + here + '/print',
-          body: require('./views/printcount').single(pet, { to: (pet.to || A.addressee(c)).replace(/^the /, 'The '), place: `${c.name}, ${S}`, ref: ST.ref(c, camp.id), link: ST.url(c, camp.id), qr: q, back: here }) })), next);
+          body: require('./views/printcount').single(pet, { to: (pet.to || A.addressee(c)).replace(/^the /, 'The '), place: `${c.name}, ${S}`, ref: ST.ref(c, camp.id), link: ST.url(c, camp.id), qr: q, back: here, who: req.query.who }) })), next);
       }
       if (usAsk[4] && usAsk[4].startsWith('/request')) {
         if (!RQ.recordFor(camp.id, c.st)) return res.status(404).send(gatePage('No records request for this petition in this state yet.', here));
@@ -496,7 +510,7 @@ app.use((req, res, next) => {
         const pet = have ? priorities.getPublic(have.id) : Object.assign({ support: 0 }, A.draft(c, camp, S));
         if (!pet) return res.status(404).send(gatePage('No petition at that address.', '/us'));
         traffic.step('petition', req);
-        return res.send(nv.usPetitionPage(asShown(pet), { from: countyPath, mine: !!have && req.query.signed === '1', signed: req.query.signed === '1', error: String(req.query.error || '').slice(0, 20), action: here + '/sign', link: 'https://countycommons.us' + here }));
+        return res.send(nv.usPetitionPage(asShown(pet), { participant: participantOf(req), local: localSaid(req.query), who: req.query.who, from: countyPath, mine: !!have && req.query.signed === '1', signed: req.query.signed === '1', error: String(req.query.error || '').slice(0, 20), action: here + '/sign', link: 'https://countycommons.us' + here }));
       }
       if (usAsk[4] === '/sign' && req.method === 'POST') return writeLimit(req, res, () => express.urlencoded({ extended: false })(req, res, () => {
         const b = req.body || {};
@@ -512,7 +526,8 @@ app.use((req, res, next) => {
         require('./identity').register(participant, { name, city: town, email });
         priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: countyPath });
         traffic.step('signed', req);
-        res.redirect(here + '?signed=1#share');
+        const loc = showedLocal(participant, c.geoid, b, name);
+        res.redirect(here + '?signed=1' + loc + (loc ? '#sign' : '#share'));
       }));
       return res.status(405).send('Method not allowed');
     }
@@ -1302,6 +1317,15 @@ app.get('/issues/:id/qr.svg', (req, res) => {
 // shared computer. The trade, stated in the public rules: one voice per
 // sitting, and cross-session dedup waits for the verification tiers, where
 // it belongs.
+// "Show you're local": check the address a signer typed, keep only the result.
+// Returns the bit of the return address that tells the page what to say.
+function showedLocal(participant, geoid, b, name) {
+  if (!participant || !geoid || !String((b.zip || '') + (b.address || '')).trim()) return '';
+  return '&local=' + require('./identity').showLocal(participant, { geoid, address: b.address, zip: b.zip, name });
+}
+const localSaid = (q) => ['street', 'zip', 'outside', 'none'].includes(q.local) ? q.local : null;
+const geoidOfPath = (s) => { const m = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(String(s || '')), c = m && require('./views/national').countyRec(m[1], m[2]); return c ? c.geoid : null; };
+
 function ensureParticipant(req, res) {
   let participant = participantOf(req);
   if (!participant) {
@@ -1526,22 +1550,23 @@ app.get('/petitions/:id', (req, res, next) => {
   const mine = !!(own && own.signed);
   const rank = own ? Object.values(priorities.get(p.id).supporters || {}).filter(x => String(x.at) <= String(own.at)).length : null;
   traffic.step('petition', req);
-  res.send(PT.petitionPage(load(req.tenantKey), p, { places: places.placesFor(req.tenantKey), mine, rank, signed: req.query.signed === '1', error: (req.query.error || '').slice(0, 20) || null }));
+  res.send(PT.petitionPage(load(req.tenantKey), p, { places: places.placesFor(req.tenantKey), mine, rank, participant, local: localSaid(req.query), who: req.query.who, signed: req.query.signed === '1', error: (req.query.error || '').slice(0, 20) || null }));
 });
 // Print the current count, any time (no names). A common ground or information
 // petition goes to its network print page, so every copy carries one reference.
+const WHO = (req) => { const w = require('./views/local').who(req.query.who); return w ? '?who=' + w : ''; };
 app.get('/petitions/:id/print', (req, res, next) => {
   const p = priorities.getPublic(req.params.id);
   if (!p || p.tenant !== req.tenantKey && !['national', 'state'].includes(p.level)) return next();
   const nv = require('./views/national');
   const c = nv.countyBySite(hostFor(req.tenantKey));
-  if (c && p.campaign && require('./lib/asks').byId(p.campaign)) return res.redirect(`https://countycommons.us/us/${c.st.toLowerCase()}/${c.slug}/ask/${p.campaign}/print`);
+  if (c && p.campaign && require('./lib/asks').byId(p.campaign)) return res.redirect(`https://countycommons.us/us/${c.st.toLowerCase()}/${c.slug}/ask/${p.campaign}/print${WHO(req)}`);
   traffic.step('print', req);
   const data = load(req.tenantKey);
   const lvl = PT.levelOf(data, places.placesFor(req.tenantKey), p.level);
   const link = require('./lib/reqctx').url(`/petitions/${p.id}`);
   require('./lib/stamp').qr(printed(req, res, p.id)(link + '?via=qr')).then(q => res.send(require('./views/layout').layout({ title: `Print the count: ${p.title}`, current: '/petitions', county: data.county,
-    body: require('./views/printcount').single(p, { to: PT.addressee(data, lvl), place: `${data.county.name}, ${data.county.state}`, ref: 'CC-' + String(req.tenantKey).toUpperCase() + '-' + String(p.id).split('-').pop().toUpperCase(), link, qr: q, back: `/petitions/${p.id}` }) })), next);
+    body: require('./views/printcount').single(p, { to: PT.addressee(data, lvl), place: `${data.county.name}, ${data.county.state}`, ref: 'CC-' + String(req.tenantKey).toUpperCase() + '-' + String(p.id).split('-').pop().toUpperCase(), link, qr: q, back: `/petitions/${p.id}`, who: req.query.who }) })), next);
 });
 
 // The asks this county is working on now (config `focus`), each on a short page.
@@ -1553,7 +1578,7 @@ app.get(['/checkbook', '/seeds'], (req, res) => {
   const sup = priorities.get(p.id).supporters || {}, own = participant && sup[participant], mine = !!(own && own.signed);
   const rank = mine ? Object.values(sup).filter(x => String(x.at) <= String(own.at)).length : null;
   traffic.step('focus', req);
-  res.send(FOCUS.page(data, f, p, { places: places.placesFor(req.tenantKey), mine, rank, error: String(req.query.error || '').slice(0, 20) }));
+  res.send(FOCUS.page(data, f, p, { places: places.placesFor(req.tenantKey), mine, rank, participant, local: localSaid(req.query), who: req.query.who, error: String(req.query.error || '').slice(0, 20) }));
 });
 
 // A page for signatures in ink, for a petition on a county site.
@@ -1581,8 +1606,19 @@ app.post('/petitions/:id/sign', writeLimit, express.urlencoded({ extended: false
   const participant = ensureParticipant(req, res);
   require('./identity').register(participant, { name, city: town, email });
   priorities.support(participant, id, why, { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: req.tenantKey });
+  const loc = showedLocal(participant, require('./lib/localcheck').geoidOf(req.tenantKey), b, name);
   traffic.step('signed', req);
-  res.redirect(here + (focus ? '?signed=1#sign' : '?signed=1#share'));
+  res.redirect(here + '?signed=1' + loc + (focus || loc ? '#sign' : '#share'));
+});
+
+// Already signed: add a ZIP code or address so the signature counts as local.
+app.post('/petitions/:id/local', writeLimit, express.urlencoded({ extended: false }), (req, res) => {
+  const b = req.body || {}, id = req.params.id, raw = priorities.getPublic(id) && priorities.get(id), participant = participantOf(req);
+  const focus = b.from === 'focus' && FOCUS.byPetition(load(req.tenantKey).county, id);
+  const here = focus ? '/' + focus.path : '/petitions/' + encodeURIComponent(id);
+  if (!raw) return res.redirect('/petitions');
+  if (!participant || !(raw.supporters || {})[participant]) return res.redirect(here + '#sign');
+  res.redirect(here + '?x=1' + (showedLocal(participant, require('./lib/localcheck').geoidOf(req.tenantKey), b) || '&local=none') + '#sign');
 });
 
 app.get('/petitions/:id/flyer', async (req, res, next) => {

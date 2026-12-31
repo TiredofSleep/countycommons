@@ -195,8 +195,9 @@ function shownName(full) {
   return w.length === 1 ? cap(w[0]).slice(0, 30) : cap(w[0]).slice(0, 30) + ' ' + w[w.length - 1].charAt(0).toUpperCase() + '.';
 }
 // Signers who chose to show their name, newest first.
-function shownSigners(p) {
-  return Object.values(p.supporters || {}).filter(x => x.show).sort((a, b) => String(b.at).localeCompare(String(a.at)))
+const shownSigners = (p) => shownList(Object.values(p.supporters || {}));
+function shownList(list) {
+  return list.filter(x => x.show).sort((a, b) => String(b.at).localeCompare(String(a.at)))
     .map(x => ({ name: x.show, town: x.town ? x.town.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()) : '', at: x.at }));
 }
 function townCounts(p) {
@@ -387,4 +388,4 @@ function searchPublic(q, opts = {}) {
 
 function getPublic(id) { const p = get(id); return p && p.status === 'open' && real(p) ? enrich(p) : null; }
 
-module.exports = { reword, setSolution, bulkSupport, shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };
+module.exports = { shownList, reword, setSolution, bulkSupport, shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };
