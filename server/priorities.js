@@ -109,6 +109,7 @@ function support(participant, id, why, sig) {
     const town = String(sig.town || '').trim().replace(/\s+/g, ' ').slice(0, 60);
     if (town) entry.town = town;
     if (sig.deliver) entry.deliver = true;
+    if (sig.deliver_address) entry.deliver_address = true; // the choice only; the address itself is in the identity store
     if (sig.show) entry.show = String(sig.show).slice(0, 40); // "Maria G." — only when the signer chose to show it
     else delete entry.show;
     if (sig.site) entry.site = String(sig.site).slice(0, 40); // which county site it was signed on
@@ -388,4 +389,11 @@ function searchPublic(q, opts = {}) {
 
 function getPublic(id) { const p = get(id); return p && p.status === 'open' && real(p) ? enrich(p) : null; }
 
-module.exports = { shownList, reword, setSolution, bulkSupport, shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };
+// Changing the choice later, from the add-your-address form.
+function deliverAddress(participant, id, on) {
+  const s = load(), e = s.priorities[id] && (s.priorities[id].supporters || {})[participant]; if (!e) return false;
+  if (on) e.deliver_address = true; else delete e.deliver_address;
+  save(s); return true;
+}
+
+module.exports = { deliverAddress, shownList, reword, setSolution, bulkSupport, shownName, allPublic, searchPublic, searchLocal, bulkPropose, tagCampaign, campaignRollup, findCampaignCopy, getPublic, propose, support, addOutcome, undoOutcome, phaseOf, get, setStatus, remove, mySupport, supportedBy, listFor, listByLevel, listAll };

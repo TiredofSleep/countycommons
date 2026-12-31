@@ -81,7 +81,7 @@ function page(nv, o) {
   <label><b>State</b><select name="st" required style="${f}"><option value="">State…</option>${N.map(s => `<option value="${esc(s.st.toLowerCase())}"${o.st === s.st ? ' selected' : ''}>${esc(s.name)}</option>`).join('')}</select></label>
   <label><b>County</b><input name="county" required maxlength="60" placeholder="Like “Pulaski”" style="${f}"></label></div>
   <label>Email <span class="soft">(optional — to hear when it’s delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
-  ${require('./local').fields(f + ';display:block', 'the county you typed above', false)}
+  ${require('./local').fields(f + ';display:block', 'the county you typed above')}
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="state" value="1" checked style="margin-top:4px"> <span><b>Also ask my state legislature</b> to apply for a convention limited to congressional term limits. <span class="soft">(If your state already applied, you’re counted for Congress only.)</span></span></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copies delivered to officials. <span class="soft">(Unchecked: counted by town only.)</span></span></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”).</span></label>

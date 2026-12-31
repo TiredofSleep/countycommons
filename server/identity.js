@@ -87,28 +87,62 @@ function answerTold(petitionId) {
   return true;
 }
 
-// "Show you're local": a signer's address is checked against public Census files
-// (server/lib/localcheck.js) and never stored. What stays is one record per
-// person: the county, how well it matched, and a one-way code of name + address
-// that keeps the same person, on a second phone, from counting twice. One person
-// is local to one county; a new address replaces the old record.
+// "Make your signature stronger": whatever a signer chooses to share (street
+// address, ZIP code, phone) is saved with their signature, here and only here,
+// locked with a key that lives in its own file (keep that key out of any backup
+// of this store). It is never shown on the site. An address prints on the copy
+// handed to officials only when its signer checked that box, and a signer can
+// remove it all from the browser they signed with.
+//
+// The address is also checked against public Census files on this server
+// (server/lib/localcheck.js). The result, one county and how well it matched,
+// sits beside it with a one-way code of name + address, so the same person on a
+// second phone isn't counted twice. One person is local to one county.
 const KEY = path.join(__dirname, '..', 'data', 'identity-key');
 function secret() {
   try { return fs.readFileSync(KEY); }
-  catch (e) { fs.writeFileSync(KEY, crypto.randomBytes(32), { mode: 0o600, flag: 'wx' }); return fs.readFileSync(KEY); }
+  catch (e) { if (e.code !== 'ENOENT') throw e; fs.writeFileSync(KEY, crypto.randomBytes(32), { mode: 0o600, flag: 'wx' }); return fs.readFileSync(KEY); }
 }
-function showLocal(participant, { geoid, address, zip, name }) {
+function seal(obj) {
+  const iv = crypto.randomBytes(12), c = crypto.createCipheriv('aes-256-gcm', secret(), iv);
+  const body = Buffer.concat([c.update(JSON.stringify(obj), 'utf8'), c.final()]);
+  return Buffer.concat([iv, c.getAuthTag(), body]).toString('base64');
+}
+// Opens one record's shared details. Only this file and server/tally.js use it.
+function shared(rec) {
+  if (!rec || !rec.sealed) return {};
+  try {
+    const b = Buffer.from(rec.sealed, 'base64'), d = crypto.createDecipheriv('aes-256-gcm', secret(), b.subarray(0, 12));
+    d.setAuthTag(b.subarray(12, 28));
+    return JSON.parse(Buffer.concat([d.update(b.subarray(28)), d.final()]).toString('utf8'));
+  } catch (e) { return {}; }
+}
+const SHARE = { address: 120, zip: 10, phone: 25 };
+function showLocal(participant, { geoid, address, zip, phone, name }) {
   const LC = require('./lib/localcheck');
-  const how = LC.check(geoid, address, zip);
-  if (how !== 'street' && how !== 'zip') return how || 'none';
   const store = readStore(), rec = store.registrations[participant] = store.registrations[participant] || {};
-  if (how === 'zip' && rec.local && rec.local.geoid === geoid && rec.local.how === 'street') return 'street'; // never lose ground
-  const who = String(name || rec.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-  rec.local = { geoid, how, at: new Date().toISOString().slice(0, 10) };
-  if (how === 'street' && who) rec.local.code = crypto.createHmac('sha256', secret()).update(who + '|' + LC.oneLine(address, zip)).digest('hex').slice(0, 24);
+  const has = shared(rec), given = {};
+  for (const [k, v] of Object.entries({ address, zip, phone })) { const t = String(v || '').trim().replace(/\s+/g, ' ').slice(0, SHARE[k]); if (t) given[k] = t; }
+  if (!Object.keys(given).length) return null;
+  const all = Object.assign(has, given);
+  rec.sealed = seal(all);
+  const how = LC.check(geoid, all.address, all.zip);
+  if (how === 'street' || how === 'zip') {
+    const who = String(name || rec.name || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+    rec.local = { geoid, how, at: new Date().toISOString().slice(0, 10) };
+    if (how === 'street' && who) rec.local.code = crypto.createHmac('sha256', secret()).update(who + '|' + LC.oneLine(all.address, all.zip)).digest('hex').slice(0, 24);
+  } else if (given.address || given.zip) delete rec.local; // the newest address is the one that counts
   chain.append('local-check', {}); // that one happened; never whose, where or how it came out
   writeStore(store);
-  return how;
+  return (given.address || given.zip) && LC.covers(geoid) ? how || 'none' : 'saved';
+}
+// Which details someone has saved (never the details), and taking them back.
+const sharedFields = (participant) => { const s = shared(readStore().registrations[participant]); return Object.keys(SHARE).filter(k => s[k]); };
+function unshare(participant) {
+  const store = readStore(), rec = store.registrations[participant];
+  if (!rec) return false;
+  delete rec.sealed; delete rec.local; writeStore(store);
+  return true;
 }
 
-module.exports = { register, showLocal, fieldsOf, publicValuesOf, askAnswer, answerAsks, answerTold };
+module.exports = { register, showLocal, shared, sharedFields, unshare, fieldsOf, publicValuesOf, askAnswer, answerAsks, answerTold };

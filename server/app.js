@@ -134,7 +134,7 @@ app.use((req, res, next) => {
       const go = (q) => res.redirect(back + '?signed=1' + (from ? '&from=' + encodeURIComponent(from) : '') + q + '#sign');
       if (!own) return res.redirect(back + '#sign');
       const geoid = require('./lib/localcheck').geoidOf(raw.tenant) || geoidOfPath(own.site) || geoidOfPath(from);
-      go(showedLocal(participant, ['national', 'state'].includes(raw.level) ? geoidOfPath(own.site) || geoid : geoid, b) || '&local=none');
+      go(changeLocal(participant, raw.id, ['national', 'state'].includes(raw.level) ? geoidOfPath(own.site) || geoid : geoid, b));
     }));
     const usPet =p.match(/^\/us\/petitions\/([a-z0-9-]{3,80})(\/sign|\/print|\/sheet)?$/);
     if (usPet) {
@@ -181,7 +181,7 @@ app.use((req, res, next) => {
         const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? String(b.email).trim() : '';
         const participant = ensureParticipant(req, res);
         require('./identity').register(participant, { name, city: town, email });
-        priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: from });
+        priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', deliver_address: b.deliver_address === '1' && !!String(b.address || '').trim(), show: b.show === '1' ? priorities.shownName(name) : null, site: from });
         traffic.step('signed', req);
         const loc = showedLocal(participant, geoidOfPath(from), b, name);
         res.redirect(here + '?from=' + encodeURIComponent(from) + '&signed=1' + loc + (loc ? '#sign' : '#share'));
@@ -337,7 +337,7 @@ app.use((req, res, next) => {
       for (const t of CG.THEMES) {
         const camp = A.byId(t.camp); if (!camp) continue;
         const pet = A.ensure(c, camp, nv.stateName(c.st));
-        if (pet) priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: countyPath });
+        if (pet) priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', deliver_address: b.deliver_address === '1' && !!String(b.address || '').trim(), show: b.show === '1' ? priorities.shownName(name) : null, site: countyPath });
       }
       const loc = showedLocal(participant, c.geoid, b, name);
       traffic.step('signed_all', req);
@@ -403,7 +403,7 @@ app.use((req, res, next) => {
         const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? String(b.email).trim() : '';
         const participant = ensureParticipant(req, res);
         require('./identity').register(participant, { name, city: town, email });
-        const sig = { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: from };
+        const sig = { town, deliver: b.deliver === '1', deliver_address: b.deliver_address === '1' && !!String(b.address || '').trim(), show: b.show === '1' ? priorities.shownName(name) : null, site: from };
         const nat = TL.ensureNational(); if (nat) priorities.support(participant, nat.id, '', sig);
         if (b.state === '1' && !TL.applied(st)) { const sp = TL.ensureState(st, nv.stateName(st)); if (sp) priorities.support(participant, sp.id, '', sig); }
         traffic.step('signed', req);
@@ -524,7 +524,7 @@ app.use((req, res, next) => {
         const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? String(b.email).trim() : '';
         const participant = ensureParticipant(req, res);
         require('./identity').register(participant, { name, city: town, email });
-        priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: countyPath });
+        priorities.support(participant, pet.id, '', { town, deliver: b.deliver === '1', deliver_address: b.deliver_address === '1' && !!String(b.address || '').trim(), show: b.show === '1' ? priorities.shownName(name) : null, site: countyPath });
         traffic.step('signed', req);
         const loc = showedLocal(participant, c.geoid, b, name);
         res.redirect(here + '?signed=1' + loc + (loc ? '#sign' : '#share'));
@@ -1317,13 +1317,20 @@ app.get('/issues/:id/qr.svg', (req, res) => {
 // shared computer. The trade, stated in the public rules: one voice per
 // sitting, and cross-session dedup waits for the verification tiers, where
 // it belongs.
-// "Show you're local": check the address a signer typed, keep only the result.
+// Save whatever a signer chose to share (privately, server/identity.js) and check it.
 // Returns the bit of the return address that tells the page what to say.
 function showedLocal(participant, geoid, b, name) {
-  if (!participant || !geoid || !String((b.zip || '') + (b.address || '')).trim()) return '';
-  return '&local=' + require('./identity').showLocal(participant, { geoid, address: b.address, zip: b.zip, name });
+  const how = participant && !spam.isProbe(b.address) && require('./identity').showLocal(participant, { geoid, address: b.address, zip: b.zip, phone: b.phone, name });
+  return how ? '&local=' + how : '';
 }
-const localSaid = (q) => ['street', 'zip', 'outside', 'none'].includes(q.local) ? q.local : null;
+// From the "add it later" form: add details, or take them all back.
+function changeLocal(participant, id, geoid, b) {
+  if (b.remove === '1') { require('./identity').unshare(participant); priorities.deliverAddress(participant, id, false); return '&local=removed'; }
+  const loc = showedLocal(participant, geoid, b);
+  if (loc && String(b.address || '').trim()) priorities.deliverAddress(participant, id, b.deliver_address === '1');
+  return loc;
+}
+const localSaid = (q) => ['street', 'zip', 'outside', 'none', 'saved', 'removed'].includes(q.local) ? q.local : null;
 const geoidOfPath = (s) => { const m = /^\/us\/([a-z]{2})\/([a-z0-9-]+)$/.exec(String(s || '')), c = m && require('./views/national').countyRec(m[1], m[2]); return c ? c.geoid : null; };
 
 function ensureParticipant(req, res) {
@@ -1605,7 +1612,7 @@ app.post('/petitions/:id/sign', writeLimit, express.urlencoded({ extended: false
   const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(b.email || '').trim()) ? String(b.email).trim() : '';
   const participant = ensureParticipant(req, res);
   require('./identity').register(participant, { name, city: town, email });
-  priorities.support(participant, id, why, { town, deliver: b.deliver === '1', show: b.show === '1' ? priorities.shownName(name) : null, site: req.tenantKey });
+  priorities.support(participant, id, why, { town, deliver: b.deliver === '1', deliver_address: b.deliver_address === '1' && !!String(b.address || '').trim(), show: b.show === '1' ? priorities.shownName(name) : null, site: req.tenantKey });
   const loc = showedLocal(participant, require('./lib/localcheck').geoidOf(req.tenantKey), b, name);
   traffic.step('signed', req);
   res.redirect(here + '?signed=1' + loc + (focus || loc ? '#sign' : '#share'));
@@ -1618,7 +1625,7 @@ app.post('/petitions/:id/local', writeLimit, express.urlencoded({ extended: fals
   const here = focus ? '/' + focus.path : '/petitions/' + encodeURIComponent(id);
   if (!raw) return res.redirect('/petitions');
   if (!participant || !(raw.supporters || {})[participant]) return res.redirect(here + '#sign');
-  res.redirect(here + '?x=1' + (showedLocal(participant, require('./lib/localcheck').geoidOf(req.tenantKey), b) || '&local=none') + '#sign');
+  res.redirect(here + '?x=1' + changeLocal(participant, id, require('./lib/localcheck').geoidOf(req.tenantKey), b) + '#sign');
 });
 
 app.get('/petitions/:id/flyer', async (req, res, next) => {

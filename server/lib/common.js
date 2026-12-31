@@ -57,7 +57,7 @@ function block(c, opts) {
   <label><b>Your name</b><input name="name" required maxlength="60" autocomplete="name" style="${f}"></label>
   <label><b>Your town</b> <span class="soft">(in ${esc(c.name)})</span><input name="town" required maxlength="60" autocomplete="address-level2" style="${f}"></label>
   <label>Email <span class="soft">(optional — to hear when they’re delivered and answered)</span><input name="email" type="email" maxlength="120" style="${f}"></label>
-  ${LC.covers(c.geoid) ? require('../views/local').fields(f + ';display:block', c.name, LC.hasStreets(c.geoid)) : ''}
+  ${LC.covers(c.geoid) ? require('../views/local').fields(f + ';display:block', c.name) : ''}
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver" value="1" style="margin-top:4px"> <span>Put my name and town on the copies delivered to officials. <span class="soft">(Unchecked: counted by town only.)</span></span></label>
   <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="show" value="1" style="margin-top:4px"> <span><b>Show my name on the petition</b>, as first name, last initial and town (like “Maria G., Arkadelphia”). <span class="soft">(Unchecked: you’re counted, but your name isn’t shown.)</span></span></label>
   <div style="position:absolute;left:-9999px" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>

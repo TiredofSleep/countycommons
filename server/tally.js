@@ -64,20 +64,22 @@ function tally(issue) {
 // here, for the host's printable packet — never stored, logged or shown on a
 // public page. Duplicates collapse the same way as votes (same email or phone,
 // or the same name and town); a name appears only when its signer checked
-// "put my name on the copy delivered to officials".
+// "put my name on the copy delivered to officials", and a street address only when
+// they checked the box for that too.
 const PRIORITIES = path.join(__dirname, '..', 'data', 'priorities.json');
 function petitionPacket(id) {
   const p = (loadJson(PRIORITIES, { priorities: {} }).priorities || {})[id];
   if (!p) return null;
   const regs = loadJson(IDENTS, { registrations: {} }).registrations || {};
-  const here = scopeOf(p), local = { zip: 0, street: 0 };
+  const here = scopeOf(p), local = { zip: 0, street: 0 }, { shared } = require('./identity');
   const seen = new Set(); const byTown = {}; const names = []; let total = 0, removed = 0;
   const entries = Object.entries(p.supporters || {}).sort((a, b) => String(a[1].at).localeCompare(String(b[1].at)));
   for (const [part, s] of entries) {
     const r = regs[part] || {};
     const keys = [];
     if (normEmail(r.email)) keys.push('e:' + normEmail(r.email));
-    if (normPhone(r.phone)) keys.push('p:' + normPhone(r.phone));
+    const own = shared(r), phone = normPhone(own.phone || r.phone);
+    if (phone) keys.push('p:' + phone);
     if (r.name && s.town) keys.push('n:' + String(r.name).trim().toLowerCase() + '|' + String(s.town).trim().toLowerCase());
     const l = r.local && here(r.local.geoid) ? r.local : null;
     if (l && l.code) keys.push('a:' + l.code);
@@ -87,7 +89,7 @@ function petitionPacket(id) {
     if (l) { local.zip++; if (l.how === 'street') local.street++; }
     const town = s.town || 'Town not given';
     byTown[town] = (byTown[town] || 0) + 1;
-    if (s.deliver && r.name) names.push({ name: String(r.name).trim(), town: s.town || '', local: l ? l.how : null });
+    if ((s.deliver || s.deliver_address) && r.name) names.push({ name: String(r.name).trim(), town: s.town || '', address: s.deliver_address && own.address ? own.address + (own.zip ? ', ' + own.zip : '') : '', local: l ? l.how : null });
   }
   names.sort((a, b) => a.town.localeCompare(b.town) || a.name.localeCompare(b.name));
   return { id, total, duplicates_removed: removed, by_town: Object.entries(byTown).sort((a, b) => b[1] - a[1]), names, local };

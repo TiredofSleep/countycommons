@@ -1,6 +1,6 @@
-// Who signed, by how much they showed about being local. A signer can add a ZIP
-// code or a street address; it is checked on this server (server/lib/localcheck.js),
-// then thrown away. Every petition shows the count at each level, always, and the
+// Who signed, by how much they showed about being local. A signer can share a ZIP
+// code, a street address or a phone; it is saved with the signature in the identity
+// store, locked, and checked on this server (server/lib/localcheck.js). Every petition shows the count at each level, always, and the
 // list can be narrowed to one level. Counts under 20 at a checked level show as a
 // range, so no one stands out (CLAUDE.md rule 2).
 const { esc } = require('../lib/corpus');
@@ -26,35 +26,43 @@ function levels(p) {
 const NAME = { zip: 'ZIP code checked', street: 'Street address checked' };
 const means = (p, k) => wide(p) ? 'gave a ZIP code that fits their county' : k === 'street' ? `gave a street address found in ${placeOf(p)}` : `gave a ZIP code in ${placeOf(p)}`;
 
-const METHOD = 'We look up the ZIP code and the street in public U.S. Census files kept on our own server. The address is never shown, sent anywhere or kept. We keep only whether it matched, and a scrambled code so the same person isn’t counted twice. A match shows the address is real and in the right place. It does not prove who typed it, and it is not a check against the voter list. Checked counts under 20 are shown as a range, so no one stands out.';
+const METHOD = 'We look up the ZIP code and the street in public U.S. Census files kept on our own server, so nothing is sent anywhere. What you share is saved with your signature, locked, and never shown on this site. Your street address is printed for officials only if you check that box. A match shows the address is real and in the right place. It does not prove who typed it, and it is not a check against the voter list. Checked counts under 20 are shown as a range, so no one stands out.';
 
-// The two optional boxes on every sign form.
-function fields(f, place, streets) {
-  return `<fieldset style="border:1.5px solid var(--rule);padding:8px 12px 10px;margin:0;display:grid;gap:8px;min-width:0"><legend style="font-weight:600;padding:0 4px">Show you’re local <span class="soft" style="font-weight:400">(optional)</span></legend>
-  <p class="src" style="margin:0">This helps show that signers live here. We check that it’s in ${esc(place)}, then throw it away. It’s never shown, shared or kept. If you show your name, people can see that it passed the check.</p>
-  ${streets === false ? '' : `<label>Street address<input name="address" maxlength="120" autocomplete="street-address" style="${f}"></label>`}
-  <label>ZIP code<input name="zip" maxlength="10" inputmode="numeric" autocomplete="postal-code" style="${f};max-width:9em"></label></fieldset>`;
+// The optional boxes on every sign form: share as much or as little as you like.
+function fields(f, place) {
+  return `<fieldset style="border:1.5px solid var(--rule);padding:8px 12px 10px;margin:0;display:grid;gap:8px;min-width:0"><legend style="font-weight:600;padding:0 4px">Make your signature stronger <span class="soft" style="font-weight:400">(optional)</span></legend>
+  <p class="src" style="margin:0">Share as much or as little as you want. A ZIP code or street address in ${esc(place)} shows you’re local. It’s saved with your signature and never shown on this site. If you show your name, people can see that it passed the check.</p>
+  <label>Street address<input name="address" maxlength="120" autocomplete="street-address" style="${f}"></label>
+  <label>ZIP code<input name="zip" maxlength="10" inputmode="numeric" autocomplete="postal-code" style="${f};max-width:9em"></label>
+  <label>Phone<input name="phone" type="tel" maxlength="25" autocomplete="tel" style="${f};max-width:14em"></label>
+  <label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="deliver_address" value="1" style="margin-top:4px"> <span>Put my name and street address on the copy handed to officials. <span class="soft">(Papers they receive can become public records.)</span></span></label></fieldset>`;
 }
-const fieldsFor = (p, f, place) => { const l = levels(p); return l.length ? fields(f, place || placeOf(p), l.includes('street')) : ''; };
+const fieldsFor = (p, f, place) => { const l = levels(p); return l.length ? fields(f, place || placeOf(p)) : ''; };
 
 // After signing: what the check found, and a way to add an address later.
 const SAID = {
   street: (w) => ['var(--sourced)', `✓ Your street address is in ${w}. Your signature now counts at the strongest level.`],
   zip: (w) => ['var(--sourced)', `✓ Your ZIP code is in ${w}, so your signature counts as “ZIP code checked.”`],
-  outside: (w) => ['var(--dead)', `We didn’t find that ZIP code in ${w}. You’re still signed and counted. PO box ZIP codes are often missing from the Census files; the ZIP code where you live works best.`],
-  none: () => ['var(--dead)', 'We couldn’t read that. Please add a five-digit ZIP code. You’re still signed and counted.']
+  outside: (w) => ['var(--dead)', `Saved with your signature. We didn’t find that ZIP code in ${w}, so it isn’t counted as local. PO box ZIP codes are often missing from the Census files; the ZIP code where you live works best.`],
+  none: () => ['var(--dead)', 'Saved with your signature. To be counted as local, add a five-digit ZIP code too.'],
+  saved: () => ['var(--sourced)', '✓ Saved with your signature.'],
+  removed: () => ['var(--sourced)', '✓ Your address, ZIP code and phone are deleted. You’re still signed and counted.']
 };
 const saidBox = (status, w) => SAID[status] ? `<p style="margin:10px 0 0;border-left:3px solid ${SAID[status](w)[0]};padding-left:10px"><b>${esc(SAID[status](w)[1])}</b></p>` : '';
 function after(p, { participant, status, action, back, from, f, dark }) {
   const l = levels(p); if (!l.length) return '';
   const mine = require('../tally').localLevel(participant, p.id), w = placeOf(p), note = saidBox(status, w);
-  if (mine === l[l.length - 1]) return note;
+  const NAMES = { address: 'street address', zip: 'ZIP code', phone: 'phone' };
+  const has = participant ? require('../identity').sharedFields(participant).map(k => NAMES[k]) : [];
+  const hidden = `${back ? `<input type="hidden" name="back" value="${esc(back)}">` : ''}${from ? `<input type="hidden" name="from" value="${esc(from)}">` : ''}`;
+  const kept = has.length ? `<form method="post" action="${esc(action)}" style="margin-top:10px">${hidden}<input type="hidden" name="remove" value="1"><span class="src">Saved with your signature: ${esc(has.join(', '))}.</span> <button type="submit" style="font:inherit;background:none;border:0;padding:6px 0;color:inherit;text-decoration:underline;cursor:pointer">Delete it</button></form>` : '';
+  if (mine === l[l.length - 1]) return note + kept;
   const missed = mine === 'zip' && status === 'zip';
-  return `${note}<form method="post" action="${esc(action)}" style="display:grid;gap:9px;max-width:520px;margin-top:12px">
-  ${back ? `<input type="hidden" name="back" value="${esc(back)}">` : ''}${from ? `<input type="hidden" name="from" value="${esc(from)}">` : ''}
+  return `${note}${kept}<form method="post" action="${esc(action)}" style="display:grid;gap:9px;max-width:520px;margin-top:12px">
+  ${hidden}
   ${missed ? '<p style="margin:0">Add a street address to count at the strongest level. If you gave one already, we didn’t find that street, so check the spelling. New and rural roads can be missing from the map.</p>' : ''}
-  ${fields(f, w, l.includes('street'))}
-  <button type="submit" style="justify-self:start;${dark};border:0;cursor:pointer">Make my signature count as local</button></form>`;
+  ${fields(f, w)}
+  <button type="submit" style="justify-self:start;${dark};border:0;cursor:pointer">Add it to my signature</button></form>`;
 }
 
 // The count at every level, each a link that narrows the list.
@@ -77,7 +85,7 @@ function printed(p) {
   const l = levels(p); if (!l.length || !p.support) return '';
   const T = require('../tally').localTally(p.id), w = placeOf(p);
   return `<table style="margin:8px 0 4px"><tbody><tr><td>Everyone who signed</td><td style="text-align:right"><b>${p.support.toLocaleString('en-US')}</b></td></tr>${l.map(k => `<tr><td>Of those, ${esc(means(p, k))}</td><td style="text-align:right"><b>${range(T[k])}</b></td></tr>`).join('')}</tbody></table>
-<p style="font-size:12px;margin:2px 0 8px">How this was checked: each ZIP code or address was looked up in public U.S. Census files, then thrown away. A match shows it is real and in ${esc(w === 'the county you signed from' ? 'the county the person signed from' : w)}. It does not prove who typed it, and it is not a check against the voter list. Checked counts under 20 are shown as a range.</p>`;
+<p style="font-size:12px;margin:2px 0 8px">How this was checked: each ZIP code or address was looked up in public U.S. Census files. A match shows it is real and in ${esc(w === 'the county you signed from' ? 'the county the person signed from' : w)}. It does not prove who typed it, and it is not a check against the voter list. Checked counts under 20 are shown as a range.</p>`;
 }
 // One sentence for letters and stamps; nothing to say until someone is checked.
 function sentence(p) {
