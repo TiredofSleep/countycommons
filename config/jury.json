@@ -1,0 +1,65 @@
+{
+  "_about": "How juries are picked, by state, shown on /turnout (a Pope County visitor asked on 2026-10-28). Read in the law 2027-01-01 (FindLaw copy, current as of March 28, 2024). Case counts read from the state court dashboard by hand.",
+  "states": {
+    "Arkansas": {
+      "checked": "2027-01-01",
+      "list": "Jurors come from the list of registered voters. In each county, a circuit judge can decide to use a bigger list that adds people with a driver’s license or state ID.",
+      "size": "A felony jury has 12 people. Other criminal cases can use fewer if both sides agree.",
+      "steps": [
+        [
+          90000,
+          1200,
+          120
+        ],
+        [
+          16000,
+          1000,
+          100
+        ],
+        [
+          10000,
+          800,
+          90
+        ],
+        [
+          6000,
+          600,
+          75
+        ],
+        [
+          2000,
+          500,
+          75
+        ]
+      ],
+      "computer": "That minimum is for counties that pick names by hand from the voter list. Counties that pick by computer can skip that step. We don’t know which way {county} does it; the circuit clerk would.",
+      "none": "We did not find a public count of jury trials by county. The state’s court dashboard counts cases, not juries.",
+      "dashboard": "https://public.tableau.com/views/AR_Annual_Summary_Public_0/Dashboard1?:embed=y&:showVizHome=no&County={KEY}",
+      "cases": {
+        "Pope": {
+          "year": 2025,
+          "filed": 884,
+          "closed": 990
+        }
+      },
+      "src": [
+        {
+          "label": "Ark. Code § 16-32-103 (picking names)",
+          "url": "https://codes.findlaw.com/ar/title-16-practice-procedure-and-courts/ar-code-sect-16-32-103/"
+        },
+        {
+          "label": "§ 16-32-303 (which list)",
+          "url": "https://codes.findlaw.com/ar/title-16-practice-procedure-and-courts/ar-code-sect-16-32-303/"
+        },
+        {
+          "label": "§ 16-32-202 (size of a jury)",
+          "url": "https://codes.findlaw.com/ar/title-16-practice-procedure-and-courts/ar-code-sect-16-32-202/"
+        },
+        {
+          "label": "Arkansas Judiciary: Statistical Supplement",
+          "url": "https://arcourts.gov/forms-and-publications/annual-reports/statistical-supplement"
+        }
+      ]
+    }
+  }
+}

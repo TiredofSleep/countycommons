@@ -8,6 +8,21 @@ const { layout } = require('./layout');
 
 const n = (x) => Number(x).toLocaleString('en-US');
 
+// Juries are drawn from the voter list, so the answer lives here (config/jury.json).
+function juries(county, key, place, latest) {
+  let J; try { J = require('../../config/jury.json').states[county.state]; } catch (e) { return ''; }
+  if (!J) return '';
+  const reg = latest && latest.counties[key].registered, step = reg && J.steps.find(s => reg >= s[0]), k = J.cases[key];
+  return `
+<section id="juries">
+<h2>How many jurors? <span class="sub">— juries are picked from voters</span></h2>
+<p>${esc(J.list)} ${esc(J.size)}</p>
+${step ? `<p>${esc(place)} had ${n(reg)} registered voters in the ${esc(latest.name)}. For a county that size, state law calls for picking at least <b>${n(step[1])}</b> possible trial jurors and <b>${n(step[2])}</b> possible grand jurors for the year. ${esc(J.computer.replace('{county}', place))}</p>` : ''}
+<p><b>How many jury trials are there?</b> ${esc(J.none)}${k ? ` In ${k.year}, it shows ${n(k.filed)} criminal cases filed in ${esc(place)}’s circuit court and ${n(k.closed)} closed.` : ''} <a href="${esc(J.dashboard.replace('{KEY}', encodeURIComponent(key.toUpperCase())))}" rel="noopener">See ${esc(place)}’s criminal cases →</a></p>
+<p class="src" style="max-width:none">Sources: ${J.src.map(s => `<a href="${esc(s.url)}" rel="noopener">${esc(s.label)}</a>`).join(' · ')}. Checked ${esc(J.checked)}; the copy of the law we read is current as of March 28, 2024.</p>
+</section>`;
+}
+
 function turnoutPage(data) {
   const { county, turnout: t, turnoutLocal: loc } = data;
   // A town reads its county's row in the state file (config turnout_county).
@@ -76,6 +91,7 @@ ${spread}
 <p class="src" style="max-width:none">Source: ${esc(t.source_url.split(' (')[0])} — retrieved ${esc(t.retrieved)}. Turnout is ballots cast divided by registered voters; people who aren’t registered aren’t counted at all.</p>
 </section>
 ${local}
+${juries(county, key, place, els.find(e => /general|primary$/i.test(e.id) && !/special|runoff/i.test(e.id + e.name) && Object.keys(e.counties).length >= 70))}
 
 <section id="check">
 <h2>Check your own registration</h2>

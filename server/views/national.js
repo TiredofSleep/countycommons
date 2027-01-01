@@ -571,6 +571,7 @@ function usPetitionPage(p, { from, mine, signed, error, action, link: linkOver, 
 <h1>${esc(p.title)}</h1>
 <div class="src" style="font-size:15px">A petition to <b>${esc(to)}</b>, started by ${esc(p.by || 'a resident')}.</div>
 ${require('../lib/share').bar(link, `Sign this petition: ${p.title}`, { label: 'Share it with neighbors', subject: 'Sign: ' + p.title })}</header>
+${isCounty && home ? require('../lib/countynotes').forPetition(home, p.campaign) : ''}
 <section id="sign">
 ${require('../lib/milestone').block(p.support, goal, `At the goal it’s printed, with the count by ${isCounty ? 'town' : 'county'}, and ${isCounty ? `sent by mail and email to ${esc(to)}` : `delivered to the offices of ${esc(to)}`}, and their answer is posted here.`)}
 ${places.length ? `<p class="src" style="max-width:none">Signed from: ${places.map(([k, n]) => `${esc(k)} <b>${n}</b>`).join(' · ')}</p>` : ''}
